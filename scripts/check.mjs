@@ -82,20 +82,25 @@ for(const p of shopPins){
 
 // Exercise the same builders as the browser. A measuring context is sufficient
 // to validate every transformation without a GPU on the Pages runner.
-import {Scene} from '../site/three-lib.js';
-import {makeKit,floorY} from '../site/architecture.js';
+import {Scene,Vector3} from '../site/three-lib.js';
+import {makeKit,floorY,sitePoint} from '../site/architecture.js';
 import {buildEast} from '../site/east-model.js';
 import {buildWest} from '../site/west-model.js';
 import {buildTower} from '../site/tower-model.js';
 import {buildConcourse} from '../site/concourse.js';
 import {buildGrounds} from '../site/grounds.js';
+import {makeSurface} from '../site/walk-surface.js';
+import {traceRoute} from '../site/approach.js';
+import {buildStreets} from '../site/ariake.js';
+import {posters} from '../site/poster-art.js';
+import {buildRestaurants,diningStops} from '../site/restaurants.js';
 import {buildBooths} from '../site/booth-model.js';
 {
-  const kit=makeKit(new Scene());
+  const nav=makeSurface(),kit=makeKit(new Scene(),nav);
   const context={save(){},translate(){},fillRect(){},scale(){},measureText:()=>({width:100}),fillText(){},restore(){}};
   globalThis.document={createElement:()=>({getContext:()=>context})};
   try{
-    for(const build of [buildGrounds,buildConcourse,buildEast,buildWest,buildTower,buildBooths])build(kit);
+    for(const build of [buildGrounds,buildConcourse,buildEast,buildWest,buildTower,buildBooths,buildStreets,buildRestaurants])build(kit);
   }finally{delete globalThis.document}
   const {layers,anchors}=kit.finish();
   for(const id of [...Object.keys(plans).map(s=>s.toLowerCase()),'atrium','galleria','tower','entrance']){
@@ -113,5 +118,44 @@ import {buildBooths} from '../site/booth-model.js';
   assert.equal(desks,2*counts.circle,'one top and one fabric front per desk');
   assert(byLevel(4).length>0);
   for(const f of [6,7,8])assert(layers.some(m=>m.userData.wing==='tower'&&m.userData.floor===f));
+  assert.equal(diningStops.length,shopPins.length);
+  for(const [name,f,x,z,h] of diningStops){
+    const p=sitePoint(x,z,h-1.66);
+    assert(!nav.blocked(p.x,p.z,p.y),name);
+    assert(Number.isFinite(nav.floor(p.x,p.z,p.y,.5)),f+name);
+  }
+  for(const a of nav.ramps){
+    const at=t=>new Vector3(a.x+t*a.dx,a.y+(a.v-a.y)*t/a.len,a.z+t*a.dz);
+    for(const sign of [1,-1]){
+      const p=at(sign>0?0:a.len);
+      for(let j=0;j<Math.ceil(a.len*10);j++)nav.move(p,a.dx*sign*.1,a.dz*sign*.1);
+      assert(p.distanceTo(at(sign>0?a.len:0))<.5,'unconnected ramp '+JSON.stringify(a));
+    }
+  }
+  const paths=ROUTES.filter(r=>r.group==='exit');
+  for(const station of Object.keys(stations))for(const group of ['am','early','pm','walk']){
+    for(const gate of group==='pm'?['west']:['east','west']){
+      for(const around of gate==='east'?[true,false]:[false]){
+        paths.push(routeVariant(ROUTES.find(r=>r.group===group),gate,station,around));
+      }
+    }
+  }
+  for(const r of paths){
+    const path=traceRoute(r),p=path.sample(0);
+    assert(path.length>100&&path.length<2000);
+    for(let d=.1;d<=path.length;d+=.1){
+      const q=path.sample(d);
+      nav.move(p,q.x-p.x,q.z-p.z);
+      assert(p.distanceTo(q)<.48&&!nav.blocked(q.x,q.z,q.y,.18),r.station+' '+r.id+' at '+d.toFixed(1));
+    }
+  }
+  assert(existsSync('site/poster-atlas.webp')&&existsSync('site/expo-atlas.webp'));
+  assert.equal(new Set(posters.map(p=>p.hall+'/'+p.label+p.side)).size,posters.length);
+  for(const {hall,label,side,uv} of posters){
+    assert(LAYOUTS[hall].markers.some(m=>m.label===label),label);
+    assert(['a','b','ab'].includes(side));
+    assert(uv.every(v=>v>=0&&v<=1)&&uv[2]>uv[0]&&uv[3]>uv[1]);
+  }
+  console.log('Verified',paths.length,'station paths,',nav.ramps.length,'ramps both ways,',diningStops.length,'shops and',posters.length,'posters.');
   console.log('Architecture checks passed for',anchors.size,'landmarks and',layers.length,'mesh batches.');
 }

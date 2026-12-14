@@ -1,5 +1,6 @@
+import {searchBooths,matchingTag} from './search.js';
 import {$,icon,html} from './ui.js';
-import {records,ipName,fmt,lookupName,fold} from './guide.js';
+import {records,ipName,fmt} from './guide.js';
 import {groups,emptyFacets,countChoices,facetMatch} from './subjects.js';
 
 const buttons=(key,value,active)=>' data-'+key+'="'+html(value)+'" aria-pressed="'+active+'"';
@@ -14,11 +15,10 @@ export function addFilter(k,t){
   panel='';keyword='';
 }
 function baseRecords(){
-  const term=fold(scope.query.trim());
-  return records.filter(r=>(!scope.browseHall||r.hall===scope.browseHall)&&
-    (!scope.withImage||r.avatar||r.previews?.length||r.menus?.length||r.portfolio.length||r.image||r.owner?.photo||r.guests?.some(g=>g.image)||r.items?.some(o=>o.image)||r.products.some(o=>o.event==='C109'&&o.image))&&
-    (!scope.withMenu||r.hasMenu||r.items?.length||r.prices?.length||r.products.some(p=>p.event==='C109'))&&
-    (!term||lookupName(r,term)||fold(r.label).includes(term)||fold(r.key).includes(term)));
+  const term=scope.query.trim();
+  return (term?searchBooths(term):records).filter(r=>(!scope.browseHall||r.hall===scope.browseHall)&&
+    (!scope.withImage||r.myPicture||r.cuts?.length||r.audience?.avatar&&!r.adult||r.avatar||r.previews?.length||r.menus?.length||r.portfolio.length||r.image||r.owner?.photo||r.guests?.some(g=>g.image||g.look)||r.items?.some(o=>o.image)||r.products.some(o=>o.event==='C109'&&o.image))&&
+    (!scope.withMenu||r.hasMenu||r.items?.length||r.prices?.length||r.products.some(p=>p.event==='C109')));
 }
 export function matches(){
   return baseRecords().filter(r=>facetMatch(r,choices,'',all));
@@ -36,7 +36,7 @@ function menuOptions(){
     for(const t of r[k])counts.set(t,(counts.get(t)||0)+1);
   }
   for(const t of choices[k])if(!counts.has(t))counts.set(t,0);
-  const visible=[...counts].filter(([t])=>fold(name(k,t)+' '+t).includes(fold(keyword))).sort((a,b)=>b[1]-a[1]);
+  const visible=[...counts].filter(([t])=>matchingTag(name(k,t)+' '+t,keyword)).sort((a,b)=>b[1]-a[1]);
   return visible.map(([t,n])=>'<button'+buttons('facet-pick',t,choices[k].includes(t))+' title="'+html(t)+'">'+
     (choices[k].includes(t)?icon('check'):'')+html(name(k,t))+'<small>'+fmt(n)+'</small></button>').join('')||
     '<p class="dim">当前条件下没有匹配项，可移除部分条件。</p>';

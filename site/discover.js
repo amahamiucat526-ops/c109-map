@@ -1,9 +1,12 @@
+import {searchBooths} from './search.js';
+import {thumb} from './artwork.js';
+import {platforms,renderPlatform} from './social.js';
 import {heatLabel} from './heat.js';
 import {queueList,queueModes} from './queues.js';
 import {matchChips,initFacets,updateFacets,resetFilters,addFilter,matches,snapshot,countFilters} from './facets.js';
 import {$,icon,html,pressed} from './ui.js';
 import {halls,objectId} from './atlas.js';
-import {byLabel,records,byKey,ready,originCounts,user,guide,lookupName,ipName,genreName,descriptor,accent,fmt,fold,selected,rankOrder,persist,planTrip,budget,toggleSaved,routePrefs} from './guide.js';
+import {byLabel,records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,selected,rankOrder,persist,planTrip,budget,toggleSaved,routePrefs} from './guide.js';
 import {passage,stops} from './passages.js';
 
 const dlg=$('catalog'),results=$('results'),filters=$('filters');
@@ -13,38 +16,42 @@ export const heart=id=>'<button class="save" data-favorite="'+html(id)+'" '+on(u
 export function meter(r){
   return r.score==null?'':'<span class="meter" title="数字作品历史热度"><i style="width:'+r.score+'%"></i></span>';
 }
-export function row(r,number=0,kind='browse'){
+export function row(r,number=0,kind='browse',value='',desc=''){
   const saved=kind==='plan';
   const avatar=r.avatar?'<img src="'+html(r.avatar)+'" alt="" loading="lazy">':'';
   return '<article class="result-row" style="--accent:'+accent(r)+'">'+
     (number?'<strong class="rank-no">'+String(number).padStart(2,'0')+'</strong>':'')+
     '<button class="record-link" data-record="'+html(r.key)+'">'+
       '<span class="result-code">'+avatar+html(r.area.code)+'<b>'+html(r.label)+'</b></span>'+
-      '<span class="result-label"><strong>'+html(r.name)+'</strong><small>'+html([r.author,descriptor(r)].filter(Boolean).join(' · '))+'</small>'+(kind==='match'&&countFilters()?matchChips(r):'')+'</span>'+
-      heatLabel(r)+
+      (!r.enterprise?thumb(r):'')+'<span class="result-label"><strong>'+html(r.name)+'</strong><small>'+html(desc||[r.author,descriptor(r)].filter(Boolean).join(' · '))+'</small>'+(kind==='match'&&countFilters()?matchChips(r):'')+'</span>'+
+      (value||heatLabel(r))+
     '</button>'+(saved?'<button class="done" title="标记已去" aria-label="到过 '+html(r.label)+'" data-done="'+r.key+'"'+on(user.visited[r.key])+'>'+icon('check')+'</button>':heart(r.key))+'</article>';
 }
-const state={section:'hall',hall:'e1',ip:'',browseHall:'',query:'',qHall:'',qMode:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
+const state={section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',qHall:'',qMode:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
 let shown=70;
 function head(){
   const plan=state.section==='plan';
-  $('browse-title').textContent=plan?'收藏与路线':state.section==='queues'?'排队指南':state.section==='tags'?'筛选摊位':'逛展索引';
-  const choices=[['hall','分馆排行'],['ip','IP 排行'],['tags','筛选'],['queues','排队'],['plan','路线']];
+  $('browse-title').textContent=plan?'收藏与路线':state.section==='queues'?'排队指南':state.section==='tags'?'搜索与筛选':'逛展索引';
+  const choices=[['hall','分馆排行'],['ip','IP 榜'],['social','平台榜'],['tags','搜索'],['queues','排队'],['plan','路线']];
   const tabs='<div class="explore-tabs">'+choices.map(([v,t])=>'<button data-section="'+v+'"'+on(state.section===v)+'>'+t+'</button>').join('')+'</div>';
   const hallOptions=halls.map(a=>[a.id,a.name]);
+  const circleOptions=[['','全部社团馆'],...hallOptions.filter(([id])=>halls.find(a=>a.id===id).category==='circle')];
   let controls='';
+  if(state.section==='social')controls='<div class="platform-tabs">'+platforms.map(([k,n])=>'<button data-platform="'+k+'"'+on(state.platform===k)+'>'+n+'</button>').join('')+'</div><select aria-label="平台排行场馆" data-setting="socialHall">'+options(circleOptions,state.socialHall)+'</select>';
   if(state.section==='hall')controls='<select aria-label="排行场馆" data-setting="hall">'+options(hallOptions.slice(0,8),state.hall)+'</select>';
   if(state.section==='ip'){
     if(!state.ip)state.ip=originCounts.keys().next().value;
     controls='<select aria-label="排行 IP" data-setting="ip">'+options([...originCounts].map(([ip,n])=>[ip,ipName(ip)+' · '+n+' 个关联摊位']),state.ip)+'</select>';
   }
-  if(state.section==='queues')controls='<div class="tag-controls"><select data-setting="qHall" aria-label="排队场馆">'+options([['','全场'],...hallOptions],state.qHall)+'</select><select data-setting="qMode" aria-label="排队资料类型">'+options(queueModes,state.qMode)+'</select></div>';
-  if(state.section==='tags')controls='<div class="facet-query"><label class="search">'+icon('search')+'<input type="search" aria-label="搜索社团或商品" placeholder="社团、作者、商品或编号" id="tag-keyword" value="'+html(state.query)+'"></label>'+
+  if(state.section==='queues')controls='<div class="tag-controls"><select data-setting="qHall" aria-label="排队场馆">'+options(circleOptions,state.qHall)+'</select><select data-setting="qMode" aria-label="排队资料类型">'+options(queueModes,state.qMode)+'</select></div>';
+  if(state.section==='tags')controls='<div class="facet-query"><label class="search">'+icon('search')+'<input type="search" aria-label="模糊搜索摊位" placeholder="摊号、社团、作者、IP、Coser" id="tag-keyword" value="'+html(state.query)+'"></label>'+
    '<select data-setting="browseHall" aria-label="筛选场馆">'+options([['','全场'],...hallOptions],state.browseHall)+'</select></div>'+
-   '<div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'>有本届商品或品书</label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
+   '<div class="search-guide">可混用中日文、账号和摊号，支持近似拼写。试试 <button data-example="东7 A21">东7 A21</button> <button data-example="绝区零">绝区零</button></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'>有本届商品或品书</label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
   if(plan)controls='<div class="tag-controls"><select aria-label="路线起点" data-setting="start">'+options([['entrance','从主入口出发'],['e7','从东7馆出发'],['rooftop','从屋顶出发'],...hallOptions.filter(([v])=>v!=='e7').map(([v,t])=>[v,'从'+t+'出发'])],state.start)+'</select>'+
    '<select aria-label="规划偏好" data-setting="mode">'+options([['balanced','兼顾距离和热度'],['walk','少走路优先'],['popular','热门优先']],state.mode)+'</select></div>';
+  if(['queues','social'].includes(state.section))controls+='<label class="search within-search">'+icon('search')+'<input type="search" id="within-keyword" aria-label="在当前列表中搜索" placeholder="在当前列表中模糊搜索" value="'+html(state.inside)+'"></label>';
   filters.innerHTML=tabs+'<div class="browse-controls">'+controls+'</div>';
+  if($('within-keyword'))$('within-keyword').oninput=e=>{state.inside=e.target.value;shown=70;render();results.scrollTop=0};
   if($('facets'))initFacets(state,()=>{shown=70;render();results.scrollTop=0});
   if($('tag-keyword'))$('tag-keyword').oninput=e=>{state.query=e.target.value;shown=70;updateFacets();render();results.scrollTop=0};
   if($('image-only'))$('image-only').onchange=e=>{state.withImage=e.target.checked;updateFacets();render();results.scrollTop=0};
@@ -55,6 +62,7 @@ function head(){
 function render(){
   if(!dlg.open)return;
   if(state.section==='plan'){renderPlan();return}
+  if(state.section==='social'){results.innerHTML=renderPlatform(state,shown,row);return}
   if(state.section==='queues'){results.innerHTML=queueList(state,shown);return}
   const browsing=state.section==='tags';
   let list=records,summary='',tip='';
@@ -104,6 +112,7 @@ function renderPlan(){
 let lastScroll=0,lastShown=70,origin='';
 export function openCatalog(section='hall',props={}){
   if(!ready)return;
+  if(section!==state.section||!dlg.open)state.inside='';
   Object.assign(state,props,{section});shown=70;
   if(!dlg.open)dlg.showModal();
   head();render();results.scrollTop=0;
@@ -143,6 +152,14 @@ export function updateCount(){
   if(dlg.open&&state.section==='plan')renderPlan();
 }
 export function initDiscover(openRecord,showPath){
+  $('open-search').disabled=false;
+  $('open-search').onclick=()=>openSearch($('area-search').value);
+  document.addEventListener('keydown',e=>{
+    if(e.isComposing||e.defaultPrevented||$('zoom-card')?.open)return;
+    const hot=(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k';
+    if(!hot&&(e.key!=='/'||e.target.closest('input,textarea,select,[contenteditable]')))return;
+    e.preventDefault();openSearch();
+  });
   $('open-explore').onclick=()=>openCatalog('hall');
   $('open-bag').onclick=()=>openCatalog('plan');
   window.addEventListener('atlas-change',updateCount);updateCount();
@@ -154,6 +171,10 @@ export function initDiscover(openRecord,showPath){
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
+    if(d.example){openSearch(d.example);return}
+    if(d.flow||d.flowLabel){openRecord(d.flow?byKey.get(d.flow):byLabel.get(d.flowLabel),'queue');return}
+    if(d.platform){openCatalog('social',{platform:d.platform,socialHall:dlg.open?state.socialHall:''});return}
+    if('fanMode' in d){openCatalog('queues',{qMode:state.qMode==='fans'?'':'fans'});return}
     if(d.record||d.queueKey||d.highlight){
       const selected=byKey.get(d.record||d.queueKey);
       const browsing=dlg.open&&state.section==='tags';
@@ -187,12 +208,12 @@ export function initDiscover(openRecord,showPath){
   });
 }
 export function globalMatches(raw){
-  if(!raw||!ready)return [];
-  const query=fold(raw);
-  const direct=byKey.get(raw)||byLabel.get(raw.normalize('NFKC'));
-  if(direct)return [direct];
-  if(/^(?:[EWSews]|[东東西南])\d$/.test(raw))return [];
-  return records.filter(r=>lookupName(r,query)).sort((a,b)=>
-    Number(fold(b.name)===query)-Number(fold(a.name)===query)||(b.score||0)-(a.score||0));
+  if(!raw||!ready||/^(?:[EWSews]|[东東西南])\d(?:号?[馆館])?$/.test(raw.normalize('NFKC')))return [];
+  return searchBooths(raw);
 }
-
+export function openSearch(query=''){
+  resetFilters();
+  openCatalog('tags',{query,browseHall:'',withMenu:false,withImage:false});
+  const input=$('tag-keyword');
+  if(input){input.focus();input.select()}
+}

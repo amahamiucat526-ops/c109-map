@@ -1,7 +1,8 @@
+import {loadPersonal} from './personal-art.js';
 import {openPlaces} from './places.js';
 import {initPhotos,openPhotos,openDayTwo} from './photos.js';
 import { loadCatalog,lastMedia,ready,byLabel,byKey,byHall,records } from './guide.js';
-import { openCatalog,initDiscover,globalMatches,row } from './discover.js';
+import { openSearch,openCatalog,initDiscover,globalMatches,row } from './discover.js';
 import { AREAS,CATEGORIES,FLOORS,SOURCES,isCity } from './venue-data.js';
 import { createVenueMap } from './map-renderer.js';
 import { ROUTES,ROUTE_GROUPS } from './routes.js';
@@ -147,7 +148,7 @@ function clear(){
   ui.floor='all';ui.category=null;search.value=ui.q='';refresh();map.reset();
 }
 search.oninput=()=>{ui.q=search.value.trim();refresh()};
-search.onkeydown=e=>{if(e.key==='Enter'&&visible.length){e.preventDefault();search.blur();if(hits.length)openHit(hits[0]);else enterArea(visible[0].area.id)}};
+search.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&visible.length){e.preventDefault();search.blur();if(hits.length)openHit(hits[0]);else enterArea(visible[0].area.id)}};
 $('area-list').onpointerover=e=>{const id=e.target.closest('[data-area]')?.dataset.area;if(id&&e.pointerType!=='touch')paintMap(id)};
 $('area-list').onpointerleave=()=>paintMap();
 $('route-choice').onchange=e=>{ui.route=ROUTES.find(r=>r.id===e.target.value);refresh()};
@@ -179,6 +180,7 @@ function jumpPath(from,to){
 }
 $('open-bag').disabled=$('open-explore').disabled=true;
 loadCatalog().then(()=>{
+  loadPersonal(byKey);
   initDiscover(openHit,jumpPath);initPhotos(openHit,enterArea);
   $('open-bag').disabled=$('open-explore').disabled=false;
   $('catalog-state').hidden=true;
@@ -206,6 +208,17 @@ function entryPoint(){
     const h=byId[hash.slice(5)];
     openArea(h?.category==='circle'?h:byId.e7,null,'',false,'heat');
   }
+  else if(hash.startsWith('pictures=')){
+    const h=byId[hash.slice(9)];
+    openArea(h?.category==='circle'?h:byId.e7,null,'',false,'pictures');
+  }
+  else if(hash==='followers'||hash==='pixiv')openCatalog('social',{platform:hash==='pixiv'?'pixiv':'x',socialHall:''});
+  else if(hash==='fans')openCatalog('queues',{qHall:'',qMode:'fans'});
+  else if(hash.startsWith('line=')){
+    const r=byLabel.get(new URLSearchParams(hash).get('line'));
+    if(r){if($('catalog').open)$('catalog').close();openHit(r,'queue')}
+  }
+  else if(hash==='search'||hash.startsWith('search='))openSearch(new URLSearchParams(hash).get('search')||'');
   else if(hash==='filters')openCatalog('tags');
   else if(hash==='queues')openCatalog('queues',{qHall:'',qMode:''});
   else if(hash.startsWith('booth=')){

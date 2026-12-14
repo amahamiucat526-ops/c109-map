@@ -1,11 +1,14 @@
+import {bindPicture} from './personal-art.js';
+import {profileStats} from './social.js';
+import {formation} from './formation.js';
 import {heatLabel} from './heat.js';
-import {outlook} from './queues.js';
+import {outlook,schedule} from './queues.js';
 import {mountGallery} from './gallery.js';
 import {$,html,icon,pressed} from './ui.js';
 import {guide,byKey,byHall,ready,fmt,user,persist,ipName,genreName,accent,price,profileURL,cosZones} from './guide.js';
 import {heart,meter} from './discover.js';
 const external=u=>/^https?:\/\//i.test(u||'')?html(u):'';
-const media=u=>/^\.\/(samples|corp|cos|interiors)\/[^<>"]+$/.test(u||'')?html(u):external(u);
+const media=u=>u&&u===active?.myPicture?html(u):/^\.\/(samples|corp|cos|interiors)\/[^<>"]+$/.test(u||'')?html(u):external(u);
 const link=(url,txt)=>external(url)?'<a href="'+external(url)+'" target="_blank" rel="noopener noreferrer">'+html(txt)+' '+icon('link')+'</a>':'';
 const thumbnail=(url,title)=>media(url)?'<img alt="'+html(title)+'" src="'+media(url)+'" referrerpolicy="no-referrer" loading="lazy">':'';
 const note=msg=>'<p class="dim">'+html(msg)+'</p>';
@@ -59,7 +62,7 @@ function metrics(r){
     link(profileURL(r),'核对历史数据'):note('未找到可比的数字平台记录。缺少数据的社团不参与排行。');
   return '<details class="metrics"><summary><span>历史热度</span>'+(m?'<b>'+r.score+' / 100</b>'+meter(r):'<small>暂无数据</small>')+'</summary>'+breakdown+
     (h?'<p>目录记录了 '+h.count+' 届参展，'+h.walls+' 次壁位。涵盖 C'+h.first+' 至 C'+h.last+'。</p>'+link('https://comicmarket-labo.com/labo/veterans/','参展记录'):'')+
-    note('未核实粉丝、场贩排队人数与二手成交价，这些指标不计分。')+'</details>';
+    note('粉丝量、现场队长和二手价格另行看待，不计入历史热度。')+'</details>';
 }
 function works(r){
   const list=r.works||[];
@@ -75,8 +78,11 @@ function guests(r){
   const entries=r.enterprise?r.guests||[]:r.owner?[r.owner]:[];
   if(!entries.length)return r.enterprise?note('暂无可确认的第三日 Coser 或嘉宾安排。'):'';
   return '<div class="profile-section"><h4>'+(r.enterprise?'第三日嘉宾与 Coser':'摊主的 Cosplay 作品')+'</h4>'+entries.map(g=>{
-    const img=g.image||g.photo,desc=[g.role,g.time,g.work].filter(Boolean).join(' · ');
-    return '<article class="guest">'+(img?photoButton(img,g.name,g.photoSource||g.url||g.source):'')+'<div><b>'+html(g.name)+'</b><p>'+html(desc)+'</p>'+link(g.url||g.source,'查看原文')+(g.source&&g.source!==g.url?link(g.source,'作品出处'):'')+(g.profile&&g.profile!==g.url?link(g.profile,'X 主页'):'')+(g.photoSource?link(g.photoSource,'照片来源'):'')+'</div></article>';
+    const look=g.look;
+    const match=look?'<div class="match-source"><b>'+(look.kind==='role'?'同角色':'同 IP')+' · '+html(look.character)+'</b><small>'+html([look.ip,look.event].join(' · '))+'</small>'+link(look.url,'照片出处')+(look.note?note(look.note):'')+'</div>':
+      r.enterprise&&/^(112|1111|1123|1161|1241|1331|1332|1422|2423|2541|2621)$/.test(r.label)&&!/摄影师|导演|主持|SEA Girls|演唱会/.test(g.role)?note((g.image?'嘉宾资料照 · ':'')+'同角色或同 IP 作品待核实'):'';
+    const img=look?.image||g.image||g.photo,desc=[g.role,g.time,g.work].filter(Boolean).join(' · ');
+    return '<article class="guest">'+(img?photoButton(img,look?g.name+' · '+look.character+' · '+look.event:g.name,look?.url||g.photoSource||g.url||g.source):'')+'<div><b>'+html(g.name)+'</b><p>'+html(desc)+'</p>'+match+link(g.url||g.source,'查看原文')+(g.source&&g.source!==g.url?link(g.source,'作品出处'):'')+(g.profile&&g.profile!==g.url?link(g.profile,'X 主页'):'')+(g.photoSource?link(g.photoSource,'照片来源'):'')+'</div></article>';
   }).join('')+'</div>';
 }
 function sales(r){
@@ -125,19 +131,27 @@ export function renderRecord(r){
   box.innerHTML='<div class="profile-nav"><button data-back-hall>'+icon('back')+'馆内索引</button>'+($('interior').classList.contains('filtered-view')?'<button data-resume-browse>返回筛选</button>':'')+'<button data-section="plan">我的路线 '+icon('arrow')+'</button></div>'+
     '<div class="profile-head">'+(r.avatar?thumbnail(r.avatar,r.name):'')+'<div><span>'+html(r.area.name)+' · '+html(r.label)+(r.wall?' · 壁位':'')+(r.adult?' · 18+':'')+'</span> '+heatLabel(r,true)+'<h3>'+html(r.name)+'</h3>'+
       (!r.enterprise?'<p>作者　'+html(r.author||'待核实')+'</p>':'')+'</div>'+heart(r.key)+'</div>'+
-    '<div id="gallery"></div>'+(r.enterprise&&r.flagship&&!r.avatar?'<div class="flagship-title">代表作品 · '+(link(r.flagship.url,r.flagship.title)||html(r.flagship.title))+'</div>':'')+outlook(r)+
+    '<div id="gallery"></div><div class="personal-image"></div>'+(r.enterprise&&r.flagship&&!r.avatar?'<div class="flagship-title">代表作品 · '+(link(r.flagship.url,r.flagship.title)||html(r.flagship.title))+'</div>':'')+profileStats(r)+formation(r)+outlook(r)+
     '<div class="seat-info">'+pair+'<small>'+where+'</small></div>'+chips(r)+contact(r)+
     (!r.enterprise?metrics(r):'')+
     (r.best?'<div class="best-work"><small>历史单作最高销量 · '+fmt(r.metrics.best)+' 份</small>'+link(r.best.url,(r.best.title||'查看该作品')+(r.best.adult?' · 18+':''))+'</div>':'')+
 
     (r.label==='2913'?note('展商公告与主办方地图的馆号有差异，图中按官方摊位图定位，请在现场再次核对。'):'')+
-    (r.enterprise?'<section class="profile-section"><h4>现场体验与安排</h4>'+((r.experiences||[]).map(t=>'<p>· '+html(t)+'</p>').join('')||note('暂无单独活动时间表。'))+'</section>':'')+
+    (r.enterprise?'<section class="profile-section"><h4>现场体验与安排</h4>'+schedule(r.queue)+((r.experiences||[]).map(t=>'<p>· '+html(t)+'</p>').join('')||note('暂无单独活动时间表。'))+'</section>':'')+
     guests(r)+sales(r)+(r.enterprise?'':works(r))+personal(r)+
     '<div class="links profile-foot">'+(r.enterprise?(r.sources||[]).map((u,i)=>link(u,i?'公告 '+i:'官方手册')).join(''):link(profileURL(r),'社团资料来源'))+
     '<button data-copy>'+icon('copy')+html(r.key)+'</button></div>';
-  mountGallery($('gallery'),r);
+  const redraw=()=>{
+    if(active!==r)return;
+    mountGallery($('gallery'),r);
+    bindPicture(box.querySelector('.personal-image'),r,redraw);
+  };
+  redraw();
   $('room-info').scrollTop=0;
 }
+window.addEventListener('local-pictures-ready',()=>{
+  if(active?.myPicture)renderRecord(active);
+});
 export function clearRecord(){
   active=null;$('room-info').classList.remove('show-record');
   $('stall-info').hidden=true;

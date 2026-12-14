@@ -1,6 +1,8 @@
+import {searchBooths} from './search.js';
+import {imageScale} from './artwork.js';
 import {heatBounds,heatLabel} from './heat.js';
 import {movePins} from './queue-map.js';
-import {byKey,byHall,fold,lookupName,cosZones} from './guide.js';
+import {byKey,byHall,cosZones} from './guide.js';
 import {setupLayer,setFocus} from './plan-layers.js';
 import {renderRecord,clearRecord} from './profiles.js';
 import { $,icon,html,refs,pressed } from './ui.js';
@@ -25,7 +27,7 @@ function redraw(){
   regions.classList.toggle('detail',z>1.6);
   content.style.width=ww+'px';content.style.height=hh+'px';
   content.style.left=dx+'px';content.style.top=dy+'px';
-  movePins(dx,dy,ww,hh,w,h);heatBounds();
+  movePins(dx,dy,ww,hh,w,h);heatBounds();imageScale(z);
 }
 function fit(){
   if(!ready||!canMeasure())return;
@@ -40,6 +42,16 @@ function zoom(f,x=stage.clientWidth/2,y=stage.clientHeight/2){
   dx=x-(x-dx)*next/z;dy=y-(y-dy)*next/z;z=next;
   redraw();
 }
+function pictureZoom(){
+  if(!ready||!canMeasure()||!dialog.classList.contains('pictures-view')||z>=3)return;
+  const first=$('art-side').querySelector('[data-record]');
+  const spot=byKey.get(first?.dataset.record);
+  if(!spot)return;
+  const [w,h]=dims();
+  z=clamp(65/Math.max((spot.bbox[2]-spot.bbox[0])*baseW,(spot.bbox[3]-spot.bbox[1])*baseH),4,14);
+  dx=w/2-baseW*spot.x*z;dy=h/2-baseH*spot.y*z;redraw();
+}
+window.addEventListener('picture-zoom',pictureZoom);
 function photoNote(record){
   const {photoBook:book,dayTwoPhoto:other}=record;
   if(!book&&!other)return;
@@ -101,10 +113,8 @@ function aim(m,part='',move=true){
 }
 function showResults(){
   const parsed=parseQuery(input.value);
-  if(parsed.q&&byHall[area.id]){
-    const term=fold(input.value);
-    results=byHall[area.id].filter(r=>r.key===input.value||((!parsed.side||r.side===parsed.side||r.side==='ab')&&matchStall(r.marker,parsed))||lookupName(r,term))
-      .sort((a,b)=>Number(b.label===parsed.q)-Number(a.label===parsed.q));
+  if(input.value.trim()&&byHall[area.id]){
+    results=searchBooths(input.value,byHall[area.id]);
     $('matches').innerHTML=results.slice(0,150).map((r,i)=>'<button data-m="'+i+'"><b>'+html(r.label)+'</b> '+html(r.name)+icon('arrow')+'</button>').join('')||'<p>本馆没有匹配项。</p>';
     return;
   }
@@ -144,7 +154,7 @@ function view(usePhoto=false,preselect=null,part=''){
   image.onload=()=>{
     ready=true;baseW=baseH=0;prevW=stage.clientWidth;prevH=stage.clientHeight;fit();
     $('plan-message').textContent='';content.style.visibility='visible';
-    if(preselect)aim(preselect,part);
+    if(preselect)aim(preselect,part);else pictureZoom();
   };
   image.onerror=()=>$('plan-message').textContent='图片暂时无法载入，请通过下方资料查看官方原图。';
   image.alt=area.name+(photo?'实景':'馆内平面示意图');
@@ -172,7 +182,7 @@ export function openArea(a,m=null,s='',route=false,layer='',scope=null){
   $('locate-title').textContent=booth()?(circle()?layout.markers.reduce((n,m)=>n+sidesFor(area.id,m).length,0)+' 个社团 · '+layout.markers.length+' 张桌':layout.markers.length+' 个企业展位'):'图中设施';
   $('locate-form').hidden=!booth();
   $('locate').classList.toggle('facility-info',!booth());
-  input.placeholder=circle()?'输入摊位、作者或社团名':'输入展位号或企业名称';
+  input.placeholder=circle()?'模糊搜索摊号、作者、社团、IP':'搜展位号、企业、IP 或 Coser';
   hitboxes();showResults();
   if(!dialog.open)dialog.showModal();
   view(false,m,s);setupLayer(a,route,layer,scope);

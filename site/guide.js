@@ -1,3 +1,4 @@
+import {social,weekly,announcements,visitNotes,appearances,brandPhotos} from './social-data.js';
 import {currentImages,mergeImages} from './updates.js';
 import {classify,brandIPs} from './subjects.js';
 import {forecast} from './forecast.js';
@@ -70,6 +71,9 @@ export async function loadCatalog(fetchPart=read) {
     ['circles','corp','extra','flagships','previews','guide','cos','menu-facts','owners','queue','portfolios','subjects','photo-zone','cross-day'].map(fetchPart));
   lastMedia=await live;
   mergeImages(lastMedia,circles,companies,flagships,previews,portfolios);
+  for(const [label,photo] of Object.entries(brandPhotos)){
+    if(!flagships[label]?.image)flagships[label]={...photo,kind:label==='1353'?'product':'logo'};
+  }
   photoZone=zone;photoCrossDay=cross||{};
   guide=guideData;cosZones=cos;
   const originTotals={};
@@ -89,7 +93,19 @@ export async function loadCatalog(fetchPart=read) {
           verifiedIPs:[...new Set([...(Array.isArray(extra.ip)?extra.ip:extra.ip?[extra.ip]:[]),...(facts.ips||[])])],
           tags:[...new Set([...(raw?.tags||[]),...(facts.tags||[]),...(extra.tags||[])])],
           products:[...(extra.offerings||[]),...(facts.offerings||[])]};
-        if(!enterprise)attachPhotoBooks(r);
+        if(!enterprise){
+          attachPhotoBooks(r);
+          r.cuts=announcements[label]||[];
+          r.audience=social[label];
+          r.weekly=weekly[label]?.user===String(r.pixiv)?weekly[label]:null;
+          if(label==='A21ab'&&r.uid==='24012320'){
+            for(const title of ['《同人作家ちゃん》新刊','《同人作家ちゃん》周边','uimm 合集','豪华套装']){
+              r.products.push({event:'C109',kind:title==='豪华套装'?'set':'item',title,price:null,detail:'据 11 月 6 日参展公告。具体规格、套装内容和会场售价待品书确认。',url:r.cuts[0].url});
+            }
+          }
+        }else if(r.guests){
+          r.guests=r.guests.map(g=>({...g,look:appearances[label]?.[g.name]}));
+        }
         const productNames=[...r.products.filter(p=>p.event==='C109').map(o=>o.title),...(r.items||[]).map(o=>o.name)];
         const derived=[[/アクリルスタンド|アクスタ|亚克力立牌/,'亚克力立牌'],[/アクリルキーホルダー|アクキー|亚克力挂件/,'亚克力挂件'],[/タペストリー|挂画/,'挂画'],[/ステッカー|贴纸/,'贴纸'],[/クリアファイル|文件夹/,'文件夹'],[/缶バッジ|徽章/,'徽章'],[/ぬいぐるみ|毛绒/,'毛绒'],[/ポストカード|明信片/,'明信片'],[/抱き枕|抱枕/,'抱枕套'],[/セット|套装|\bset\b/i,'套装'],[/Tシャツ|パーカー|服饰/,'服饰布艺'],[/写真集/,'写真集']];
         for(const [pat,tag] of derived)if(productNames.some(t=>pat.test(t))&&!r.tags.includes(tag))r.tags.push(tag);
@@ -101,9 +117,9 @@ export async function loadCatalog(fetchPart=read) {
         classify(r,genreName(r),[...productNames,...(r.offerings||[])],subjects[label]);
         r.portfolio=(portfolios[label]||[]).filter(t=>!enterprise||!(/标志|标识|图标|分享图|logo/i.test(t.title)));
         if(!enterprise)for(const ip of r.ips)originTotals[ip]=(originTotals[ip]||0)+1;
-        r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,raw?.x,genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
+        r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,raw?.x,r.audience?.handle,genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
           ...r.products.map(o=>o.title),...productNames,r.best?.title,...(r.offerings||[]),...(r.guests||[]).map(g=>g.name)].join('•'));
-        r.handle=raw?.x||'';
+        r.handle=raw?.x||r.audience?.handle||'';
         records.push(r);byKey.set(key,r);byLabel.set(label,r);byHall[hall].push(r);
       }
     }
@@ -123,7 +139,7 @@ export async function loadCatalog(fetchPart=read) {
   }
   for(const r of pool)r.score=Math.round(r.scoreRaw);
   for(const r of records){
-    r.queue=forecast(r,evidence[r.label]);
+    r.queue=forecast(r,[...(evidence[r.label]||[]),...(visitNotes[r.label]||[])]);
     r.risk=r.queue.level>=2;
   }
   ready=true;return records;

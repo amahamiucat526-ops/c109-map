@@ -1,3 +1,4 @@
+import {tile,watchTiles,showCards} from './artwork.js';
 import {band,heatLayer,heatFocus,hotList} from './heat.js';
 import {queueMarkers,focusPin} from './queue-map.js';
 import {hallQueues} from './queues.js';
@@ -38,7 +39,10 @@ function colorize(){
   const queued=mode==='queue';
   const matchRow=r=>(!range||band(r.score)===range)&&(!subset||subset.ids.has(r.key))&&(!focusIP||r.ips.includes(focusIP)||String(r.genre)===focusIP||r.tags.includes(focusIP));
   const visible=byHall[current.id].filter(matchRow);
-  const thermal=mode==='heat';
+  const thermal=mode==='heat',pictures=mode==='pictures';
+  $('interior').classList.toggle('pictures-view',pictures);
+  $('art-side').hidden=!pictures;
+  if(pictures)showCards(current.id,visible);
   $('interior').classList.toggle('heat-view',thermal);
   $('heat-side').hidden=!thermal;
   if(thermal)$('heat-side').innerHTML=hotList(current,visible,range);
@@ -54,7 +58,7 @@ function colorize(){
     const candidate=other&&matchRow(other)&&(!matchRow(r)||(other.score??-1)>(r.score??-1))?other:r;
     const heat=thermal,color=heat?'var(--'+band(candidate.score)+')':accent(r);
     node.style.setProperty('--tone',subset&&!heat?'#0864e5':color);
-    node.style.setProperty('--opacity',mode==='plain'||queued||r.enterprise&&!subset?'0':!match?'.05':heat?(candidate.score==null?(range?'.82':'.05'):'.85'):filtered?'.72':r.ips.length?'.48':'.17');
+    node.style.setProperty('--opacity',mode==='plain'||queued||pictures||r.enterprise&&!subset?'0':!match?'.05':heat?(candidate.score==null?(range?'.82':'.05'):'.85'):filtered?'.72':r.ips.length?'.48':'.17');
     node.classList.toggle('marked',match&&filtered&&!queued&&mode!=='plain');
     node.classList.toggle('starred',isFavorite);
     node.querySelector('title').textContent=r.label+'  '+r.name+' · '+(r.flagship?.title||descriptor(r))+(r.score==null?'':' · 热度 '+r.score);
@@ -62,15 +66,18 @@ function colorize(){
   const avatars=byHall[current.id].map(r=>{
     const saved=user.saved[r.key];
     const preview=mode==='flagship'&&r.enterprise&&matchRow(r);
-    if(!preview&&!saved)return '';
+    const picture=pictures&&matchRow(r)?tile(r):'';
+    if(!preview&&!saved&&!picture)return '';
     return overlay(r,'overlay-cell'+(saved?' starred':''),
-      (preview?flagshipTile(r):'')+
+      picture+(preview?flagshipTile(r):'')+
       (saved?'<i></i>':''));
   }).join('');
   const trip=showTrail?planTrip(selected(),routePrefs.start,routePrefs.mode):[];
   $('badges').innerHTML=avatars+(showTrail?trail(trip,current.id):'');
   if(mode==='flagship')showPreviews();
-  if(queued){$('plan-hint').textContent='红 · 重点留意　橙 · 可能排队　蓝 · 规则或公告　｜　标记指向摊位，列尾请看现场';return}
+  watchTiles();
+  if(pictures){$('plan-hint').textContent='点摊位看大图 · 金色边框为本届社团图 · 空白处尚缺图';return}
+  if(queued){$('plan-hint').textContent='点摊位看排队方向与分流示意 · 队尾位置及人数以现场为准';return}
   if(filtered){$('plan-hint').textContent=visible.length+' 个匹配摊位 · 点选高亮位置查看详情';return}
   if(showTrail){$('plan-hint').textContent='数字为全程访问顺序 · 虚线仅按摊位空隙推算，现场可能限行';return}
   if(mode==='plain')$('plan-hint').textContent='原图 · 点选摊位查看资料';
@@ -79,7 +86,7 @@ function colorize(){
 }
 function controls(){
   const rows=byHall[current.id],company=current.category==='corporate';
-  const buttons=company?[['flagship','作品与商品'],['plain','原图']]:[['ip','IP / 题材'],['heat','热度'],['plain','原图']];
+  const buttons=company?[['flagship','作品与商品'],['plain','原图']]:[['ip','IP / 题材'],['pictures','摊图'],['heat','热度'],['plain','原图']];
   buttons.splice(-1,0,['queue','排队']);
   const ips=new Map(),genres=new Map();
   for(const r of rows){
@@ -116,19 +123,21 @@ function controls(){
     const b=e.target.closest('button');if(!b)return;
     if('unscope'in b.dataset){subset=null;controls();colorize();return}
     if(!b.dataset.layer)return;
-    if(['queue','heat'].includes(b.dataset.layer)&&showTrail){showTrail=false;controls()}
+    if(['queue','heat','pictures'].includes(b.dataset.layer)&&showTrail){showTrail=false;controls()}
     if(b.dataset.layer)mode=b.dataset.layer;
+    if(mode==='pictures'&&$('room-info').classList.contains('show-record'))$('room-info').querySelector('[data-back-hall]')?.click();
     document.querySelectorAll('[data-layer]').forEach(n=>pressed(n,n.dataset.layer===mode));
     colorize();
+    if(mode==='pictures')window.dispatchEvent(new Event('picture-zoom'));
   };
 }
 export function setFocus(r){focusKey=r?.key||'';focusPin(focusKey);heatFocus(focusKey)}
 export function setupLayer(a,route=false,view='',scope=null){
   subset=scope;focusKey='';heatRange='';queueMarkers(null);focusPin('');
-  heatLayer(null,'');$('heat-side').hidden=true;$('interior').classList.remove('heat-view','queue-view');$('queue-side').hidden=true;
+  heatLayer(null,'');$('heat-side').hidden=true;$('interior').classList.remove('heat-view','queue-view','pictures-view');$('art-side').hidden=true;$('queue-side').hidden=true;
   showTrail=route;
   current=a;focusIP='';rects=[];
-  mode=view==='heat'?'heat':view==='queue'?'queue':a.category==='corporate'?'flagship':'ip';
+  mode=view==='pictures'?'pictures':view==='heat'?'heat':view==='queue'?'queue':a.category==='corporate'?'flagship':'ip';
   $('badges').innerHTML='';$('legend-detail').innerHTML='';
   const visible=ready&&a.id!=='d2cos'&&byHall[a.id];
   $('layerbar').hidden=!visible;
@@ -148,5 +157,6 @@ export function setupLayer(a,route=false,view='',scope=null){
   }
   colorize();
 }
+window.addEventListener('local-pictures-ready',()=>{if(mode==='pictures')colorize()});
 window.addEventListener('atlas-change',colorize);
 

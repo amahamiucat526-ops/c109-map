@@ -128,8 +128,15 @@ import {buildTents} from '../site/food-tents.js';
     assert(!nav.blocked(p.x,p.z,p.y),name);
     assert(Number.isFinite(nav.floor(p.x,p.z,p.y,.5)),f+name);
   }
-  for(const a of nav.ramps){
-    const at=t=>new Vector3(a.x+t*a.dx,a.y+(a.v-a.y)*t/a.len,a.z+t*a.dz);
+  for(const a of nav.ramps)for(const lane of a.lanes===2?[a.width/2,-a.width/2]:[0]){
+    const at=t=>new Vector3(a.x+t*a.dx+lane*a.dz,a.y+(a.v-a.y)*t/a.len,a.z+t*a.dz-lane*a.dx);
+    if(a.lanes===2){
+      const centre=new Vector3(a.x+a.len*a.dx/2,(a.y+a.v)/2,a.z+a.len*a.dz/2);
+      assert(nav.blocked(centre.x,centre.z,centre.y),'missing centre rail');
+      const p=at(a.len/2);
+      nav.move(p,-2*lane*a.dz,2*lane*a.dx);
+      assert((p.x-centre.x)*a.dz*lane-(p.z-centre.z)*a.dx*lane>0,'walked across a divider');
+    }
     for(const sign of [1,-1]){
       const p=at(sign>0?0:a.len);
       for(let j=0;j<Math.ceil(a.len*10);j++)nav.move(p,a.dx*sign*.1,a.dz*sign*.1);
@@ -149,6 +156,7 @@ import {buildTents} from '../site/food-tents.js';
     assert(path.length>100&&path.length<2000);
     for(let d=.1;d<=path.length;d+=.1){
       const q=path.sample(d);
+      if(nav.stand)assert(nav.stand(q.x,q.z,q.y),r.station+' clearance at '+d.toFixed(2));
       nav.move(p,q.x-p.x,q.z-p.z);
       assert(p.distanceTo(q)<.48&&!nav.blocked(q.x,q.z,q.y,.18),r.station+' '+r.id+' at '+d.toFixed(1));
     }
@@ -164,12 +172,21 @@ import {buildTents} from '../site/food-tents.js';
     for(let d=.12;d<track.length+.12;d+=.12){
       const q=track.sample(d);
       nav.move(walker,q.x-walker.x,q.z-walker.z);
+      if(nav.stand)assert(nav.stand(q.x,q.z,q.y),name+' clearance at '+d.toFixed(2));
       assert(walker.distanceTo(q)<.48,name+' at '+d.toFixed(2));
     }
     assert(walker.distanceTo(end)<3,name+' landing');
     assert(track.project(walker).error<.5,name+' manual handoff');
   }
   checkWalk(atrium,atrium,'same point');
+  const lobby=sitePoint(928,816,7);
+  checkWalk(atrium,sitePoint(991.5,637.7,17),'W4 escalator');
+  checkWalk(lobby,sitePoint(344.75,956.44),'E7 escalator');
+  checkWalk(lobby,sitePoint(1123.4,407.4,17),'S4 from lobby');
+  checkWalk(sitePoint(1123.4,407.4,17),lobby,'lobby from S4');
+  for(const [name,f,x,z,h] of diningStops)if(f!=='8F'&&name!=='南馆便当'){
+    checkWalk(lobby,sitePoint(x,z,h-1.66),name);
+  }
   for(const [i,d] of eventFood.entries()){
     const [name,f,x,z,h]=eventStops[i],goal=sitePoint(x,z,h-1.66),pin=eventPins[i];
     assert.equal(pin.id,'shop:'+d.index);

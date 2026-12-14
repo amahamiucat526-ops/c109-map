@@ -1,24 +1,28 @@
 import {loadPersonal} from './personal-art.js';
-import {openPlaces} from './places.js';
+import {shopPins} from './shop-layer.js';
+import {openPlaces,openShop} from './places.js';
 import {initPhotos,openPhotos,openDayTwo} from './photos.js';
 import { loadCatalog,lastMedia,ready,byLabel,byKey,byHall } from './guide.js';
 import { openSearch,openCatalog,initDiscover,globalMatches,row } from './discover.js';
 import { AREAS,CATEGORIES,FLOORS,SOURCES,isCity } from './venue-data.js';
 import { createVenueMap } from './map-renderer.js';
-import { ROUTES,ROUTE_GROUPS } from './routes.js';
+import { ROUTES,ROUTE_GROUPS,routeVariant } from './routes.js';
 import { stops,passage,links } from './passages.js';
 import { counts,lookup } from './atlas.js';
 import { openArea, openTrail } from './interior.js';
 import { $,icon,html,refs,pressed } from './ui.js';
 
 const byId=Object.fromEntries(AREAS.map(a=>[a.id,a]));
-const ui={view:'venues',mode:'3d',floor:'all',category:null,q:'',selected:null,route:ROUTES[0],from:'e7',to:'w1'};
+const models=AREAS.filter(a=>a.category!=='food');
+const ui={food:false,gate:'east',station:'walk-rinkai',detour:false,view:'venues',mode:'3d',floor:'all',category:null,q:'',selected:null,route:ROUTES[0],from:'e7',to:'w1'};
 let visible=[],route=null;
 const search=$('area-search');
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 $('source-list').innerHTML=refs([...SOURCES,...links.slice(0,2),
   {label:'社团整桌与分桌核对 · コミケラボ（非官方）',url:'https://comicmarket-labo.com/c109/genre/'},
   {label:'社团壁位与布局依据 · コミケラボ',url:'https://comicmarket-labo.com/articles/c109-kabe/'},
+  {label:'国土地理院 · 地图与航空照片（简化绘制）',url:'https://maps.gsi.go.jp/development/ichiran.html'},
+  {label:'东京 Big Sight · 餐饮楼层图',url:'https://www.bigsight.jp/visitor/shop/pdf/restaurant_g.pdf'},
   {label:'会场餐饮营业表 · 12 月',url:'https://www.bigsight.jp/visitor/shop/pdf/shops_openhours.pdf'},
   {label:'东京 Big Sight 周边图',url:'https://www.bigsight.jp/download/pdf/moyorimap.pdf'},
   {label:'第二日 · Cosplay 写真专区',url:'https://comicmarket-labo.com/c109/genre/911/'},
@@ -34,6 +38,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}));
 
 function enterArea(id){
+  if(id.startsWith('shop:')){tip.hidden=true;openShop(Number(id.slice(5)));return}
   const match=visible.find(m=>m.area.id===id);
   ui.selected=id;paintMap();$('map-tooltip').hidden=true;
   if(isCity(byId[id])){openPlaces(id);return}
@@ -43,7 +48,7 @@ function enterArea(id){
 }
 const tip=$('map-tooltip');
 const map=createVenueMap($('venue-canvas'),{onSelect:enterArea,onHover:id=>{
-  const a=byId[id];tip.hidden=!a||$('interior').open;
+  const a=byId[id]||shopPins.find(p=>p.id===id);tip.hidden=!a||$('interior').open;
   if(a)tip.innerHTML='<b>'+html(a.name)+'</b>'+html(a.theme);
   document.querySelectorAll('[data-area]').forEach(b=>b.classList.toggle('hover',b.dataset.area===id));
 }});
@@ -63,14 +68,19 @@ const opts=stops.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('')
 $('walk-from').innerHTML=$('walk-to').innerHTML=opts;
 function paintMap(focus=null){
   const ids=visible.map(m=>m.area.id);
-  map.update({areas:AREAS,visibleIds:ids,selectedId:focus||ui.selected,mode:ui.mode,
+  const pins=ui.food&&!route?shopPins.filter(p=>ids.includes(p.area)&&(ui.floor==='all'||ui.floor===p.floor)):[];
+  map.update({areas:models,diningPins:pins,visibleIds:ids,selectedId:focus||ui.selected,mode:ui.mode,
     floor:route?'all':ui.floor,routes:route?[route]:[],showRoutes:!!route,activeRoute:route?.id||null});
 }
 let hits=[];
 function listAreas(){
   hits=globalMatches(ui.q).filter(r=>(!ui.category||r.area.category===ui.category)&&(ui.floor==='all'||r.area.floor===ui.floor));
   const areaIds=new Set(hits.map(r=>r.hall));
-  visible=AREAS.map(a=>lookup(a,ui.q)).filter(m=>m&&(!ui.category||m.area.category===ui.category)&&(ui.floor==='all'||m.area.floor===ui.floor));
+  visible=AREAS.filter(a=>a.category!=='food'||ui.food).map(a=>lookup(a,ui.q)).filter(m=>{
+    if(!m||ui.category&&m.area.category!==ui.category)return false;
+    if(ui.floor==='all')return true;
+    return m.area.category==='food'?shopPins.some(p=>p.area===m.area.id&&p.floor===ui.floor):m.area.floor===ui.floor;
+  });
   const matchingIds=new Set(visible.map(m=>m.area.id));
   for(const id of areaIds)if(!matchingIds.has(id)){
     const r=hits.find(item=>item.hall===id);visible.push({area:r.area,marker:r.marker,side:r.side,exact:true});
@@ -79,6 +89,9 @@ function listAreas(){
   $('quick-results').innerHTML=hits.length?'<div class="quick-head">匹配 '+hits.length+' 个摊位 '+(hits.length>5?'<button data-find-all="'+html(ui.q)+'">查看全部 '+icon('arrow')+'</button>':'')+'</div>'+hits.slice(0,5).map(r=>row(r)).join(''):'';
   if(ui.q)visible.sort((a,b)=>Number(!!b.exact)-Number(!!a.exact));
   const grouped=new Map();
+  const shops=ui.food?shopPins.filter(p=>visible.some(m=>m.area.id===p.area)&&(ui.floor==='all'||ui.floor===p.floor)):[];
+  $('food-index').hidden=!shops.length;
+  $('food-index').innerHTML=shops.length?'<div><b>餐饮 · '+shops.length+' 家</b><small>灰色为当日休业 · 位置为楼层图估算</small></div><nav>'+shops.map(p=>'<button data-enter="'+p.id+'" class="'+(p.closed?'closed':'')+'"><b>'+p.number+'</b>'+html(p.short)+' <small>'+p.floor+'F</small></button>').join('')+'</nav>':'';
   for(const item of visible){
     const key=item.area.category;
     if(!grouped.has(key))grouped.set(key,[]);
@@ -94,7 +107,7 @@ function listAreas(){
       return '<div class="area-line"><button data-area="'+a.id+'"><span class="area-icon">'+a.code+'</span><span class="area-description"><b>'+a.name+'</b><span>'+html(detail)+'</span></span>'+(shortcut?'':icon('arrow'))+'</button>'+shortcut+'</div>';
     }).join('')+'</section>'
   }).join('')||'<div class="no-areas">没有匹配的区域<button data-clear>重置筛选</button></div>';
-  $('area-list').scrollTop=0;
+  if(ui.q)$('hall-index').scrollTop=0;
 }
 function routeCard(r){
   return '<div class="route-body" style="--accent:'+r.color+'">'+
@@ -105,21 +118,31 @@ function routeCard(r){
 }
 function listRoute(){
   const isWalk=ui.view==='passages';
-  route=isWalk?passage(ui.from,ui.to):ui.route;
+  route=isWalk?passage(ui.from,ui.to):routeVariant(ui.route,ui.gate,ui.station,ui.detour);
   if(isWalk){
     $('walk-from').value=ui.from;$('walk-to').value=ui.to;
     $('walk-description').innerHTML=routeCard(route);
   }else{
     document.querySelectorAll('[data-group]').forEach(b=>pressed(b,b.dataset.group===route.group));
-    $('route-choice').innerHTML=ROUTES.filter(r=>r.group===route.group).map(r=>'<option value="'+r.id+'">'+r.label+'</option>').join('');
-    $('route-choice').value=route.id;
+    const exit=route.group==='exit';
+    $('gate-choice').hidden=exit;
+    document.querySelectorAll('[data-gate]').forEach(b=>{
+      pressed(b,b.dataset.gate===route.gate);
+      b.disabled=route.group==='pm'&&b.dataset.gate==='east';
+    });
+    const stations={'walk-rinkai':'R03 · 国际展示场站','walk-ariake':'U12 · 有明站','walk-bigsight':'U11 · 东京 Big Sight 站'};
+    const options=exit?ROUTES.filter(r=>r.group==='exit').map(r=>[r.id,r.label]):Object.entries(stations);
+    $('route-choice').innerHTML=options.map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
+    $('route-choice').value=exit?route.id:ui.station;
+    $('detour-row').hidden=exit||route.gate!=='east';
+    $('east-detour').checked=ui.detour;
     $('route-description').innerHTML=routeCard(route);
   }
   $('route-label').textContent=route.label;
   $('route-label').style.setProperty('--accent',route.color);
   const levels=isWalk?route.levels:['1','2'];
   visible=AREAS.filter(a=>{
-    if(isCity(a))return false;
+    if(isCity(a))return !isWalk&&a.category==='station';
     if(!isWalk)return levels.includes(a.floor)||(route.id==='early-west'&&a.id==='rooftop');
     if(route.nodes.includes(a.id))return true;
     if(!levels.includes(a.floor)||a.id==='tft'||a.id.startsWith('conference')||a.id==='garden')return false;
@@ -136,12 +159,14 @@ function refresh(){
   }
   $('legend').hidden=$('floor-tabs').hidden=!halls;
   $('route-label').hidden=halls;
+  $('show-food').hidden=!halls;pressed($('show-food'),ui.food);
+  for(const f of FLOORS.filter(f=>f.dining))document.querySelector('[data-floor="'+f.id+'"]').hidden=!ui.food;
   document.querySelectorAll('[data-mode]').forEach(b=>pressed(b,b.dataset.mode===ui.mode));
   document.querySelectorAll('[data-floor]').forEach(b=>pressed(b,b.dataset.floor===ui.floor));
   document.querySelectorAll('[data-category]').forEach(b=>pressed(b,b.dataset.category===ui.category));
   if(halls)listAreas();else listRoute();
   $('empty-map').hidden=!!visible.length;
-  $('map-hint').textContent=(ui.mode==='3d'?'拖动旋转 · 双指或滚轮缩放':'拖动平移 · 双指或滚轮缩放')+(halls?' · 点击区域查看内部':' · 路线示意，以现场为准');
+  $('map-hint').textContent=(ui.mode==='3d'?'拖动旋转 · 楼层高度放大':'正北朝上 · 拖动平移')+(halls?(ui.food?' · 点店名查看营业时间':' · 点击区域查看内部'):' · 路线示意，以现场为准');
   paintMap();
 }
 function clear(){
@@ -151,24 +176,42 @@ search.oninput=()=>{ui.q=search.value.trim();refresh()};
 search.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&visible.length){e.preventDefault();search.blur();if(hits.length)openHit(hits[0]);else enterArea(visible[0].area.id)}};
 $('area-list').onpointerover=e=>{const id=e.target.closest('[data-area]')?.dataset.area;if(id&&e.pointerType!=='touch')paintMap(id)};
 $('area-list').onpointerleave=()=>paintMap();
-$('route-choice').onchange=e=>{ui.route=ROUTES.find(r=>r.id===e.target.value);refresh()};
+$('route-choice').onchange=e=>{
+  if(ui.route.group==='exit')ui.route=ROUTES.find(r=>r.id===e.target.value);
+  else ui.station=e.target.value;
+  refresh();map.reset();
+};
+$('east-detour').onchange=e=>{ui.detour=e.target.checked;refresh();map.reset()};
+$('show-food').onclick=()=>{
+  ui.food=!ui.food;$('hall-index').scrollTop=0;
+  if(ui.category==='food'||(ui.food&&ui.category))ui.category=null;
+  if(ui.food)search.value=ui.q='';
+  if(!ui.food&&FLOORS.find(f=>f.id===ui.floor)?.dining)ui.floor='all';
+  refresh();
+};
 for(const end of ['from','to'])$('walk-'+end).onchange=e=>{
   const opposite=end==='from'?'to':'from';
   if(ui[opposite]===e.target.value)ui[opposite]=ui[end];
   ui[end]=e.target.value;refresh();
 };
 $('swap').onclick=()=>{[ui.from,ui.to]=[ui.to,ui.from];refresh()};
-for(const view of ['venues','routes','passages'])$('view-'+view).onclick=()=>{ui.view=view;refresh();map.reset()};
+for(const view of ['venues','routes','passages'])$('view-'+view).onclick=()=>{if(view==='routes'&&ui.view!=='routes')ui.mode='2d';ui.view=view;refresh();map.reset()};
 document.addEventListener('click',e=>{
   const button=e.target.closest('button');if(!button)return;
   const d=button.dataset;
   if(d.hottest)openArea(byId[d.hottest],null,'',false,'heat');
   if(d.area||d.enter)enterArea(d.area||d.enter);
   if('clear' in d)clear();
-  if(d.floor){ui.floor=d.floor;refresh()}
-  if(d.category){ui.category=ui.category===d.category?null:d.category;refresh()}
+  if(d.floor){ui.floor=d.floor;$('hall-index').scrollTop=0;refresh()}
+  if(d.category){
+    $('hall-index').scrollTop=0;ui.category=ui.category===d.category?null:d.category;
+    if(d.category==='food'){ui.food=true;search.value=ui.q=''}
+    else if(FLOORS.find(f=>f.id===ui.floor)?.dining)ui.floor='all';
+    refresh();
+  }
+  if(d.gate){ui.gate=d.gate;refresh();map.reset()}
   if(d.mode){ui.mode=d.mode;refresh()}
-  if(d.group){ui.route=ROUTES.find(r=>r.group===d.group);refresh()}
+  if(d.group){ui.route=ROUTES.find(r=>r.group===d.group);refresh();map.reset()}
 });
 refresh();
 
@@ -200,7 +243,15 @@ loadCatalog().then(()=>{
 function entryPoint(){
   if(!ready)return;
   const hash=location.hash.slice(1);
-  if(hash==='photos')openPhotos();
+  if(hash==='random')openCatalog('random');
+  else if(hash==='rank')openCatalog('hall');
+  else if(hash==='map2d'||hash==='dining'){
+    ui.mode='2d';ui.view='venues';ui.food=hash==='dining';clear();
+  }
+  else if(['east','west'].includes(hash)){
+    ui.view='routes';ui.mode='2d';ui.gate=hash;ui.route=ROUTES.find(r=>r.group==='walk');refresh();map.reset();
+  }
+  else if(hash==='photos')openPhotos();
   else if(hash==='day2')openDayTwo();
   else if(['food','station','photo'].includes(hash))openPlaces('',hash);
   else if(hash==='heat'||hash.startsWith('heat=')){
@@ -226,5 +277,10 @@ function entryPoint(){
 window.addEventListener('hashchange',entryPoint);
 
 window.addEventListener('station-route',e=>{
-  ui.view='routes';ui.route=ROUTES.find(r=>r.id===e.detail)||ROUTES[0];refresh();map.reset();
+  ui.view='routes';ui.mode='2d';ui.route=ROUTES.find(r=>r.id===e.detail)||ROUTES[0];
+  if(ui.route.group==='walk'){
+    ui.station=ui.route.id;
+    ui.gate=ui.station==='walk-bigsight'?'west':'east';
+  }
+  refresh();map.reset();
 });

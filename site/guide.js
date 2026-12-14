@@ -43,7 +43,27 @@ export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / 10
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(fn==='corp'?'?v=1215b':''));if(!res.ok)throw Error(fn);return res.json()};
+const versions={corp:'1215b','photo-zone':'1215c'};
+const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(versions[fn]?'?v='+versions[fn]:''));if(!res.ok)throw Error(fn);return res.json()};
+// The live feed can supply a new thumbnail URL for the same Pixiv work.
+const hiddenWorks=new Set(['148333958','139215084','148339741','148315518','148452536','139215628','148370574','148332057','148168677']);
+const workID=url=>url?.match(/(?:\/artworks\/|[?&]illust_id=)(\d+)/)?.[1];
+function portfolioFor(r,images){
+  if(!images?.length)return [];
+  const used=new Set();
+  for(const s of r.sheets||[]){
+    for(const url of [s.url,s.image,s.post,...(s.replaces||[]),...(s.photos||[]).flatMap(p=>[p.image,p.url]),...s.items.flatMap(p=>[p.image,p.url])]){
+      if(url)used.add(workID(url)||url);
+    }
+  }
+  return images.filter(p=>{
+    if(r.enterprise&&/标志|标识|图标|分享图|logo/i.test(p.title))return false;
+    const ids=[workID(p.image),workID(p.url)].filter(Boolean);
+    if(ids.some(id=>hiddenWorks.has(id)||used.has(id))||used.has(p.image)||used.has(p.url))return false;
+    ids.forEach(id=>used.add(id));
+    return true;
+  });
+}
 // Product descriptions are from the Day 3 announcements. Never add Day 2
 // releases or projected prices to the Day 3 shopping list.
 const photoTitles={
@@ -122,10 +142,8 @@ export async function loadCatalog(fetchPart=read) {
         r.verifiedIPs=r.verifiedIPs.map(canonical);
         r.ips=[...new Set([...r.verifiedIPs,...(r.ips||[])])];
         classify(r,genreName(r),[...productNames,...(r.offerings||[])],subjects[label]);
-        r.portfolio=(portfolios[label]||[]).filter(t=>!enterprise||!(/标志|标识|图标|分享图|logo/i.test(t.title)));
+        r.portfolio=portfolioFor(r,portfolios[label]);
         if(r.sheets?.length){
-          const old=new Set(r.sheets.flatMap(s=>[s.url,...(s.replaces||[])]));
-          r.portfolio=r.portfolio.filter(t=>!old.has(t.url));
           for(const s of r.sheets)for(const item of s.items){
             r.products.push({...item,event:s.event,fromSheet:true,url:item.url||s.url});
           }

@@ -2,7 +2,9 @@ import {html,icon} from './ui.js';
 
 const money=n=>'¥'+Number(n).toLocaleString('zh-CN');
 const onsite=s=>s.items.some(t=>Number.isFinite(t.price));
-export const sheetTitle=s=>s.event+' · '+(onsite(s)?'品书与会场价':s.items.length?'套装实拍与通販价':'品书节选');
+const mailOrder=s=>s.items.some(t=>Number.isFinite(t.shopPrice));
+const pictureKind=s=>s.sample?'作品预览':s.excerpt?'品书节选':!onsite(s)&&mailOrder(s)?'套装实拍':'品书';
+export const sheetTitle=s=>s.event+' · '+pictureKind(s)+(onsite(s)?'与会场价':mailOrder(s)?'与通販价':'');
 const photo=(src,title)=>'<img src="'+html(src)+'" alt="'+html(title)+'" decoding="async" loading="lazy" referrerpolicy="no-referrer">';
 const source=(url,text)=>/^https:\/\//.test(url||'')?'<a target="_blank" rel="noreferrer noopener" href="'+html(url)+'">'+html(text)+' ↗</a>':'';
 function salePicture(image,title,enlarge=false){
@@ -17,10 +19,10 @@ function photoStrip(photos,current){
 function salePrice(item){
   if(Number.isFinite(item.price))return '<strong>'+money(item.price)+'</strong>';
   if(Number.isFinite(item.shopPrice))return '<strong class="mail-price">通販 '+money(item.shopPrice)+'</strong>';
-  return '<small>场价未核实</small>';
+  return '<small>会场价待核</small>';
 }
 function rows(s){
-  if(!s.items.length)return '<p class="sheet-note">仅收录品书预览，未核到完整会场价。</p>';
+  if(!s.items.length)return '<p class="sheet-note">暂未核实会场价。</p>';
   const list=s.items.map(o=>'<li>'+
     (o.image?salePicture(o.image,o.title):'')+
     '<div><b>'+html(o.title)+'</b>'+(o.detail?'<span>'+html(o.detail)+'</span>':'')+'</div>'+salePrice(o)+'</li>').join('');
@@ -29,18 +31,20 @@ function rows(s){
 }
 export function sheetBody(s,zoom=false){
   const photos=s.photos||[];
+  const heading=onsite(s)?'会场价':mailOrder(s)?'通販参考价':pictureKind(s);
+  const note=s.sample?(onsite(s)?'作品预览，价格据作者当届公告。':'作品预览。'):s.excerpt?'品书节选。':'';
   return '<div class="sheet-body">'+
-    '<div class="sheet-heading"><b>'+s.event+' · '+(onsite(s)?'会场价':'往届资料')+'</b><span>'+html(s.booth||'往届品书')+'</span></div>'+
+    '<div class="sheet-heading"><b>'+s.event+' · '+heading+'</b>'+(s.booth?'<span>'+html(s.booth)+'</span>':'')+'</div>'+
     rows(s)+(zoom?'':photoStrip(photos))+
-    '<div class="sheet-foot">'+(s.excerpt?'品书节选 · ':'')+'往届资料，C109 再贩及价格待确认。</div>'+
-    '<details class="sheet-refs"><summary>图片与价格出处</summary>'+source(s.url,s.event+' 作者原帖')+source(s.post,'X 公告')+
+    '<div class="sheet-foot">'+note+'C109 再贩及价格待确认。</div>'+
+    '<details class="sheet-refs"><summary>'+(onsite(s)||mailOrder(s)?'图片与价格出处':'图片出处')+'</summary>'+source(s.url,s.event+' 作者原帖')+source(s.post,'X 公告')+
     photos.map(p=>source(p.url,p.title)).join('')+[...new Set(photos.map(p=>p.credit).filter(Boolean))].map(c=>'<span>实拍 · '+html(c)+'</span>').join('')+
     s.items.map(o=>source(o.url,o.title)).join('')+'</details></div>';
 }
 export function sheetSection(s,zoom=false,image=s.image){
   const title=sheetTitle(s),extras=[...(s.photos||[]),...s.items.filter(o=>o.image)];
   const current=extras.find(p=>p.image===image);
-  const slides=zoom&&extras.length?[{image:s.image,title:onsite(s)?'品书':'套装实拍'},...extras]:[];
+  const slides=zoom&&extras.length?[{image:s.image,title:pictureKind(s)},...extras]:[];
   return '<div class="sale-layout'+(zoom?' sheet-dialog':'')+'"><div class="sheet-media">'+
     salePicture(image,current?.title||title,zoom)+
     '<small>'+html(current?.title||s.caption)+'</small>'+photoStrip(slides,image)+'</div>'+sheetBody(s,zoom)+'</div>';

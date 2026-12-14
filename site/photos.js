@@ -1,13 +1,13 @@
 import {mergeImages} from './updates.js';
-import {lastMedia} from './guide.js';
 import { $,html,icon,refs } from './ui.js';
-import { byLabel,fold,photoZone,photoCrossDay,fmt } from './guide.js';
-import { LAYOUTS,dayTwoPhotoIndex,parseQuery } from './atlas.js';
+import { byLabel,fold,photoZone,photoCrossDay,fmt,lastMedia } from './guide.js';
+import { LAYOUTS,dayTwoPhotoIndex } from './atlas.js';
+import {searchBooths} from './search.js';
 
-const approved=new Set([
-  "https://comicmarket-labo.com/promo/24012888/88f09e91-7ba1-45d2-8919-08df56200186.webp",
-  "https://comicmarket-labo.com/promo/24025128/4b553667-ff75-4773-7d28-08df44892beb.webp",
-  "https://comicmarket-labo.com/promo/24018925/4e9b2460-e05d-4efd-2e66-08df4aba989c.webp"
+const approved=new Map([
+  ["https://comicmarket-labo.com/promo/24012888/88f09e91-7ba1-45d2-8919-08df56200186.webp","社团手提袋"],
+  ["https://comicmarket-labo.com/promo/24025128/4b553667-ff75-4773-7d28-08df44892beb.webp","Cosplay 化妆教程新刊预告"],
+  ["https://comicmarket-labo.com/promo/24018925/4e9b2460-e05d-4efd-2e66-08df4aba989c.webp","人偶服主题作品与周边"]
 ]);
 const hall=LAYOUTS.w1;
 let openRecord,dialog,index,loading,dispose,revision=0;
@@ -20,13 +20,19 @@ function panel(day,body){
   dialog.setAttribute('aria-labelledby','pb-title');
   dialog.innerHTML='<header class="pb-head"><span class="pb-emblem">'+icon('camera')+'</span>'+
     '<h2 id="pb-title">Cosplay 与主题写真</h2>'+
-    '<nav aria-label="切换写真日期"><button data-photos aria-pressed="'+(day===3)+'">第三日 <span>12/31</span></button>'+
-    '<button data-day-two aria-pressed="'+(day===2)+'">第二日 <span>12/30</span></button></nav>'+closeIcon+'</header>'+body;
+    '<nav aria-label="切换写真日期"><button data-day-two aria-pressed="'+(day===2)+'"><span>12/30</span> 第二日专区</button>'+
+    '<button data-photos aria-pressed="'+(day===3)+'"><span>12/31</span> 第三日预告</button></nav>'+closeIcon+'</header>'+body;
   if(!dialog.open)dialog.showModal();
   dialog.querySelector('.pb-close').focus({preventScroll:true});
 }
 function sources(){
   return '<div class="pb-sources">'+refs(photoZone.zone.sources)+'</div>';
+}
+function catalog(){
+  return loading??=loadDayTwo().then(data=>index=data).catch(err=>{loading=null;throw err});
+}
+function counts(data){
+  return fmt(data.seats.size)+' 条社团记录 · '+fmt(data.desks.size)+' 张桌';
 }
 export function openPhotos(){
   const records=Object.keys(photoZone.booths).map(label=>byLabel.get(label)).filter(Boolean);
@@ -36,13 +42,16 @@ export function openPhotos(){
     '<strong>'+html(r.name)+'</strong>'+icon('arrow')+
     '<span class="pb-text">'+html(r.photoBook.note)+'</span></button>';
   panel(3,'<div class="pb-body">'+
-    '<button class="pb-callout" data-day-two>'+icon('map')+'<span><strong>找 Cosplay 专区？</strong> 12 月 30 日在西 1 馆，第三日已换展。</span>'+
-    '<b>第二日地图'+icon('arrow')+'</b></button>'+
-    '<h3>第三日已预告 <span>'+announced.length+' 个摊位</span></h3>'+
+    '<button class="pb-callout" data-day-two>'+icon('map')+'<span><strong>12/30 · 西 1 馆　911 Cosplay 专区</strong>'+
+    '<span data-pb-counts>第二日社团目录和摊位地图</span></span><b>查看地图'+icon('arrow')+'</b></button>'+
+    '<h3>12/31 · 已预告写真集 <span>'+announced.length+' 个摊位</span></h3>'+
+    '<p class="pb-intro-text">第三日西 1 馆已换展。当天的写真集分散在不同展馆，点摊号查看地图和发售详情。</p>'+
     '<div class="pb-cards">'+join(announced,card)+'</div>'+
     '<h3>第三日发售待确认 <span>'+pending.length+' 个摊位</span></h3>'+
     '<div class="pb-cards pb-pending">'+join(pending,card)+'</div>'+
-    '<p class="pb-muted">点击摊位查看第三日位置与作品来源。不同日期的社团配置和销售内容可能不同。</p>'+sources()+'</div>');
+    sources()+'</div>');
+  const counter=dialog.querySelector('[data-pb-counts]');
+  catalog().then(data=>counter.textContent=counts(data)).catch(()=>{ /* Keep the map entry available for retry. */ });
 }
 
 async function loadDayTwo(){
@@ -55,10 +64,12 @@ async function loadDayTwo(){
   for(const row of data.seats.values()){
     row.cross=reverse.get(row.label);
     row.notices=photoZone.other.filter(o=>o.day===2&&o.label===row.label&&o.name===row.name);
-    row.menus=row.adult?[]:(row.menus||[]).map((entry,i)=>typeof entry==='string'?{url:entry,label:'品书 '+(i+1)}:entry)
+    row.menus=row.adult?[]:(row.menus||[]).map((entry,i)=>typeof entry==='string'?{url:entry,label:approved.get(entry)||'目录附图 '+(i+1)}:entry)
       .filter(entry=>entry&&!entry.adult&&/^https:\/\//i.test(entry.url));
     for(const entry of row.menus)if(entry.url.includes('636bc3ba-1a6b-4ea2-eda3-08df3edabfb1'))entry.label='C108 往届参考';
-    row.term=fold([row.name,row.author,row.x,...row.notices.map(o=>o.note),...row.menus.map(o=>o.label)].join('·'));
+    row.hall='w1';
+    row.handle=row.x;
+    row.search=[...row.notices.map(o=>o.note),...row.menus.map(o=>o.label)].join('•');
   }
   return data;
 }
@@ -66,86 +77,101 @@ export async function openDayTwo(label=''){
   panel(2,'<div class="pb-status" role="status">正在读取第二日西 1 馆目录…</div>');
   const id=revision;
   try{
-    if(!index)index=await (loading??=loadDayTwo());
+    await catalog();
     if(id!==revision||!dialog.open)return;
     mountDayTwo(label);
   }catch(err){
-    loading=null;
     if(id!==revision||!dialog.open)return;
     console.error(err);
-    dialog.querySelector('.pb-status').innerHTML='第二日目录暂时无法读取。<button data-day-two>重新载入</button>'+sources();
+    panel(2,'<div class="pb-status" role="status">第二日目录暂时无法读取。<button data-day-two>重新载入</button>'+sources()+'</div>');
   }
 }
-function rect(bounds,key,title){
+function rect(bounds,key,title,announced){
   const [x,y,x1,y1]=bounds;
-  return '<rect data-seat="'+key+'" x="'+x*10000+'" y="'+y*10000+'" width="'+(x1-x)*10000+'" height="'+(y1-y)*10000+'"><title>'+html(title)+'</title></rect>';
+  return '<rect data-seat="'+key+'"'+(announced?' class="pb-announced"':'')+' x="'+x*10000+'" y="'+y*10000+'" width="'+(x1-x)*10000+'" height="'+(y1-y)*10000+'"><title>'+html(title+(announced?' · 已预告写真集':''))+'</title></rect>';
 }
 function planBoxes(){
   return join([...index.desks],([code,rows])=>{
     const marker=rows[0].marker;
     // At corners and walls, the printed desk is known but the two sides are not.
-    if(rows.length>1&&!marker.aSide)return rect(marker.bbox,code,code+' · 选择 a / b');
-    return join(rows,r=>rect(r.bbox,r.label,r.label+' '+r.name));
+    if(rows.length>1&&!marker.aSide)return rect(marker.bbox,code,code+' · 选择 a / b',rows.some(r=>r.notices.length));
+    return join(rows,r=>rect(r.bbox,r.label,r.label+' '+r.name,r.notices.length));
   });
 }
 function mountDayTwo(initial){
   const {seats,desks}=index;
-  const rows=[...seats.values()];
+  const rows=[...seats.values()].sort((a,b)=>b.notices.length-a.notices.length);
   const blocks=photoZone.zone.blocks;
   const pick=rows.filter(r=>r.notices.length);
   const other=photoZone.other.filter(o=>!seats.get(o.label)?.notices.includes(o));
-  const meta='西 1 馆 · 911 コスプレ';
-  const compact=r=>'<button type="button" data-pb-seat="'+r.label+'"><b>'+r.label+'</b>'+html(r.name)+'</button>';
+  const filters=[
+    ['all','全部',()=>true],
+    ['announced','写真预告',r=>r.notices.length],
+    ['menus','附图',r=>r.menus.length],
+    ['cross','跨日',r=>r.cross]
+  ];
   dialog.querySelector('.pb-status').outerHTML=
     '<div class="pb-grid"><section class="pb-map">'+
-      '<div class="pb-belt"><b>12/30 · '+meta+'</b><span>'+fmt(rows.length)+' 个摊位 · '+fmt(desks.size)+' 张桌</span></div>'+
+      '<div class="pb-belt"><b>12/30 · 西 1 馆 · 911 Cosplay</b><span>'+counts(index)+'</span></div>'+
       '<div id="pb-stage" tabindex="0" aria-label="第二日西 1 馆平面图，方向键平移，加减号缩放，0 复位。也可用旁边的目录选择摊位。">'+
         '<div id="pb-canvas"><img src="'+hall.image+'" draggable="false" alt="第二日西 1 馆桌号">'+
         '<svg viewBox="0 0 10000 10000" preserveAspectRatio="none">'+planBoxes()+'</svg>'+
         '<span id="pb-pin" hidden></span></div></div>'+
       '<div class="pb-controls">'+[['in','plus','放大'],['out','minus','缩小'],['reset','reset','复位']].map(([action,symbol,title])=>
         '<button aria-label="'+title+'" title="'+title+'" data-pb-zoom="'+action+'">'+icon(symbol)+'</button>').join('')+'</div>'+
-      '<small class="pb-hint">点选桌号 · 拖动平移 · 双指缩放</small></section>'+
+      '<small class="pb-hint">点桌号查看社团 · 拖动平移 · 双指缩放</small></section>'+
     '<aside class="pb-index"><form id="pb-search" role="search">'+icon('search')+
-      '<input type="search" id="pb-query" aria-label="第二日摊位、社团、作者或 X 账号" placeholder="第二日摊位、社团、作者或 X" autocomplete="off">'+
+      '<input type="search" id="pb-query" aria-label="第二日摊位、社团、作者、作品或 X 账号" placeholder="摊号、社团、作者、作品或 @账号" autocomplete="off">'+
       '<button type="submit" aria-label="定位第一个结果">'+icon('arrow')+'</button></form>'+
-    '<div class="pb-filters"><button data-pb-filter="all" aria-pressed="true">全部</button>'+
-      '<button data-pb-filter="menus" aria-pressed="false">有品书 '+rows.filter(r=>r.menus.length).length+'</button>'+
-      '<button data-pb-filter="cross" aria-pressed="false">跨日账号 '+rows.filter(r=>r.cross).length+'</button></div>'+
+    '<div class="pb-filters">'+join(filters,([key,name,accept])=>'<button data-pb-filter="'+key+'" aria-pressed="false">'+name+'<b>'+fmt(rows.filter(accept).length)+'</b></button>')+'</div>'+
     '<div id="pb-scroll"><div id="pb-selection" aria-live="polite"></div>'+
-    '<div id="pb-intro"><h3>按区查找</h3><div class="pb-blocks">'+join(blocks,k=>'<button data-pb-block="'+k+'">'+k+'</button>')+'</div>'+
-    '<h3>已发布写真预告</h3><div class="pb-picks">'+join(pick,compact)+'</div>'+
+    '<div id="pb-intro"><p class="pb-notice"><strong>已预告写真集 · '+pick.length+' 个摊位</strong>绿色标出已有第二日写真集预告的摊位。其余为参展目录，也有服装、道具和摄影教程。</p>'+
+    '<details class="pb-about"><summary>按区块查找 · '+blocks.length+' 区</summary><div class="pb-blocks">'+join(blocks,k=>'<button data-pb-block="'+k+'">'+k+'</button>')+'</div></details>'+
     '<details class="pb-about"><summary>专区范围与来源</summary><p>'+html(photoZone.zone.description)+'</p>'+
     '<p>全馆按第二日名单分桌。a / b 朝向根据通道推算，方向不明时标出整桌，请以现场桌贴为准。</p>'+sources()+'</details>'+
     '<details class="pb-about"><summary>其他展馆的写真预告</summary>'+
     join(other,o=>'<p>第'+o.day+'日 · '+html(o.label)+' '+external(o.url,o.name)+'<br>'+html(o.note)+'</p>')+'</details></div>'+
-    '<div id="pb-count"></div><div id="pb-list"></div></div></aside></div>';
+    '<div id="pb-count" role="status"></div><div id="pb-list"></div></div></aside></div>';
   const query=$('pb-query'),chosen=$('pb-selection'),list=$('pb-list'),intro=$('pb-intro'),scroll=$('pb-scroll');
   const plan=photoMap(key=>select(key,false));
-  let matches=rows,mode='all';
+  let matches=rows,mode='all',backScroll=0;
+  function searchDayTwo(text){
+    const term=fold(text).replace(/^c109d2w1/,'').replace(/^(?:西1|w1)(?:ホール|館)?/,'').replace(/^西(?=[つてとなにぬねのはひふへほまみむめ]\d)/,'');
+    if(!term)return rows;
+    if(text.startsWith('@')){
+      const exact=rows.filter(r=>r.handle?.toLowerCase()===text.slice(1).toLowerCase());
+      if(exact.length)return exact;
+    }
+    if(blocks.includes(term))return rows.filter(r=>r.label.startsWith(term));
+    const seat=term.match(/^([つてとなにぬねのはひふへほまみむめ])(\d{1,2})(a|b|ab)?$/);
+    if(seat){
+      const desk=desks.get(seat[1]+seat[2].padStart(2,'0'))||[];
+      return desk.filter(r=>!seat[3]||seat[3]==='ab'||r.side==='ab'||r.side===seat[3]);
+    }
+    return searchBooths(text,rows);
+  }
   const renderRows=()=>{
-    const parsed=parseQuery(query.value.replace(/^C109-D2-W1-/i,'').replace(/^@/,''));
-    const term=fold(query.value.replace(/^@/,''));
-    const direct=seats.get(parsed.q);
-    const specific=/^[つてとなにぬねのはひふへほまみむめ]\d/.test(parsed.q);
-    matches=!term?rows:direct?[direct]:rows.filter(r=>specific?
-      r.marker.label===parsed.number&&(!parsed.side||r.side==='ab'||r.side===parsed.side):
-      (r.term.includes(term)||r.label.startsWith(parsed.number)||(/^\d+$/.test(parsed.q)&&r.label.includes(parsed.q))));
-    if(mode==='menus')matches=matches.filter(r=>r.menus.length);
-    if(mode==='cross')matches=matches.filter(r=>r.cross);
+    const term=query.value.trim();
+    const [,name,accept]=filters.find(([key])=>mode===key);
+    matches=searchDayTwo(term).filter(accept);
     for(const b of dialog.querySelectorAll('[data-pb-filter]'))b.setAttribute('aria-pressed',String(mode===b.dataset.pbFilter));
     intro.hidden=!!term||mode!=='all';
-    $('pb-count').textContent=intro.hidden?'匹配 '+fmt(matches.length)+' 个摊位':'全部 '+fmt(rows.length)+' 个摊位';
+    const tips={menus:'目录附图含宣传图和往届品书，未必是本届写真。',cross:'同一账号也参加第三日，两天的商品可能不同。',announced:'仅含明确预告第二日发售写真集的摊位。'};
+    $('pb-count').textContent=(term?'匹配':name)+' '+fmt(matches.length)+' 个摊位'+(tips[mode]?' · '+tips[mode]:intro.hidden?'':' · 写真预告优先');
     list.innerHTML=join(matches,r=>'<button data-pb-seat="'+r.label+'"><b>'+r.label+'</b><span>'+html(r.name)+
-      (r.author?'<small>'+html(r.author)+'</small>':'')+'</span>'+icon('arrow')+'</button>')||'<p>第二日西 1 馆没有匹配的摊位。</p>';
+      (r.notices.length?'<span class="pb-badge">写真预告</span>':'')+
+      (r.author?'<small>'+html(r.author)+'</small>':'')+
+      join(r.notices,n=>'<small class="pb-summary">'+html(n.note.replace(/^西 1 馆。/,''))+'</small>')+
+      '</span>'+icon('arrow')+'</button>')||'<p>第二日西 1 馆没有匹配的摊位。</p><button data-pb-reset>清除搜索和筛选</button>';
     plan.filter(intro.hidden?matches:null);
   };
-  const reset=()=>{
-    chosen.replaceChildren();query.value='';renderRows();scroll.scrollTop=0;plan.clear();plan.fit();
-  };
+  function refresh(){
+    chosen.replaceChildren();plan.clear();renderRows();scroll.scrollTop=0;
+  }
   function select(key,move=true){
     const r=seats.get(key),options=desks.get(r?.marker.label||key);
     if(!options)return;
+    if(!chosen.childElementCount)backScroll=scroll.scrollTop;
     const place=r?.label||key;
     const pair=options.length<2?'':'<div class="pb-pair">'+join(options,o=>'<button data-pb-seat="'+o.label+
       '" aria-pressed="'+(o===r)+'">'+o.label+' · '+html(o.name)+'</button>')+'</div>';
@@ -155,14 +181,15 @@ function mountDayTwo(initial){
       const links=[{label:'社团目录',url:r.url}];
       if(r.x)links.push({label:'X · @'+r.x,url:'https://x.com/'+r.x});
       if(r.pixiv)links.push({label:'Pixiv',url:'https://www.pixiv.net/users/'+r.pixiv});
-      for(const [i,menu] of r.menus.entries())links.push({label:menu.label||'品书 '+(i+1),url:menu.url});
-      const note=join(r.notices,o=>'<p>'+html(o.note)+' '+external(o.url,'公告')+'</p>');
+      for(const [i,menu] of r.menus.entries())links.push({label:menu.label||'目录附图 '+(i+1),url:menu.url});
+      const note=r.notices.length?'<div class="pb-notice"><strong>第二日已预告写真集</strong>'+join(r.notices,o=>'<p>'+html(o.note.replace(/^西 1 馆。/,''))+' '+external(o.url,'公告')+'</p>')+'</div>':
+        '<p class="pb-none">该社团在 911 专区参展，暂未收录第二日写真集发售预告。</p>';
       const pics=r.menus.filter(m=>approved.has(m.url)||m.reviewed).map(m=>'<button class="pb-preview" data-picture="'+html(m.url)+'" data-title="'+html(m.label)+'" data-ref="'+html(m.source||r.url)+'"><img alt="'+html(m.label)+'" loading="lazy" referrerpolicy="no-referrer" src="'+html(m.url)+'"></button>').join('');
       const third=r.cross&&byLabel.get(r.cross);
       chosen.innerHTML=back+'<div class="pb-location">第二日 · 西 1 馆　'+r.label+(r.adult?' · 18+':'')+'</div>'+
         '<h3>'+html(r.name)+'</h3>'+(r.author?'<p>作者　'+html(r.author)+'</p>':'')+pair+
         '<small>'+(r.side==='ab'?'整桌参展':r.marker.aSide?'a / b 朝向为推算，以桌贴为准':'左右待核实，图中标出整桌')+'</small>'+
-        pics+note+'<div class="pb-contacts">'+refs(links)+'</div>'+
+        note+pics+'<div class="pb-contacts">'+refs(links)+'</div>'+
         (third?'<button class="pb-cross" data-pb-d3="'+third.label+'">'+icon('map')+'同一账号 · 第三日 '+html(third.area.name)+' '+third.label+icon('arrow')+'</button>':'');
     }
     scroll.scrollTop=0;intro.hidden=true;
@@ -172,12 +199,13 @@ function mountDayTwo(initial){
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
     if(d.pbSeat)select(d.pbSeat);
-    if(d.pbFilter){mode=d.pbFilter;chosen.replaceChildren();plan.clear();renderRows();scroll.scrollTop=0}
-    if(d.pbBlock){query.value=d.pbBlock;chosen.replaceChildren();renderRows();scroll.scrollTop=0;plan.fit()}
-    if('pbBack'in d)reset();
+    if(d.pbFilter){mode=d.pbFilter;refresh();plan.fit()}
+    if(d.pbBlock){query.value=d.pbBlock;refresh()}
+    if('pbBack'in d){refresh();plan.fit();scroll.scrollTop=backScroll}
+    if('pbReset'in d){mode='all';query.value='';refresh();plan.fit()}
     if(d.pbZoom)plan.control(d.pbZoom);
   };
-  query.oninput=()=>{chosen.replaceChildren();plan.clear();renderRows();scroll.scrollTop=0};
+  query.oninput=()=>{refresh();if(!query.value)plan.fit()};
   $('pb-search').onsubmit=e=>{e.preventDefault();if(matches.length){query.blur();select(matches[0].label)}};
   dispose=plan.destroy;
   renderRows();
@@ -233,6 +261,7 @@ function photoMap(onSelect){
   }
   function filter(rows){
     const highlighted=new Set(rows?.flatMap(r=>[r.label,r.marker.label]));
+    canvas.classList.toggle('pb-filtered',!!rows);
     for(const box of boxes)box.classList.toggle('pb-match',highlighted.has(box.dataset.seat));
     if(rows)fit();
   }

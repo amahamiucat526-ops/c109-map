@@ -1,3 +1,4 @@
+import {model} from './location.js';
 import {AREAS, SOURCES,isCity} from './venue-data.js';
 
 // Schematic connections. Costs are for choosing a clear sequence of corridors, not distance or time.
@@ -10,23 +11,23 @@ function node(id,x,z,floor,name){
   edges.set(id,[]);
 }
 for(const a of stops) node(a.id,a.x,a.z,a.floor,a.name);
-node('link',-84,-19,'1','东7、8馆连接处');
-node('east3',-66,-13,'1','东3馆前');
-node('east2',-45,-13,'1','东2馆前');
-node('east1',-24,-13,'1','东1馆前');
-node('galleria',-18,-13,'1','东馆中央通道');
-node('galleria2',-18,-13,'2','东馆连廊口');
-node('event',3,32,'2','活动广场');
-node('west-atrium',27,15,'1','西馆中庭');
-node('west',27,29,'1','西馆中庭入口');
-node('south-plaza',5,30,'2','南广场楼梯');
-node('west-upper',5,30,'4','西馆 4F 通道');
-node('west-gate',27,27,'4','西3、4馆前');
-node('join1',56,1,'1','西南连接通道');
-node('join4',56,1,'4','西南连接通道');
-node('south1',62,1,'1','南馆中央通道');
-node('south2',68,25,'2','南馆入口');
-node('south4',62,1,'4','南馆中央通道');
+node('link',...model([426,128]),'1','东7、8馆连接处');
+node('east3',...model([394,160]),'1','东3馆前');
+node('east2',...model([354,185]),'1','东2馆前');
+node('east1',...model([314,210]),'1','东1馆前');
+node('galleria',...model([288,220]),'1','东馆中央通道');
+node('galleria2',...model([288,220]),'2','东馆连廊口');
+node('event',...model([170,286]),'2','活动广场');
+node('west-atrium',...model([223,344]),'1','西馆中庭');
+node('west',...model([211,319]),'1','西馆中庭入口');
+node('south-plaza',...model([179,308]),'2','南广场楼梯');
+node('west-upper',...model([179,308]),'4','西馆 4F 通道');
+node('west-gate',...model([249,353]),'4','西3、4馆前');
+node('join1',...model([236,394]),'1','西南连接通道');
+node('join4',...model([236,394]),'4','西南连接通道');
+node('south1',...model([256,440]),'1','南馆中央通道');
+node('south2',...model([229,420]),'2','南馆入口');
+node('south4',...model([256,440]),'4','南馆中央通道');
 function chain(...ids){
   for(let i=1;i<ids.length;i++){
     const a=ids[i-1],b=ids[i];

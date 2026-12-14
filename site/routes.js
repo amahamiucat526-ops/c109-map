@@ -1,3 +1,5 @@
+import { googlePlace, model, stationPixels } from './location.js';
+
 const COMIKET = 'https://www.comiket.co.jp';
 const CATALOG = `${COMIKET}/info-a/C109/C109CtlgNotes.pdf`;
 
@@ -5,36 +7,9 @@ const officialAdmission = { label: '官方入场时间表', url: `${COMIKET}/inf
 const officialQueues = { label: '官方票种与待机区说明', url: `${CATALOG}#page=18` };
 const eastQueueMap = { label: '官方东区与西南区诱导图', url: `${CATALOG}#page=19` };
 const internationalMap = { label: '官方多语会场总图', url: `${COMIKET}/info-a/TAFO/C109TAFO/C109_InternationalMap.pdf#page=1` };
-const foreignTickets = { label: '国际部中文票务指南', url: `${COMIKET}/info-a/TAFO/C109TAFO/ticket_tc.html` };
+const foreignTickets = { label: '国际部中文票务指南', url: `${COMIKET}/info-a/TAFO/C109TAFO/ticket_sc.html` };
 const eastExitMap = { label: '官方东区临时出口图', url: `${COMIKET}/info-c/C109/C109AppealEnclosure.pdf#page=2` };
 const venueAccess = { label: '场馆官方交通指南', url: 'https://www.bigsight.jp/english/visitor/access/' };
-
-const RINKAI = [-65, 60, '1'];
-const ARIAKE = [-86, 48, '1'];
-const BIG_SIGHT = [-19, 60, '2'];
-const PROMENADE = [-36, 46, '1'];
-const PLAZA = [-5, 33, '2'];
-const WEST_ENTRY = [2, 27, '2'];
-const EAST_QUEUE = [-106, 12, '1'];
-const EAST_ENTRY = [-96, 4, '1'];
-const EAST_TEMPORARY_EXIT = [-96, 17, '1'];
-function marker([x, z, floor], label, kind, align = 'above') {
-  return { x, z, floor, label, kind, align };
-}
-
-const eastWalk = [
-  RINKAI, [-76, 58, '1'], [-89, 43, '1'], [-103, 38, '1'],
-  [-108, 27, '1'], EAST_QUEUE, [-104, 5, '1'], EAST_ENTRY,
-];
-const westWalk = [
-  RINKAI, [-52, 57, '1'], [-43, 51, '1'], PROMENADE,
-  [-27, 43, '1'], [-17, 42, '1'], [-14, 40, '2'], PLAZA, WEST_ENTRY,
-];
-const rinkaiMarker = marker(RINKAI, '国际展示场站', 'station', 'bottom');
-const westEntryMarker = marker(WEST_ENTRY, '西南入口', 'entry', 'right');
-const eastEntryMarker = marker(EAST_ENTRY, '东区入口', 'entry', 'right');
-const promenadeMarker = marker(PROMENADE, 'Promenade 公园', 'queue', 'left');
-const exitMarker = marker(PLAZA, '2F 入口广场', 'exit', 'right');
 
 export const ROUTE_GROUPS = [
   { id: 'early', label: 'Early 提前入场' },
@@ -44,152 +19,218 @@ export const ROUTE_GROUPS = [
   { id: 'exit', label: '离场返程' },
 ];
 
+// Geometry is in the same local GSI pixels as location.js. Convert it only
+// when returning a route, so switching stations never transforms it twice.
+const R03 = 'walk-rinkai', U11 = 'walk-bigsight', U12 = 'walk-ariake';
+const stations = {
+  [R03]: { id: 'sta-rinkai', code: 'R03', name: '国际展示场站', floor: '1' },
+  [U11]: { id: 'sta-sight', code: 'U11', name: '东京 Big Sight 站', floor: '2' },
+  [U12]: { id: 'sta-ariake', code: 'U12', name: '有明站', floor: '1' },
+};
+function stationPoint(station) {
+  const { id, floor } = stations[station];
+  return [...stationPixels[id], floor];
+}
+function mark(point, label, kind, align = 'above') {
+  const [x, z, floor] = model(point);
+  return { x, z, floor, label, kind, align };
+}
+function finish(route) {
+  const { code, name, id } = stations[route.station];
+  const start = stationPoint(route.station);
+  const stationMarker = mark(start, code + ' ' + name, 'station', route.station === U11 ? 'bottom' : 'above');
+  return {
+    ...route,
+    points: route.points.map(model),
+    markers: [stationMarker, ...route.markers],
+    links: [{ label: 'Google 地图 · ' + code, url: googlePlace(id) }, ...route.links],
+  };
+}
+
+// C109 catalogue pp. 18–19 and international map. These are pedestrian
+// corridors and waiting areas, not exact positions of a changing queue.
+const RINKAI_EXIT = [84, 41, '1'];
+const ARIAKE_JUNCTION = [165, 40, '1'];
+const RINKAI_JUNCTION = [108, 75, '1'];
+const PARK = [96, 151, '1'];
+const PLAZA = [159, 260, '2'];
+const WEST_ENTRY = [174, 250, '2'];
+const ROOF = [200, 375, '4'];
+const PARKING = [480, 82, '1'];
+const EAST_ENTRY = [457, 99, '1'];
+const TEMP_EXIT = [426, 62, '1'];
+const DETOUR = [446, -12, '1'];
+const eastRoad = [[265, 142, '1'], [380, 68, '1'], [414, 45, '1']];
+const fromAriake = [ARIAKE_JUNCTION, [206, 105, '1'], [238, 155, '1']];
+const fromRinkai = [RINKAI_EXIT, RINKAI_JUNCTION, ...fromAriake];
+const sightDeck = [[112, 244, '2'], [137, 237, '2']];
+const promenade = [[53, 65, '1'], PARK, [128, 207, '1'], [143, 233, '2'], PLAZA];
+
+function toEast(station, detour) {
+  // The U11 approach follows the public walkway beside the Yurikamome line.
+  const approach = station === U11
+    ? [...sightDeck, [154, 221, '1'], [211, 185, '1'], [239, 161, '1']]
+    : station === U12 ? fromAriake : fromRinkai;
+  const turn = detour
+    ? [[449, 29, '1'], DETOUR, [472, -18, '1'], [478, 31, '1']]
+    : [[449, 29, '1'], [462, 42, '1']];
+  return [stationPoint(station), ...approach, ...eastRoad, ...turn, PARKING];
+}
+
+function toPlaza(station, viaPark) {
+  let approach;
+  if (station === U11) {
+    // AM and PM wristband holders must join the promenade line before entry.
+    approach = viaPark
+      ? [[110, 243, '2'], [126, 230, '2'], [119, 215, '1'], [88, 164, '1'], ...promenade.slice(1)]
+      : [...sightDeck, PLAZA];
+  } else {
+    const fromStation = station === U12
+      ? [ARIAKE_JUNCTION, RINKAI_JUNCTION, RINKAI_EXIT]
+      : [RINKAI_EXIT];
+    approach = [...fromStation, ...promenade];
+  }
+  return [stationPoint(station), ...approach];
+}
+
+function firstStep(station, east, viaPark) {
+  if (east) {
+    if (station === U11) return '从东京 Big Sight 站出站，沿百合鸥线旁的步行通道往有明站方向走，在路口按「東地区」指示转向东停车场。';
+    if (station === U12) return '从有明站沿百合鸥线往东京 Big Sight 方向走，到大路口按「東地区」指示转向东停车场。';
+    return '出国际展示场站，沿「東地区」指示往有明站一侧走。在百合鸥线旁转向会场，到大路口再转往东停车场。';
+  }
+  if (station === U11) return viaPark
+    ? '从东京 Big Sight 站出站，按「西南地区」待机列标识下到 Promenade 公园，先找对应票种的队尾。'
+    : '从东京 Big Sight 站沿步行平台前往 2F 入口广场。';
+  const begin = station === U12 ? '从有明站步行至国际展示场站一侧' : '出国际展示场站';
+  return begin + (viaPark
+    ? '，沿「西南地区」指示到 Promenade 公园，先找对应票种的队尾。'
+    : '，沿 Promenade 公园的步行道前往 2F 入口广场。');
+}
+
+const qrExchange = '持 eplus 上午二维码须先换手环。08:00–12:30 在国际展示场站（R03）旁兑换，12:30 后改到 2F 入口广场。';
+const gateNames = { east: '东区', west: '西／南区' };
+
+function arrival(group, station, gate, detour) {
+  const east = gate === 'east';
+  const early = group === 'early', am = group === 'am', pm = group === 'pm';
+  const viaPark = !east && (am || pm);
+  const points = east ? toEast(station, detour) : toPlaza(station, viaPark);
+  const markers = [];
+  const steps = [firstStep(station, east, viaPark)];
+  let description, time, links;
+  if (early) {
+    time = '08:00–10:00 到场换手环 · 10:30 起入场';
+    description = east
+      ? '限票面指定东区的提前入场券。12:00 后改从西／南区入场。'
+      : '按票面指定入口签到。西／南区在 2F 换手环，4F 屋顶展示场等候。';
+    links = [officialQueues, eastQueueMap, foreignTickets];
+    steps.unshift('带好纸质提前入场券和与票面姓名一致的证件原件，如护照。更衣室提前券请前往 TFT 西翼 2F。');
+  } else if (am) {
+    time = '预计 11:00 起入场';
+    description = '本线适用于已戴好上午手环的访客。' + qrExchange;
+    if (station !== R03) steps.unshift('如需上午兑换，官方建议坐百合鸥线到有明站（U12），先步行至 R03 换手环，再选择从 R03 出发。');
+    links = [internationalMap, foreignTickets, eastQueueMap];
+  } else if (pm) {
+    time = '约 12:30 起 · 上午入场结束后';
+    description = '下午仅从西侧入场。无论是否已购手环，都先排下午队。入场后可前往东、西、南馆。';
+    links = [officialQueues, eastQueueMap, officialAdmission];
+  } else {
+    time = !east && station !== U12
+      ? '平日到主入口约 ' + (station === U11 ? '3' : '7') + ' 分钟 · 绕行和排队另计'
+      : '步行示意 · 请按现场标识分流';
+    description = east
+      ? '东停车场仅供东区提前票和上午手环入场。下午请改走西侧。'
+      : '路线终点为 2F 入口广场。活动当天请按票种前往指定待机区。';
+    links = [venueAccess, internationalMap, eastQueueMap, foreignTickets];
+  }
+
+  if ((am || group === 'walk') && points.includes(RINKAI_EXIT)) {
+    markers.push(mark(RINKAI_EXIT, 'eplus 换手环', 'exchange', 'bottom'));
+  }
+  if (east) {
+    markers.push(mark(eastRoad[0], '转往东停车场', 'turn'));
+    if (detour) markers.push(mark(DETOUR, '09:00 后绕行', 'turn', 'left'));
+    steps.push(detour
+      ? '09:00 后按官方图的虚线绕往停车场外围，再随工作人员指引进入待机区。'
+      : '图中为 09:00 前的路线。09:00 后请切换绕行路线，按现场引导走。');
+    markers.push(mark(PARKING, early ? '东停车场换手环' : '东停车场待机', early ? 'exchange' : 'queue', 'left'));
+    if (early || am) {
+      points.push(EAST_ENTRY);
+      markers.push(mark(EAST_ENTRY, '东区入口', 'entry', 'bottom'));
+      steps.push(early
+        ? '在东停车场签到换手环，加入提前入场队列。10:30 起按指引进入东区。'
+        : '在东停车场找上午入场队列，等候工作人员引导进入东区。');
+    }
+  } else if (early) {
+    points.push([160, 287, '2'], [164, 319, '2'], [180, 343, '4'], ROOF);
+    markers.push(mark(PLAZA, '2F 签到换手环', 'exchange', 'right'), mark(ROOF, '4F 屋顶待机', 'queue', 'bottom'));
+    steps.push('在 2F 入口广场 Tully’s Coffee 旁签到换手环。', '跟随工作人员上到 4F 屋顶展示场等候，10:30 起按引导入场。');
+  } else if (viaPark) {
+    points.push(WEST_ENTRY);
+    markers.push(mark(PARK, 'Promenade 公园', 'queue', 'left'));
+    if (pm) {
+      markers.push(mark(PLAZA, '2F 现场售票', 'exchange', 'bottom'));
+      steps.push('现场购票者在队伍行进途中，由工作人员带往 2F 入口广场大屏附近购买下午手环。');
+    }
+    markers.push(mark(WEST_ENTRY, '西南入口', 'entry', 'right'));
+    steps.push('戴好手环，随队从西侧入口进场。');
+  } else {
+    markers.push(mark(PLAZA, '2F 入口广场', 'entry', 'right'));
+  }
+
+  if (am) steps.push('若一侧待机区已满，工作人员可能引导至另一侧。');
+  if (group === 'walk') {
+    steps.push(qrExchange);
+    if (station !== R03) steps.push('上午需要兑换时，官方建议乘百合鸥线至有明站（U12），再步行到 R03。');
+  }
+  const label = group === 'walk'
+    ? stations[station].name + ' → ' + gateNames[gate]
+    : gateNames[gate] + (early ? '提前' : am ? '上午' : '下午') + '入场';
+  return finish({
+    id: group === 'walk' ? station : group + '-' + gate, group, label, gate, station, detour,
+    color: east ? '#464fcb' : '#03796e',
+    floor: points[0][2], points, markers, description, time, steps, links,
+  });
+}
+
+function departure(id) {
+  const east = id === 'exit-east';
+  const station = id === 'exit-bigsight' ? U11 : R03;
+  const { name } = stations[station];
+  // The temporary exit connects to the road along the halls, before the
+  // turn into the east waiting area.
+  const points = east
+    ? [stationPoint(R03), ...fromRinkai, ...eastRoad.slice(0, 2), TEMP_EXIT].reverse()
+    : toPlaza(station, false).reverse();
+  return finish({
+    id, group: 'exit', gate: east ? 'east' : 'west', station, detour: false,
+    label: east ? '东区临时出口' : '离场前往' + name,
+    color: '#a83d62', floor: points[0][2], dashed: true, points,
+    markers: [east ? mark(TEMP_EXIT, '东 7 馆临时出口', 'exit', 'left') : mark(PLAZA, '2F 入口广场', 'exit', 'right')],
+    time: east ? '12:00–17:00 · 开放以现场为准' : '从 2F 入口广场离场',
+    description: east
+      ? '东 7 馆临时出口仅供离场。虚线示意返回临海线国际展示场站的方向。'
+      : '虚线示意离场步行方向。遇到单向通行或车站限流，请按现场指示绕行。',
+    steps: east
+      ? ['在东 7 馆靠道路一侧找「臨時出口」标识，确认开放后出馆。', '沿东展馆外侧步道前往有明站方向，再按「国際展示場駅」标识返回 R03。']
+      : ['从工作人员指定的出口离场，到达 2F 入口广场。', station === U11
+        ? '沿百合鸥线标识走步行平台，抵达东京 Big Sight 站（U11）。'
+        : '沿 Promenade 公园步行道，按「国際展示場駅」标识返回临海线国际展示场站（R03）。'],
+    links: east ? [eastExitMap, venueAccess] : [internationalMap, venueAccess],
+  });
+}
+
+export function routeVariant(route, gate = route.gate, station = route.station, detour = false) {
+  if (route.group === 'exit') return route;
+  const direction = gate === 'east' && route.group !== 'pm' ? 'east' : 'west';
+  const origin = Object.hasOwn(stations, station) ? station : R03;
+  return arrival(route.group, origin, direction, direction === 'east' && Boolean(detour));
+}
+
 export const ROUTES = [
-  {
-    id: 'early-east', group: 'early', label: '东区提前入场', color: '#4b58e5', floor: '1',
-    points: eastWalk,
-    markers: [rinkaiMarker, marker(EAST_QUEUE, '东停车场换手环／排队', 'exchange', 'right'), eastEntryMarker],
-    description: '适用于票面指定东区的提前入场券。东停车场办理签到和换手环，开场前在同一带等候。',
-    time: '08:00 开始签到 · 10:30 起入场',
-    steps: [
-      '从国际展示场站出站，按工作人员指引沿东区路线走。官方图还标有 09:00 后的绕行线。',
-      '持票按票面时间前往东停车场换手环，再进入东区待机列。',
-      '10:30 起按引导进入东区。12:00 后，即使持东区提前票，也应从西南区入场。',
-    ],
-    links: [officialQueues, eastQueueMap, officialAdmission],
-  },
-  {
-    id: 'early-west', group: 'early', label: '西／南区提前入场', color: '#088a81', floor: '2',
-    points: [...westWalk.slice(0, -1), [-1, 31, '2'], [6, 34, '2'], [11, 36, '4'], [26, 34, '4'], [31, 26, '4']],
-    markers: [
-      rinkaiMarker,
-      marker(PLAZA, '入口广场 2F 换手环', 'exchange', 'left'),
-      marker([26, 34, '4'], '屋顶展示场排队', 'queue', 'bottom'),
-      marker([31, 26, '4'], '西南提前入场', 'entry', 'right'),
-    ],
-    description: '适用于票面指定西南区的提前入场券。签到和开场前排队位于不同楼层。',
-    time: '08:00 开始签到 · 10:30 起入场',
-    steps: [
-      '按票面时间抵达入口广场 2F，在 Tully’s Coffee 附近签到换手环。',
-      '按指引上到 4F 屋顶展示场排队。',
-      '10:30 起依现场指引进入西／南展区。',
-    ],
-    links: [officialQueues, officialAdmission, internationalMap],
-  },
-  {
-    id: 'am-east', group: 'am', label: '东区上午入场', color: '#4b58e5', floor: '1',
-    points: eastWalk,
-    markers: [rinkaiMarker, marker(EAST_QUEUE, '东停车场排队', 'queue', 'right'), eastEntryMarker],
-    description: '已戴好上午手环的参观者可选择东停车场待机列，到场后直接跟队。',
-    time: '11:00 起入场（预计）',
-    steps: [
-      '在国际展示场站出站后按工作人员引导往东停车场。09:00 后的绕行见官方图。',
-      '已持上午手环可直接进入待机队列。国际 eplus 电子票需先换手环，再前往队列。',
-      '东区待机区容量用尽时，可能改为仅从另一侧排队。以现场引导为准。',
-    ],
-    links: [officialQueues, eastQueueMap, foreignTickets],
-  },
-  {
-    id: 'am-west', group: 'am', label: '西／南区上午入场', color: '#088a81', floor: '2',
-    points: westWalk,
-    markers: [rinkaiMarker, promenadeMarker, westEntryMarker],
-    description: '已戴好上午手环的参观者可选择西南方向，在 Promenade 公园待机。',
-    time: '11:00 起入场（预计）',
-    steps: [
-      '从国际展示场站出站，跟随西南区指示前往 Promenade 公园（プロムナード公園）。',
-      '已持上午手环可直接排队。持国际 eplus 电子票者须先在临海线车站附近换手环。',
-      '待工作人员引导，前往西南入口。排队满员时可能引导至另一侧。',
-    ],
-    links: [officialQueues, eastQueueMap, foreignTickets],
-  },
-  {
-    id: 'pm-west', group: 'pm', label: '西／南区下午入场', color: '#bb620a', floor: '2',
-    points: westWalk,
-    markers: [rinkaiMarker, promenadeMarker, marker(PLAZA, '2F 大屏附近售票', 'exchange', 'bottom'), westEntryMarker],
-    description: '下午手环统一由西侧入场。需要现场购买时，仍应先进入待机列。',
-    time: '约 12:30 起入场',
-    steps: [
-      '前往 Promenade 公园的下午待机列。上午进场完成后，下午队列开始入场。',
-      '如需购买当日下午手环，排队过程中由工作人员带往入口广场 2F 大屏附近售票点。',
-      '从西侧入口进场，再按馆内指引前往东、西或南展馆。',
-    ],
-    links: [officialQueues, eastQueueMap, officialAdmission],
-  },
-  {
-    id: 'walk-rinkai', group: 'walk', label: '国际展示场站步行', color: '#346d9c', floor: '1',
-    points: westWalk.slice(0, -1),
-    markers: [rinkaiMarker, marker([-60, 57, '1'], 'eplus 当日 QR 换手环', 'exchange', 'left'), marker(PLAZA, '入口广场 2F', 'entry', 'right')],
-    description: '临海线国际展示场站（R03）是官方推荐的来场车站。这里展示通往主入口广场的步行方向。',
-    time: '场馆参考约 7 分钟 · 活动排队另计',
-    steps: [
-      '从国际展示场站出站，沿步行通道向入口广场方向走。早上按当天票种的引导分流。',
-      '持 eplus 当日上午电子票者，8:00 后在临海线站旁指定点兑换手环；12:30 后到场按国际部指引前往入口广场兑换。',
-      '如走东区，选看对应的东区提前或上午路线。',
-    ],
-    links: [venueAccess, internationalMap, foreignTickets],
-  },
-  {
-    id: 'walk-bigsight', group: 'walk', label: '东京 Big Sight 站步行', color: '#346d9c', floor: '2',
-    points: [BIG_SIGHT, [-17, 53, '2'], [-16, 45, '2'], [-12, 39, '2'], PLAZA],
-    markers: [marker(BIG_SIGHT, '东京 Big Sight 站', 'station', 'bottom'), marker(PLAZA, '入口广场 2F', 'entry', 'right')],
-    description: '百合鸥线东京 Big Sight 站（U11）可经步行平台到主入口广场。活动早晨可能因管制大幅绕行。',
-    time: '场馆参考约 3 分钟 · 现场分流另计',
-    steps: [
-      '出站后按 Tokyo Big Sight 的步行平台标识前往入口广场。',
-      '早上持 eplus 上午电子票者，官方建议乘百合鸥线在有明站下车，以便前往临海线站旁的兑换点。',
-      '抵达入口广场后仍须按票种加入指定队列。',
-    ],
-    links: [venueAccess, internationalMap, foreignTickets],
-  },
-  {
-    id: 'walk-ariake', group: 'walk', label: '有明站步行', color: '#346d9c', floor: '1',
-    points: [ARIAKE, [-79, 51, '1'], [-69, 56, '1'], RINKAI, ...westWalk.slice(1, -1)],
-    markers: [marker(ARIAKE, '有明站', 'station', 'left'), rinkaiMarker, marker(PLAZA, '入口广场 2F', 'entry', 'right')],
-    description: '百合鸥线有明站（U12）可步行至临海线国际展示场站，再按票种前往 C109 队列。',
-    time: '依票种分流 · 以当天诱导为准',
-    steps: [
-      '出有明站后，跟随国际展示场站／Tokyo Big Sight 的步行标识。',
-      '持国际 eplus 上午电子票者，先在临海线站旁指定点换手环。',
-      '按当天入口安排前往东区或西南区。路线中虚拟定位均为示意。',
-    ],
-    links: [internationalMap, foreignTickets, eastQueueMap],
-  },
-  {
-    id: 'exit-rinkai', group: 'exit', label: '离场前往国际展示场站', color: '#a83d62', floor: '2', dashed: true,
-    points: [...westWalk.slice(0, -1)].reverse(),
-    markers: [exitMarker, rinkaiMarker],
-    description: '从主入口广场一带返回临海线车站的步行示意。馆内实际开放的出口与人流方向依现场控制。',
-    time: '适用于从主入口广场方向离场',
-    steps: [
-      '从工作人员指定的出口离场。地图以主入口广场为返程示意起点。',
-      '沿国际展示场站（国際展示場駅）标识走，注意活动期间的临时单向步行道。',
-      '抵达临海线国际展示场站（R03）。',
-    ],
-    links: [venueAccess, internationalMap],
-  },
-  {
-    id: 'exit-bigsight', group: 'exit', label: '离场前往东京 Big Sight 站', color: '#a83d62', floor: '2', dashed: true,
-    points: [PLAZA, [-12, 39, '2'], [-16, 45, '2'], [-17, 53, '2'], BIG_SIGHT],
-    markers: [exitMarker, marker(BIG_SIGHT, '东京 Big Sight 站', 'station', 'bottom')],
-    description: '从主入口广场一带沿步行平台前往百合鸥线车站。实际出口、回程通道和车站限流依现场指引。',
-    time: '适用于从主入口广场方向离场',
-    steps: [
-      '从工作人员指定的出口离场，再循 Tokyo Big Sight 站／百合鸥线标识。',
-      '沿步行平台前往东京 Big Sight 站（U11）。',
-      '若平台启动分流，按工作人员指示改走指定方向。',
-    ],
-    links: [venueAccess, internationalMap],
-  },
-  {
-    id: 'exit-east', group: 'exit', label: '东区临时出口', color: '#a83d62', floor: '1', dashed: true,
-    points: [EAST_TEMPORARY_EXIT, [-98, 23, '1'], [-92, 29, '1'], [-73, 31, '1'], [-54, 36, '1'], [-50, 49, '1'], RINKAI],
-    markers: [marker(EAST_TEMPORARY_EXIT, '东 7 馆南侧临时出口', 'exit', 'left'), rinkaiMarker],
-    description: 'C109 主办方的场地图在东 7 馆南侧标出临时出口。地图虚线示意从该出口前往国际展示场站的方向。',
-    time: '官方场地图标注 12:00–17:00 · 开放以现场为准',
-    steps: [
-      '从东 7 馆南侧找「臨時出口」标识，在工作人员开放并指引时使用。',
-      '离场后沿指定步行通道前往临海线国际展示场站。遇到单向管制时，按现场指示绕行。',
-    ],
-    links: [eastExitMap, venueAccess],
-  },
+  ...['early', 'am'].flatMap(group => ['east', 'west'].map(gate => arrival(group, R03, gate, false))),
+  arrival('pm', R03, 'west', false),
+  ...[R03, U11, U12].map(station => arrival('walk', station, 'west', false)),
+  ...['exit-rinkai', 'exit-bigsight', 'exit-east'].map(departure),
 ];

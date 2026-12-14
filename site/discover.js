@@ -1,3 +1,4 @@
+import {drawPicks,pickList,pickModes,shuffleIcon,catalogTitle} from './picks.js';
 import {searchBooths} from './search.js';
 import {thumb} from './artwork.js';
 import {platforms,renderPlatform} from './social.js';
@@ -18,7 +19,8 @@ export function meter(r){
 export function row(r,number=0,kind='browse',value='',desc=''){
   const saved=kind==='plan';
   const avatar=r.avatar?'<img src="'+html(r.avatar)+'" alt="" loading="lazy">':'';
-  return '<article class="result-row" style="--accent:'+accent(r)+'">'+
+  const place=kind==='rank'||kind==='platform'?number||r.weekly?.rank:0;
+  return '<article class="result-row"'+(place?' data-place="'+place+'"':'')+' style="--accent:'+accent(r)+'">'+
     (number?'<strong class="rank-no">'+String(number).padStart(2,'0')+'</strong>':'')+
     '<button class="record-link" data-record="'+html(r.key)+'">'+
       '<span class="result-code">'+avatar+html(r.area.code)+'<b>'+html(r.label)+'</b></span>'+
@@ -26,18 +28,25 @@ export function row(r,number=0,kind='browse',value='',desc=''){
       (value||heatLabel(r))+
     '</button>'+(saved?'<button class="done" title="标记已去" aria-label="到过 '+html(r.label)+'" data-done="'+r.key+'"'+on(user.visited[r.key])+'>'+icon('check')+'</button>':heart(r.key))+'</article>';
 }
-const state={section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
-let shown=70;
+const state={pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
+let shown=70,batch=[],batchScroll=0,batchKey='';
+export const fromBatch=r=>batchKey===r.key;
+function nextBatch(){
+  batch=drawPicks(state.pickMode,batch);
+  batchKey='';batchScroll=0;
+}
 function head(){
   const plan=state.section==='plan';
-  $('browse-title').textContent=plan?'收藏与路线':state.section==='tags'?'搜索与筛选':'逛展索引';
-  const choices=[['hall','分馆排行'],['ip','IP 榜'],['social','平台榜'],['tags','搜索'],['plan','路线']];
+  dlg.dataset.catalogView=state.section;
+  $('browse-title').innerHTML=catalogTitle(state.section);
+  const choices=[['hall','分馆榜'],['ip','IP 榜'],['social','平台榜'],['random','随机'],['tags','搜索'],['plan','路线']];
   const tabs='<div class="explore-tabs">'+choices.map(([v,t])=>'<button data-section="'+v+'"'+on(state.section===v)+'>'+t+'</button>').join('')+'</div>';
   const hallOptions=halls.map(a=>[a.id,a.name]);
   const circleOptions=[['','全部社团馆'],...hallOptions.filter(([id])=>halls.find(a=>a.id===id).category==='circle')];
   let controls='';
+  if(state.section==='random')controls='<div class="pick-controls"><select aria-label="随机范围" data-setting="pickMode">'+options(pickModes,state.pickMode)+'</select><button data-next-picks>'+shuffleIcon+'换一批</button></div>';
   if(state.section==='social')controls='<div class="platform-tabs">'+platforms.map(([k,n])=>'<button data-platform="'+k+'"'+on(state.platform===k)+'>'+n+'</button>').join('')+'</div><select aria-label="平台排行场馆" data-setting="socialHall">'+options(circleOptions,state.socialHall)+'</select>';
-  if(state.section==='hall')controls='<select aria-label="排行场馆" data-setting="hall">'+options(hallOptions.slice(0,8),state.hall)+'</select>';
+  if(state.section==='hall')controls='<select aria-label="排行场馆" data-setting="hall">'+options(circleOptions.slice(1),state.hall)+'</select>';
   if(state.section==='ip'){
     if(!state.ip)state.ip=originCounts.keys().next().value;
     controls='<select aria-label="排行 IP" data-setting="ip">'+options([...originCounts].map(([ip,n])=>[ip,ipName(ip)+' · '+n+' 个关联摊位']),state.ip)+'</select>';
@@ -59,6 +68,11 @@ function head(){
 }
 function render(){
   if(!dlg.open)return;
+  if(state.section==='random'){
+    if(!batch.length)nextBatch();
+    results.innerHTML=pickList(state.pickMode,batch,heart);
+    return;
+  }
   if(state.section==='plan'){renderPlan();return}
   if(state.section==='social'){results.innerHTML=renderPlatform(state,shown,row);return}
   const browsing=state.section==='tags';
@@ -158,26 +172,44 @@ export function initDiscover(openRecord,showPath){
     e.preventDefault();openSearch();
   });
   $('open-explore').onclick=()=>openCatalog('hall');
+  $('interior').addEventListener('close',()=>{batchKey=''});
+  results.addEventListener('error',e=>{
+    if(e.target.matches?.('.pick-preview img'))e.target.parentElement.replaceChildren(e.target.parentElement.firstElementChild);
+  },true);
   $('open-bag').onclick=()=>openCatalog('plan');
   window.addEventListener('atlas-change',updateCount);updateCount();
   filters.onchange=e=>{
     const key=e.target.dataset.setting;
     if(!key)return;
-    state[key]=e.target.value;shown=70;updateFacets();render();results.scrollTop=0;
+    state[key]=e.target.value;
+    if(key==='pickMode')nextBatch();
+    shown=70;updateFacets();render();results.scrollTop=0;
   };
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
+    if('random' in d){nextBatch();openCatalog('random');return}
+    if('nextPicks' in d){nextBatch();render();results.scrollTop=0;return}
+    if('returnPicks' in d){
+      openCatalog('random');
+      results.scrollTop=batchScroll;
+      Array.from(results.querySelectorAll('.pick-open')).find(t=>t.dataset.record===batchKey)?.focus({preventScroll:true});
+      return;
+    }
     if(d.example){openSearch(d.example);return}
     if(d.platform){openCatalog('social',{platform:d.platform,socialHall:dlg.open?state.socialHall:''});return}
     if(d.record||d.highlight){
       const selected=byKey.get(d.record);
       const browsing=dlg.open&&state.section==='tags';
+      if(dlg.open&&state.section==='random'){
+        batchKey=d.record;batchScroll=results.scrollTop;
+      }else batchKey='';
       if(dlg.open){lastScroll=results.scrollTop;lastShown=shown;origin=state.section;dlg.close()}
       const scope=browsing?snapshot():null;
       if(d.highlight){
         window.dispatchEvent(new CustomEvent('map-filter',{detail:{id:d.highlight,scope}}));
       }else openRecord(selected,browsing?'filter':'',scope);
+      return;
     }
     if('resumeBrowse' in d){openCatalog(origin||'tags');shown=lastShown;render();results.scrollTop=lastScroll}
     if(d.hallFilter)openCatalog('tags',{browseHall:d.hallFilter});

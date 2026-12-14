@@ -13,29 +13,45 @@
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./guide.css">
-  <link rel="stylesheet" href="./field.css?v=1215b">
-  <link rel="stylesheet" href="./visit.css?v=1215b">
+  <link rel="stylesheet" href="./field.css?v=1215c">
+  <link rel="stylesheet" href="./visit.css?v=1215c">
   <link rel="stylesheet" href="./geo.css">
-  <link rel="stylesheet" href="./photos.css">
+  <link rel="stylesheet" href="./photos.css?v=1215c">
   <link rel="stylesheet" href="./flagships.css">
-  <link rel="stylesheet" href="./guidebook.css?v=1215b">
+  <link rel="stylesheet" href="./guidebook.css?v=1215c">
   <link rel="stylesheet" href="./sale.css">
+  <link rel="stylesheet" href="./geo-points.css?v=1215c">
+  <link rel="stylesheet" href="./picks.css?v=1215c">
+  <link rel="stylesheet" href="./campus.css?v=1215c">
   <script type="importmap">
     {"imports": {
-      "./discover.js": "./discover.js?v=1215b",
-      "./profiles.js": "./profiles.js?v=1215b",
-      "./guide.js": "./guide.js?v=1215b",
-      "./plan-layers.js": "./plan-layers.js?v=1215b",
-      "./interior.js": "./interior.js?v=1215b",
-      "./social-data.js": "./social-data.js?v=1215b",
-      "./heat.js": "./heat.js?v=1215b",
-      "./ui.js": "./ui.js?v=1215b",
-      "./gallery.js": "./gallery.js?v=1215b",
-      "./artwork.js": "./artwork.js?v=1215b",
-      "./facets.js": "./facets.js?v=1215b"
+      "./map-renderer.js": "./map-renderer.js?v=1215c",
+      "./venue-data.js": "./venue-data.js?v=1215c",
+      "./routes.js": "./routes.js?v=1215c",
+      "./waterfront.js": "./waterfront.js?v=1215c",
+      "./passages.js": "./passages.js?v=1215c",
+      "./picks.js": "./picks.js?v=1215c",
+      "./photos.js": "./photos.js?v=1215c",
+      "./geo.js": "./geo.js?v=1215c",
+      "./places.js": "./places.js?v=1215c",
+      "./sale-view.js": "./sale-view.js?v=1215c",
+      "./sale-data.js": "./sale-data.js?v=1215c",
+      "./location.js": "./location.js?v=1215c",
+      "./shop-layer.js": "./shop-layer.js?v=1215c",
+      "./discover.js": "./discover.js?v=1215c",
+      "./profiles.js": "./profiles.js?v=1215c",
+      "./guide.js": "./guide.js?v=1215c",
+      "./plan-layers.js": "./plan-layers.js?v=1215c",
+      "./interior.js": "./interior.js?v=1215c",
+      "./social-data.js": "./social-data.js?v=1215c",
+      "./heat.js": "./heat.js?v=1215c",
+      "./ui.js": "./ui.js?v=1215c",
+      "./gallery.js": "./gallery.js?v=1215c",
+      "./artwork.js": "./artwork.js?v=1215c",
+      "./facets.js": "./facets.js?v=1215c"
     }}
   </script>
-  <script type="module" src="./app.js?v=1215b"></script>
+  <script type="module" src="./app.js?v=1215c"></script>
 </head>
 <body>
   <header class="topbar">
@@ -70,10 +86,16 @@
           <label class="search"><span data-icon="search"></span><input type="search" id="area-search" placeholder="模糊搜索摊号、作者、IP、企业、Coser" aria-label="搜索场馆、主题、摊位或企业" autocomplete="off"></label>
         </div>
         <div class="home-tools">
+          <button disabled data-section="hall" class="rank-hero">
+            <span data-icon="rank"></span><span>人气排行榜<small>分馆 TOP 30　·　IP TOP 10　·　X / Pixiv</small></span>
+            <span class="podium" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+          <button disabled data-random><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h2q3 0 6 6t6 6h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m4-6q2-3 4-3h4m-3-3 3 3-3 3"/></svg><span>随机推荐<small>一次逛 5 摊</small></span></button>
           <button disabled data-open-filters><span data-icon="filter"></span><span>组合筛选<small id="facet-total"></small></span><span data-icon="arrow"></span></button>
-          <button disabled data-photos><span data-icon="camera"></span><span>写真集<small>两日分开展示</small></span><span data-icon="arrow"></span></button>
+          <button disabled data-photos="d2"><span data-icon="camera"></span><span>写真集<small>30 日 8 摊 · 31 日 7 摊</small></span><span data-icon="arrow"></span></button>
           <button data-places><span data-icon="food"></span><span>周边餐饮<small>车站 · 店铺 · 实景</small></span><span data-icon="arrow"></span></button>
         </div>
+        <section id="food-index" hidden></section>
         <div id="catalog-state" role="status">正在读取摊位资料…</div>
         <div id="quick-results" hidden></div>
         <div id="area-list" aria-label="场馆索引"></div>
@@ -90,7 +112,11 @@
         <div class="index-head">
           <div class="heading"><h2>入场与车站</h2></div>
           <div id="route-groups" aria-label="选择票种或路线"></div>
-          <label id="route-variant"><span class="sr">选择路线</span><select id="route-choice"></select></label>
+          <div id="gate-choice" role="group" aria-label="入场方向">
+            <button data-gate="east">东区</button><button data-gate="west">西／南区</button>
+          </div>
+          <label id="route-variant"><span class="sr">选择车站或返程路线</span><select id="route-choice"></select></label>
+          <label id="detour-row"><input type="checkbox" id="east-detour">09:00 后 · 东区绕行</label>
         </div>
         <div id="route-description"></div>
       </section>
@@ -98,6 +124,7 @@
     <section class="map" aria-label="互动会场模型">
       <div class="map-toolbar">
         <div class="floors segmented" id="floor-tabs" aria-label="切换楼层"></div>
+        <button id="show-food" aria-label="在地图显示餐饮店铺" aria-pressed="false"><span data-icon="food"></span>餐饮<i></i></button>
         <div id="route-label" hidden></div>
         <div class="segmented views" aria-label="地图视图">
           <button data-mode="3d" aria-pressed="true"><span data-icon="box"></span>3D</button>
@@ -113,6 +140,7 @@
           <button id="map-zoom-out" title="缩小" aria-label="缩小会场地图"><span data-icon="minus"></span></button>
           <button id="map-reset" title="重置视角" aria-label="重置视角"><span data-icon="reset"></span></button>
         </div>
+        <a id="base-credit" href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">底图参考 · 国土地理院</a>
         <div id="map-hint" class="map-hint"></div>
       </div>
       <div id="legend" class="legend" aria-label="按功能筛选"></div>
@@ -188,7 +216,7 @@
     <div class="source-head"><h2 id="source-title">地图资料</h2>
       <button class="close" data-close aria-label="关闭资料"><span data-icon="close"></span></button>
     </div>
-    <p>非官方同人活动导览。2026 年 12 月 31 日，东京 Big Sight。总览仅标出三日目使用的场馆及周边地标，馆间距离与入场路线为示意。当天以现场指引为准。</p>
+    <p>非官方同人活动导览。2026 年 12 月 31 日，东京 Big Sight。2D 正北朝上，车站用 Google 地图地点坐标定位，按东京当地比例换算米数。建筑、道路与店铺位置参考国土地理院地图、航拍图和场馆分层图绘制。3D 拉开楼层高度，便于查看。入场线表示方向，实际通行以当日现场指引为准。</p>
     <p>社团编号中，ab 表示整桌，a、b 表示分桌。分桌按通道朝向推算左右位置，125 张外围分桌只标到整桌。实际位置请核对现场桌贴。</p>
     <details class="explain"><summary>IP、商品与人气的数据来源</summary><p>资料核对日为 2026 年 12 月 14 日。第三日社团名和作者来自コミケラボ，作者字段有 467 处空白。现有 1,075 个社团能关联到具体 IP，其他只显示所属题材。作品关联、社团宣传图识别的分类只供检索，具体商品以本届公告为准。销售和收藏均为电子平台历史记录，不能代表到场人数。</p><p>热度按有记录的社团比较。累计销量占 50%，平台收藏占 30%，最高单作销量占 20%，各项分别计算百分位。未收录数据的社团不计入榜单。往届品书区分会场价和通販价。题材参考 DLsite 分类，按参展分区、公开作品标签、标题与 IP 关联归类。详情图优先显示本届宣传图和商品，作者作品和头像来自 Pixiv、X、BOOTH、Bluesky、DLsite 等公开页面。代表角色或商品图仅供识别，具体贩卖内容请看本届公告。图片可能因网络或原作者设置而不可用。</p><p>平台榜采用 2026 年 12 月 14 日通过 FxTwitter 查询的 X 账号公开粉丝快照，可能有缓存，仅覆盖已核对账号。Pixiv 采用 12 月 7 日至 13 日综合周榜原始作品名次。Coser 资料单独区分同角色、同 IP 和本届安排。本机添加的图片仅存于该设备的浏览器，不参与公开发布或收藏导出。</p></details>
     <p id="last-check"></p>

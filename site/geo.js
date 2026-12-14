@@ -2,7 +2,7 @@
 const TILE=256, COL=58216, ROW=25817;
 const source='https://maps.gsi.go.jp/development/ichiran.html';
 const tiles='https://cyberjapandata.gsi.go.jp/xyz/std/16/';
-const views=new WeakMap(), memory=new Map();
+const views=new WeakMap();
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const paths={
   station:'M5 15V6Q5 3 12 3T19 6V15Q19 18 16 18H8Q5 18 5 15ZM5 11H19M12 4V11M8 14.5H9M15 14.5H16M9 18L6 21M15 18L18 21',
@@ -12,7 +12,7 @@ const paths={
   fit:'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15M10 10H14V14H10Z'
 };
 const icon=key=>'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>';
-const texts={station:'车站',place:'地点',food:'餐饮'};
+const texts={station:'车站',place:'地点',food:'餐饮',shop:'店铺'};
 
 export function drawGeo(container,points,selectedId,onSelect){
   let view=views.get(container);
@@ -38,14 +38,14 @@ function createView(container){
   container.replaceChildren(root);
   const layer=root.querySelector('.cg-tiles'),pins=root.querySelector('.cg-pins');
   const scale=root.querySelector('.cg-scale'),retry=root.querySelector('.cg-retry');
-  const camera=memory.get(container.id)||{x:214,y:240,z:1,auto:true};
-  if(container.id)memory.set(container.id,camera);
+  const camera={x:214,y:240,z:1,auto:true};
   const images=new Map(),touches=new Map();
-  let width=0,height=0,min=0.35,frame=0,items=[],selected,select,manual=false;
+  let width=0,height=0,min=0.35,frame=0,items=[],selected,select,detailZoom=1;
+  let expandedAreas=new Set();
   let start,dragged=false;
   function replace(points,id,callback){
-    const changed=id!==selected;
     selected=id;select=callback;
+    expandedAreas=new Set(points.filter(p=>p.type==='shop').map(p=>p.area));
     const old=new Map(items.map(it=>[it.point.id,it]));
     items=points.filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)).map(point=>{
       const type=Object.hasOwn(texts,point.type)?point.type:'place';
@@ -62,10 +62,13 @@ function createView(container){
         pins.append(el);
       }
       old.delete(point.id);
-      if(item.type!==type)item.mark.innerHTML=icon(type);
+      if(type==='shop'){
+        item.mark.textContent=point.number;
+        item.el.classList.toggle('cg-closed',point.closed);
+      }else if(item.type!==type)item.mark.innerHTML=icon(type);
       item.type=type;item.point=point;
       item.el.dataset.type=type;
-      item.el.setAttribute('aria-label',texts[type]+' · '+point.label);
+      item.el.setAttribute('aria-label',texts[type]+(point.number||'')+' · '+point.label+(point.closed?' · 当天休业':''));
       item.el.setAttribute('aria-pressed',String(point.id===selected));
       item.el.title=point.label;
       item.label.textContent=point.label;
@@ -73,9 +76,9 @@ function createView(container){
       return item;
     });
     for(const it of old.values())it.el.remove();
-    const priority=i=>i.point.id===id?0:i.type==='station'?1:i.type==='food'?2:3;
+    const priority=i=>i.point.id===id?0:i.type==='shop'?1:i.type==='station'?2:i.type==='food'?3:4;
     items.sort((a,b)=>priority(a)-priority(b));
-    manual=changed||!width;
+    camera.auto=true;
     measure();
   }
   function measure(){
@@ -85,19 +88,22 @@ function createView(container){
     const x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys);
     const fit=Math.min(1.3,(width-82)/Math.max(110,x2-x1),(height-65)/Math.max(100,y2-y1));
     min=Math.max(.18,Math.min(.48,fit*.82));
+    detailZoom=Math.max(min,fit)*1.35;
     if(camera.auto){
-      camera.z=Math.max(min,fit);
-      camera.x=(x1+x2)/2+18/camera.z;
-      camera.y=(y1+y2)/2+8/camera.z;
-    }else{
-      camera.z=Math.max(min,camera.z);
       const target=items.find(i=>i.point.id===selected)?.point;
-      if(manual&&target){
-        const px=width/2+(target.x-camera.x)*camera.z,py=height/2+(target.y-camera.y)*camera.z;
-        if(px<20||px>width-54||py<20||py>height-36){camera.x=target.x+18/camera.z;camera.y=target.y+8/camera.z}
+      if(target?.type==='shop'||expandedAreas.has(selected)){
+        // Keep every member in view around the district centroid, even on a short phone viewport.
+        const members=items.filter(i=>i.point.area===selected);
+        const radius=k=>Math.max(1,...members.map(i=>Math.abs(i.point[k]-target[k])));
+        camera.z=clamp(Math.min((width-96)/(2*radius('x')),(height-70)/(2*radius('y'))),detailZoom,4);
+        camera.x=target.x+18/camera.z;
+        camera.y=target.y+8/camera.z;
+      }else{
+        camera.z=Math.max(min,fit);
+        camera.x=(x1+x2)/2+18/camera.z;
+        camera.y=(y1+y2)/2+8/camera.z;
       }
-    }
-    manual=false;
+    }else camera.z=Math.max(min,camera.z);
     for(const it of items){it.el.hidden=false;it.label.classList.remove('cg-short')}
     for(const it of items)it.w=Math.min(width*.54,it.label.offsetWidth);
     update();
@@ -148,6 +154,11 @@ function createView(container){
   };
   function paintPins(tx,ty,z){
     const compact=width<425,step=compact?23:28,anchors=[];
+    const detailed=z>=detailZoom;
+    const visible=items.filter(it=>{
+      it.el.hidden=it.type==='shop'?!detailed:detailed&&expandedAreas.has(it.point.id);
+      return !it.el.hidden;
+    });
     const busy=[[width-46,0,width,120],[width-98,height-24,width,height],[0,height-24,84,height]];
     const free=(x,y,w,h)=>x>=3&&x+w<=width-3&&y>=3&&y+h<=height-3&&!busy.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+h>b[1]);
     const reserve=(x,y,w,h)=>busy.push([x,y,x+w,y+h]);
@@ -159,7 +170,7 @@ function createView(container){
         [x-10,y-gap-h],[x-w+10,y-gap-h],[x-10,y+gap],[x-w+10,y+gap],
         [x+gap-4,y-gap-h+4],[x-gap-w+4,y-gap-h+4],[x+gap-4,y+gap-4],[x-gap-w+4,y+gap-4]
       ].filter(([l,t])=>free(l,t,w,h)).map(([l,t])=>{
-        const collisions=active?items.filter(n=>n!==it&&
+        const collisions=active?visible.filter(n=>n!==it&&
           Math.abs(tx+n.point.x*z-l-w/2)<w/2+step/2&&Math.abs(ty+n.point.y*z-t-h/2)<h/2+step/2).length:0;
         return [l,t,collisions];
       }).sort((a,b)=>a[2]-b[2])[0];
@@ -175,7 +186,7 @@ function createView(container){
       }
       it.label.style.left=(box[0]-x+18)+'px';it.label.style.top=(box[1]-y+18)+'px';
     }
-    for(const it of items){
+    for(const it of visible){
       const ax=Math.round(tx+it.point.x*z),ay=Math.round(ty+it.point.y*z);
       const active=it.point.id===selected;
       it.el.hidden=ax<0||ax>width||ay<0||ay>height;
@@ -205,7 +216,10 @@ function createView(container){
     camera.y+=(ay-height/2)*(1/previous-1/next);
     camera.z=next;camera.auto=false;update();
   }
-  function reset(){camera.auto=true;measure()}
+  function reset(){
+    if(expandedAreas.size&&selected){select?.('');return}
+    camera.auto=true;measure();
+  }
   root.querySelector('[data-action=plus]').onclick=()=>zoom(1.5);
   root.querySelector('[data-action=minus]').onclick=()=>zoom(1/1.5);
   root.querySelector('[data-action=fit]').onclick=reset;

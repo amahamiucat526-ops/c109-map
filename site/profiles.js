@@ -5,7 +5,7 @@ import {heatLabel} from './heat.js';
 import {mountGallery} from './gallery.js';
 import {$,html,icon,pressed} from './ui.js';
 import {guide,byKey,byHall,ready,fmt,user,persist,ipName,genreName,accent,price,profileURL,cosZones} from './guide.js';
-import {heart,meter} from './discover.js';
+import {heart,meter,fromBatch} from './discover.js';
 const external=u=>/^https?:\/\//i.test(u||'')?html(u):'';
 const media=u=>u&&u===active?.myPicture?html(u):/^\.\/(samples|corp|cos|interiors)\/[^<>"]+$/.test(u||'')?html(u):external(u);
 const link=(url,txt)=>external(url)?'<a href="'+external(url)+'" target="_blank" rel="noopener noreferrer">'+html(txt)+' '+icon('link')+'</a>':'';
@@ -67,7 +67,7 @@ function metrics(r){
     link(profileURL(r),'核对历史数据'):note('未找到可比的数字平台记录。缺少数据的社团不参与排行。');
   return '<details class="metrics"><summary><span>历史热度</span>'+(m?'<b>'+r.score+' / 100</b>'+meter(r):'<small>暂无数据</small>')+'</summary>'+breakdown+
     (h?'<p>目录记录了 '+h.count+' 届参展，'+h.walls+' 次壁位。涵盖 C'+h.first+' 至 C'+h.last+'。</p>'+link('https://comicmarket-labo.com/labo/veterans/','参展记录'):'')+
-    note('粉丝量、现场队长和二手价格另行看待，不计入历史热度。')+'</details>';
+    note('粉丝量和二手价格不计入历史热度。')+'</details>';
 }
 function works(r){
   const list=r.works||[];
@@ -138,7 +138,8 @@ export function renderRecord(r){
   const sameDesk=r.enterprise?[]:byHall[r.hall].filter(o=>o.marker===r.marker);
   const pair=sameDesk.length>1?'<div class="pair">'+sameDesk.map(o=>'<button data-record="'+o.key+'" aria-pressed="'+(r.key===o.key)+'">'+html(o.label)+'</button>').join('')+'</div>':'';
   const where=r.enterprise?'企业展位':r.side==='ab'?'整桌':r.marker.aSide?'按朝向推算，以桌贴为准':'左右待核，定位到整桌';
-  box.innerHTML='<div class="profile-nav"><button data-back-hall>'+icon('back')+'馆内索引</button>'+($('interior').classList.contains('filtered-view')?'<button data-resume-browse>返回筛选</button>':'')+'<button data-section="plan">我的路线 '+icon('arrow')+'</button></div>'+
+  const back=fromBatch(r)?'<button data-return-picks>'+icon('back')+'返回这批</button>':'';
+  box.innerHTML='<div class="profile-nav"><button data-back-hall>'+icon('back')+'馆内索引</button>'+(!back&&$('interior').classList.contains('filtered-view')?'<button data-resume-browse>返回筛选</button>':'')+'<button data-section="plan">我的路线 '+icon('arrow')+'</button>'+back+'</div>'+
     '<div class="profile-head">'+(r.avatar?thumbnail(r.avatar,r.name):'')+'<div><span>'+html(r.area.name)+' · '+html(r.label)+(r.wall?' · 壁位':'')+(r.adult?' · 18+':'')+'</span> '+heatLabel(r,true)+'<h3>'+html(r.name)+'</h3>'+
       (!r.enterprise?'<p>作者　'+html(r.author||'待核实')+'</p>':'')+'</div>'+heart(r.key)+'</div>'+
     '<div id="gallery"></div><div class="personal-image"></div>'+(r.enterprise&&r.flagship&&!r.avatar?'<div class="flagship-title">代表作品 · '+(link(r.flagship.url,r.flagship.title)||html(r.flagship.title))+'</div>':'')+profileStats(r)+

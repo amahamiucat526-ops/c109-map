@@ -1,6 +1,8 @@
+import {model,metersPerUnit,combinedWest} from './location.js';
+import {drawShops} from './shop-layer.js';
 import {waterfront} from './waterfront.js';
 import { LAYOUTS } from './atlas.js';
-const DEFAULT_AZIMUTH = -0.51;
+const DEFAULT_AZIMUTH = 0.18;
 const DEFAULT_ELEVATION = 0.73;
 const FLOOR_ELEVATION = { B1: -7, 1: 1.5, 2: 9, 3: 14, 4: 21, 5: 27, 6: 34, 7: 40, 8: 46 };
 const DEFAULT_COLORS = {
@@ -96,7 +98,7 @@ function pointElevation(value, fallback) {
 
 export function createVenueMap(canvas, { onSelect, onHover } = {}) {
   const ctx = canvas.getContext('2d');
-  let models = [];
+  let models = [], pins = [];
   let visible = [];
   let selectedId = null;
   let hoveredId = null;
@@ -155,9 +157,10 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
   }
 
   function layout() {
-    const fitModels = visible.length ? visible : models;
+    const fitModels = visible.length || pins.length ? visible : models;
     const points = fitModels.flatMap(({ polygon, base, height: modelHeight }) =>
       polygon.flatMap(([x, z]) => [transform(x, base, z), transform(x, base + modelHeight, z)]));
+    for(const p of pins)points.push(transform(p.x,FLOOR_ELEVATION[p.floor]+1,p.z));
     if (showRoutes) {
       for (const route of routes) {
         if (activeRoute && route.id !== activeRoute) continue;
@@ -169,10 +172,10 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
     }
     const box = bounds(points.length ? points : [[-95, -50], [95, 50]]);
     origin = [(box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2];
-    const inset = width < 560 ? 35 : 88;
+    const inset = width < 560 ? 65 : 135;
     const fitted = Math.min(
       (width - inset) / Math.max(50, box.maxX - box.minX),
-      (height - (width < 560 ? 36 : 80)) / Math.max(46, box.maxY - box.minY),
+      (height - (width < 560 ? 52 : 105)) / Math.max(46, box.maxY - box.minY),
     );
     scale = Math.max(0.16, fitted) * magnification;
   }
@@ -187,31 +190,28 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
   function concourses() {
     const ids = new Set(visible.map(a => a.id));
     const ramps = [
-      ['e1','e3',[[-74,-13,1],[-17,-13,1]]],
-      ['e1','east-bridge',[[-24,-18,1],[-24,-13,1],[-17,-13,1],[-17,-13,2]]],
-      ['e2','e3',[[-45,-18,1],[-45,-13,1]]],
-      ['e1','e3',[[-66,-18,1],[-66,-13,1]]],
-      ['e7','e8',[[-86,-6,1],[-86,-25,1]]],
-      ['e7','e3',[[-86,-11,1],[-83,-18,1],[-76,-13,1],[-68,-13,1]]],
-      ['e7','east7-outside',[[-84,11,1],[-84,21,1]]],
-      ['entrance','w1',[[-5,24,2],[3,27,2],[13,29,1],[27,29,1],[27,17,1]]],
-      ['entrance','south-bridge',[[0,29,2],[8,34,2],[37,34,2]]],
-      ['w1','w2',[[23,15,1],[31,15,1]]],
-      ['w2','s1',[[42,12,1],[49,1,1],[61,1,1],[68,1,1]]],
-      ['w4','s3',[[44,8,4],[50,1,4],[61,1,4],[68,1,4]]],
-      ['w3','w4',[[15,26,4],[15,28,4],[40,28,4],[40,26,4]]],
-      ['s1','s2',[[66,16,1],[62,16,1],[62,-13,1],[66,-13,1]]],
-      ['s3','s4',[[66,16,4],[62,16,4],[62,-13,4],[66,-13,4]]],
-      ['south-bridge','s1',[[68,27,2],[62,22,2],[62,16,1]]],
-      ['south-bridge','s3',[[68,27,2],[62,22,2],[62,16,4]]],
-      ['entrance','meals-main',[[-4,30,2],[2,38,1],[5,46,1]]],
-      ['garden','meals-main',[[-10,38,1],[-4,46,1],[5,46,1]]],
+      ['e1','e3',[[288,220,1],[403,147,1],[426,128,1]]],
+      ['e1','east-bridge',[[315,230,1],[314,210,1],[288,220,1],[288,220,2]]],
+      ['e2','e3',[[355,205,1],[354,185,1]]],
+      ['e1','e3',[[395,180,1],[394,160,1]]],
+      ['e7','e8',[[430,115,1],[426,128,1],[441,142,1]]],
+      ['e7','east7-outside',[[425,89,1],[399,63,1]]],
+      ['entrance','w1',[[192,250,2],[197,289,2],[211,319,1],[233,351,1]]],
+      ['entrance','south-bridge',[[173,254,2],[170,286,2],[164,325,2]]],
+      ['w1','w2',[[245,330,1],[223,344,1],[201,357,1]]],
+      ['w2','s1',[[222,374,1],[232,394,1],[256,440,1]]],
+      ['w4','s3',[[240,374,4],[239,392,4],[256,440,4]]],
+      ['w3','w4',[[247,337,4],[257,351,4],[241,365,4]]],
+      ['s1','s2',[[247,432,1],[272,471,1]]],
+      ['s3','s4',[[247,432,4],[272,471,4]]],
+      ['south-bridge','s1',[[226,416,2],[229,420,2],[247,432,1]]],
+      ['south-bridge','s3',[[226,416,2],[229,420,2],[247,432,4]]],
     ];
     ctx.save();
     ctx.lineCap='round';ctx.lineJoin='round';
     for(const [a,b,points] of ramps){
       if(!ids.has(a)||!ids.has(b))continue;
-      const line=points.map(([x,z,f])=>project(x,FLOOR_ELEVATION[f]+1,z));
+      const line=points.map(model).map(([x,z,f])=>project(x,FLOOR_ELEVATION[f]+1,z));
       const size=clamp(3.1*scale,5,33);
       ctx.strokeStyle='#acbed2';ctx.lineWidth=size+2;strokePolyline(line);
       ctx.strokeStyle='#fcfdff';ctx.lineWidth=size;strokePolyline(line);
@@ -236,9 +236,9 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
       }
       textures.set(area.id,surface);
     }
-    const {minX,maxX,minY,maxY}=extent([area]);
+    if(area.polygon.length!==4)return;
     const y=area.base+area.height;
-    const [x1,y1]=project(minX,y,minY),[x2,y2]=project(maxX,y,minY),[x3,y3]=project(minX,y,maxY);
+    const [[x1,y1],[x2,y2],,[x3,y3]]=projected(area.polygon,y);
     ctx.save();
     ctx.clip();
     ctx.transform(x2-x1,y2-y1,x3-x1,y3-y1,x1,y1);
@@ -335,7 +335,7 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
 
   function drawLabel(face, occupied) {
     const { area, points } = face;
-    const [x, y] = points.reduce(([sumX, sumY], point) => [
+    const [x,y]=area.anchor?project(area.anchor[0],area.base+area.height,area.anchor[1]):points.reduce(([sumX, sumY], point) => [
       sumX + point[0] / points.length, sumY + point[1] / points.length,
     ], [0, 0]);
     if (x < 4 || x > width - 4 || y < 4 || y > height - 4) return;
@@ -343,7 +343,9 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
     const hovered = area.id === hoveredId;
     const compact = width < 560;
     const fontSize = isHall(area) ? (compact ? 10 : 14) : (compact ? 9 : 12);
-    const label=area.code;
+    if(pins.length>6&&!selected&&!hovered&&area.category!=='station'&&!isHall(area))return;
+    if(showRoutes&&area.category==='station'&&routes.some(r=>r.markers?.some(m=>Math.hypot(m.x-area.x,m.z-area.z)<.1)))return;
+    const label=area.category==='station'&&!compact&&!pins.length&&!showRoutes?area.code+' '+area.name:area.code;
     const box = bounds(points);
     const roofWidth = box.maxX - box.minX;
     if (!label || (!selected && !hovered && roofWidth < 16 && compact && !['station','food'].includes(area.category))) return;
@@ -355,10 +357,22 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
     const collides=b=>b.left<1||b.right>width-1||b.top<1||b.bottom>height-1||
       occupied.some(c=>b.left<c.right+2&&b.right>c.left-2&&b.top<c.bottom+2&&b.bottom>c.top-2);
     const choices=[badgeAt(0,0)];
-    if(!showRoutes){
-      const sx=badgeWidth*.82,sy=badgeHeight+4;
+    if(!showRoutes||isHall(area)){
+      const sx=badgeWidth*.87,sy=badgeHeight+4;
+      if(isHall(area)&&/^[ws]/.test(area.id)){
+        const escape=area.floor==='1'?1:-1;
+        choices.push(badgeAt(escape*sx,0),badgeAt(escape*sx,escape*sy));
+      }
       choices.push(badgeAt(-sx,0),badgeAt(sx,0),badgeAt(0,-sy),badgeAt(0,sy),
         badgeAt(-sx,-sy),badgeAt(sx,sy),badgeAt(-sx,sy),badgeAt(sx,-sy));
+      if(isHall(area))for(const dx of [-2,2])for(const dy of [0,1,-1])choices.push(badgeAt(sx*dx,sy*dy));
+    }
+    const station=area.category==='station'&&!showRoutes&&!pins.length;
+    if(station){
+      const delta=badgeHeight/2+(compact?5:9);
+      choices.unshift(badgeAt(0,-delta),badgeAt(0,delta));
+      ctx.beginPath();ctx.arc(x,y,compact?3.2:4.3,0,2*Math.PI);
+      ctx.fillStyle='#035e9e';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.7;ctx.stroke();
     }
     let badge=choices.find(b=>!collides(b));
     if(!badge){
@@ -366,7 +380,7 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
       badge=choices[0];
     }
     const tx=badge.left+badgeWidth/2,ty=badge.top+badgeHeight/2;
-    if(badge!==choices[0]){
+    if(badge!==choices[0]||station){
       ctx.lineWidth=2.5;ctx.strokeStyle='#fff';strokePolyline([[x,y],[tx,ty]]);
       ctx.lineWidth=1;ctx.strokeStyle=area.color;strokePolyline([[x,y],[tx,ty]]);
     }
@@ -479,7 +493,7 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
     if (!width || !height) return;
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     ctx.clearRect(0,0,width,height);
-    if(visible.length>5||showRoutes)waterfront(ctx,project,scale,mode==='2d');
+    waterfront(ctx,project,scale,mode==='2d');
     drawFootprints();
     concourses();
     hitAreas = visibleFaces();
@@ -504,7 +518,42 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
     // Route labels reserve space so that underlying hall labels never cover directions.
     labelHits = routeLabelBoxes.map(b=>({...b,id:null}));
     roofs.forEach(face=>drawLabel(face,labelHits));
+    if(mode==='3d'&&pins.length){
+      ctx.save();ctx.setLineDash([3,2]);
+      for(const p of pins){
+        const line=[project(p.x,0,p.z),project(p.x,FLOOR_ELEVATION[p.floor]+1,p.z)];
+        ctx.strokeStyle='#fff';ctx.lineWidth=3;strokePolyline(line);
+        ctx.strokeStyle=p.closed?'#798699':'#087861';ctx.lineWidth=1.4;strokePolyline(line);
+      }
+      ctx.restore();
+    }
+    if(pins.length)drawShops(ctx,pins,p=>project(p.x,FLOOR_ELEVATION[p.floor]+1,p.z),width,height,labelHits,hoveredId);
     labelHits = labelHits.filter(b=>b.id);
+    drawScale();
+  }
+
+  function drawScale(){
+    ctx.save();
+    const compact=width<560||height<360;
+    const x=compact?25:34,y=compact?30:33;
+    ctx.translate(x,y);
+    ctx.beginPath();ctx.arc(0,0,compact?14:17,0,2*Math.PI);
+    ctx.fillStyle='#ffffffec';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#cdd9e6';ctx.stroke();
+    const angle=mode==='2d'?0:Math.atan2(Math.sin(azimuth),Math.cos(azimuth)*Math.sin(elevation));
+    ctx.rotate(angle);
+    path(ctx,[[0,-11],[4,2],[0,0],[-4,2]]);ctx.fillStyle='#db4151';ctx.fill();
+    path(ctx,[[0,11],[-4,-2],[0,0],[4,-2]]);ctx.fillStyle='#375476';ctx.fill();
+    ctx.rotate(-angle);ctx.fillStyle='#294563';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='700 10px system-ui';ctx.fillText('N',Math.sin(angle)*23,-Math.cos(angle)*23);
+    if(mode==='2d'){
+      const meters=[1,2,5,10,20,50,100,200,500,1000].filter(m=>m*scale/metersPerUnit<=(compact?78:112)).at(-1)||1;
+      const len=meters*scale/metersPerUnit;
+      ctx.translate(-x+(compact?8:18),height-y-(compact?10:44));
+      capsule(ctx,-3,-16,len+8,23,5);ctx.fillStyle='#ffffffde';ctx.fill();
+      ctx.strokeStyle='#2a4765';ctx.lineWidth=1.5;strokePolyline([[0,-3],[0,2],[len,2],[len,-3]]);
+      ctx.fillStyle='#2a4765';ctx.fillText(meters+' m',len/2,-7);
+    }
+    ctx.restore();
   }
 
   function invalidate() {
@@ -708,7 +757,7 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
 
   return {
     update({
-      areas = [], visibleIds, selectedId: nextSelection, mode: nextMode = '3d', floor: nextFloor = 'all', focusId,
+      areas = [], diningPins = [], visibleIds, selectedId: nextSelection, mode: nextMode = '3d', floor: nextFloor = 'all', focusId,
       routes: nextRoutes = [], activeRoute: nextRoute = null, showRoutes: nextShowRoutes = false,
     }) {
       if (nextMode !== mode || nextFloor !== floor) {
@@ -721,6 +770,7 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
         magnification = 1;
         offset = [0, 0];
       }
+      pins = diningPins;
       routes = nextRoutes;
       activeRoute = nextRoute;
       showRoutes = nextShowRoutes;
@@ -735,10 +785,16 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
       // Split stacked footprints into labelled bands in the all-floor plan.
       visible = nextVisible.map(a=>{
         if(mode!=='2d')return a;
+        if(nextVisible.some(b=>b.id==='w1')&&nextVisible.some(b=>b.id==='w3')){
+          if(combinedWest[a.id])return {...a,polygon:combinedWest[a.id].map(model)};
+          if(a.id==='w1'||a.id==='w2')return {...a,anchor:model(a.id==='w1'?[241,331]:[201,357])};
+        }
         const stack=nextVisible.filter(b=>b.x===a.x&&b.z===a.z).sort((a,b)=>b.base-a.base);
         if(stack.length<2)return a;
-        const d=a.d/stack.length,z=a.z-a.d/2+d*(stack.indexOf(a)+.5);
-        return {...a,polygon:rectangle(a.x,z,a.w,d-.3)};
+        const [p,q,r,s]=a.polygon;
+        const t=stack.indexOf(a)/stack.length, u=t+1/stack.length;
+        const along=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+        return {...a,polygon:[along(p,s,t),along(q,r,t),along(q,r,u),along(p,s,u)]};
       });
       layout();
       if (focusId) focus(focusId);

@@ -61,7 +61,7 @@ export function mountGallery(host,r){
       if(!host.contains(img))return;
       if(p.sheet){
         img.hidden=true;
-        host.querySelector('.hero-main').insertAdjacentHTML('afterbegin','<small>预览暂不可用，价格明细见下方</small>');
+        host.querySelector('.hero-main').insertAdjacentHTML('afterbegin',p.sheet.items.length?'<small>预览暂不可用，价格明细见下方</small>':'<small>图片暂不可用</small>');
         return;
       }
       photos.splice(index,1);draw(index%Math.max(1,photos.length));

@@ -1,0 +1,35 @@
+/* Restaurant numbers match the list at every zoom and with every filter. */
+.c109-geo .cg-pin[data-type=shop],.restaurant{--shop-color:#b54810}
+.c109-geo .cg-pin.cg-closed,.restaurant.shut{--shop-color:#586a80}
+.c109-geo .cg-pin[data-type=shop]{color:var(--shop-color)}
+.c109-geo .cg-pin[data-type=shop] b,.restaurant [data-focus-shop] b{
+  color:white;background:var(--shop-color);font-variant-numeric:tabular-nums;
+  font-size:12px;font-weight:800;letter-spacing:-.2px;
+}
+.c109-geo .cg-pin[data-type=shop][aria-pressed=true] span{background:var(--shop-color)}
+.c109-geo .cg-pin[data-type=shop]:is(:hover,:focus-visible,[aria-pressed=true]) b{
+  box-shadow:0 0 0 2px var(--shop-color),0 0 0 6px #ffffffb0,0 2px 10px #14345452;
+}
+.restaurant [data-focus-shop]{display:flex;align-items:center;gap:7px;text-align:left}
+.restaurant [data-focus-shop] b{
+  width:25px;height:25px;flex:none;border-radius:50%;display:grid;place-items:center;
+}
+.restaurant [data-focus-shop]:hover strong{color:var(--shop-color);text-decoration:underline}
+.restaurant[aria-current=true]{
+  background:#fff6e9;border-color:transparent;border-radius:11px;
+  box-shadow:0 0 0 6px #fff6e9,0 0 0 8px var(--shop-color);
+  position:relative;margin-block:10px;
+}
+.restaurant[aria-current=true] [data-focus-shop]{color:var(--shop-color)}
+.restaurant[aria-current=true]+.restaurant{border-color:transparent}
+.station-actions{display:grid;justify-items:end;gap:10px;flex:none}
+.station-actions svg{width:16px;height:16px}
+@container (max-width:424px){
+  .c109-geo .cg-pin[data-type=shop] b{font-size:10px}
+}
+@media(max-width:365px){
+  .station-card{padding:9px;gap:6px}
+  .station-card button{gap:5px}
+  .station-card b{width:34px;height:34px;font-size:13px}
+  #place-side .station-actions a{font-size:12px}
+}

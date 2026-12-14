@@ -1,0 +1,56 @@
+name: C109 Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 09:00 and 21:00 in Japan
+    - cron: '0 0,12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: site/data/updates.json
+          key: gallery-${{ hashFiles('site/data/circles.json', 'site/data/d2-cos.json', 'site/data/updates.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            gallery-${{ hashFiles('site/data/circles.json', 'site/data/d2-cos.json', 'site/data/updates.json') }}-
+      - name: Refresh booth images
+        run: node scripts/refresh.mjs || echo "::warning::No catalogue was reachable. Keeping the last verified snapshot."
+      - name: Check maps, booths, filters and updated data
+        run: npm test
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the map
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

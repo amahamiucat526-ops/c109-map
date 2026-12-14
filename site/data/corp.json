@@ -86,6 +86,30 @@
         "image": "",
         "url": "https://prtimes.jp/main/html/rd/p/000000012.000148331.html"
       }
+    ],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "12/31 购买至少 1 盒可与指定嘉宾之一合影。13:00–16:00 因专业摄影会及准备工作暂停该合影活动。",
+        "source": "展商",
+        "url": "https://prtimes.jp/main/html/rd/p/000000012.000148331.html"
+      },
+      {
+        "type": "notice",
+        "text": "14:00–16:00 井田達也摄影会只面向购买至少 2 盒的 Cosplayer，当日名额有限。",
+        "source": "展商",
+        "url": "https://prtimes.jp/main/html/rd/p/000000012.000148331.html"
+      }
+    ],
+    "times": [
+      [
+        "13:00",
+        "暂停普通合影"
+      ],
+      [
+        "14:00",
+        "限定摄影会"
+      ]
     ]
   },
   "121": {
@@ -356,7 +380,21 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 17,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "除会场限定品外，商品计划分三天销售。各日售完即止，限定品未承诺第三天补货。",
+        "source": "展商",
+        "url": "https://plus.yostar.co.jp/goods_c109/"
+      },
+      {
+        "type": "notice",
+        "text": "当天销售动态由 @yostarjp_info 发布。明日方舟系列商品在 1151 号展位销售。",
+        "source": "展商",
+        "url": "https://plus.yostar.co.jp/goods_c109/"
+      }
+    ]
   },
   "1121": {
     "name": "ネクストン",
@@ -439,7 +477,35 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 17,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "tickets",
+        "text": "12/31 10:30–14:00 单笔满 ¥5,000 可领小包包一枚合影券，共 50 张，发完截止。",
+        "source": "展商",
+        "url": "https://www.keromakura.net/event/comiket/c109/"
+      },
+      {
+        "type": "notice",
+        "text": "发券从开场时开始。上午腕带 11:00 起入场，下午腕带 12:30 起入场，实际到摊时间另计。",
+        "source": "官方",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109EntryTicket2.html"
+      }
+    ],
+    "times": [
+      [
+        "10:30",
+        "合影券 · 限 50 张"
+      ],
+      [
+        "14:00",
+        "合影第一场"
+      ],
+      [
+        "14:30",
+        "合影第二场"
+      ]
+    ]
   },
   "1124": {
     "name": "TOYPLA",
@@ -533,6 +599,14 @@
         "name": "迷你亚克力钥匙扣 / 款",
         "price": 800,
         "image": "",
+        "url": "https://illumination.co.jp/srm-c109/"
+      }
+    ],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "展位的免费抽奖限年满 18 岁者，每人一次。",
+        "source": "展商",
         "url": "https://illumination.co.jp/srm-c109/"
       }
     ]
@@ -1960,7 +2034,15 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 18,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "明日方舟新绘商品的会场销售点就在 1151，Yostar 的 1111 号摊不销售这批商品。",
+        "source": "展商",
+        "url": "https://plus.yostar.co.jp/goods_c109/"
+      }
+    ]
   },
   "1161": {
     "name": "戦姫絶唱シンフォギア",
@@ -2001,7 +2083,15 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 19,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "12/31 ゆきね登场时段为 10:30–12:00、12:45–14:00、14:45–16:00。",
+        "source": "展商",
+        "url": "https://x.com/SYMPHOGEAR/status/2130950666814194017"
+      }
+    ]
   },
   "1162": {
     "name": "ムービック",
@@ -2442,6 +2532,20 @@
         "name": "カゲマス SNS風アクリルカード",
         "price": 800,
         "image": "",
+        "url": "https://recruit.aiming-inc.com/team-caravan/events/comiket/"
+      }
+    ],
+    "notices": [
+      {
+        "type": "tickets",
+        "text": "拥挤时展商可能临时改发整理券。暂未公布固定发券时刻。",
+        "source": "展商",
+        "url": "https://recruit.aiming-inc.com/team-caravan/events/comiket/"
+      },
+      {
+        "type": "notice",
+        "text": "商品按日备货，售完即结束当天销售。",
+        "source": "展商",
         "url": "https://recruit.aiming-inc.com/team-caravan/events/comiket/"
       }
     ]
@@ -3011,7 +3115,15 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 22,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "当天售卖状态和限购变动见 @gift_news。",
+        "source": "展商",
+        "url": "https://www.gift-gift.jp/event/special/202612_c109.html"
+      }
+    ]
   },
   "1321": {
     "name": "アニまるっ！／TBSグロウディア",
@@ -3053,7 +3165,7 @@
       "周年原声黑胶 ¥8,800"
     ],
     "experiences": [
-      "10:30 在展位前派发优先观看券，13:15 开始排队",
+      "10:30 在展位前派发优先观看券",
       "13:30–14:15 WHITE ALBUM2 声优座谈"
     ],
     "guests": [
@@ -3169,6 +3281,30 @@
         "image": "https://aquaplus.jp/c109/images/wa2_ost_box.jpg",
         "url": "https://aquaplus.jp/c109/"
       }
+    ],
+    "notices": [
+      {
+        "type": "tickets",
+        "text": "12/31 10:30 起在 AQUAPLUS 展位前派发优先观览区整理券，发完截止。",
+        "source": "展商",
+        "url": "https://aquaplus.jp/c109/"
+      },
+      {
+        "type": "notice",
+        "text": "上午腕带 11:00 起入场，下午腕带 12:30 起入场，均晚于优先观览券开始派发的时间。",
+        "source": "官方",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109EntryTicket2.html"
+      }
+    ],
+    "times": [
+      [
+        "10:30",
+        "发优先观览券"
+      ],
+      [
+        "13:30",
+        "座谈开始"
+      ]
     ]
   },
   "1323": {
@@ -3279,6 +3415,14 @@
         "image": "",
         "url": "https://august-soft.com/event/c109/#goods_11",
         "shopPrice": 3300
+      }
+    ],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "全部商品按日单独备货。前两日售罄的商品，第三日仍有独立份额。",
+        "source": "展商",
+        "url": "https://august-soft.com/event/c109/"
       }
     ]
   },
@@ -3478,7 +3622,27 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 23,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "tickets",
+        "text": "LOCOL 试玩每场开始前 5 分钟发券，先到先得，限 3 人。每人仅限一次，券只适用于对应场次。",
+        "source": "展商",
+        "url": "https://neilo.co.jp/event/comiket109"
+      },
+      {
+        "type": "notice",
+        "text": "角色扮演嘉宾演示 11:00 起。每场试玩具体开场时间仍待展商公布。",
+        "source": "展商",
+        "url": "https://neilo.co.jp/event/comiket109"
+      }
+    ],
+    "times": [
+      [
+        "场前 5 分钟",
+        "试玩发券 · 每场 3 人"
+      ]
+    ]
   },
   "1334": {
     "name": "郵便局ブース",
@@ -3722,7 +3886,33 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 25,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "12/31 摄影会 12:00、14:00 开始，各 30 分钟。舞台 12:30、14:30 开始，各 40 分钟。",
+        "source": "展商",
+        "url": "https://www.sanyobussan.co.jp/information/pdf/sanyo_press_release_20261207.pdf"
+      }
+    ],
+    "times": [
+      [
+        "12:00",
+        "摄影会"
+      ],
+      [
+        "12:30",
+        "舞台"
+      ],
+      [
+        "14:00",
+        "摄影会"
+      ],
+      [
+        "14:30",
+        "舞台"
+      ]
+    ]
   },
   "1423": {
     "name": "着彩の庭",
@@ -4171,6 +4361,20 @@
         "name": "マブラヴ ガールズガーデン 「穏やかな日々」オリジナルカード（『マブラヴ ガールズガーデン Mellow Days』Steamアクティベーションコード付）",
         "price": 2500,
         "image": "",
+        "url": "https://muvluv.com/c109/"
+      }
+    ],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "吉宗鋼紀签名会只在 12/29 和 12/30 举办。第三日的光线级登场为 10:30–11:30、12:30–13:30。",
+        "source": "展商",
+        "url": "https://muvluv.com/c109/"
+      },
+      {
+        "type": "notice",
+        "text": "西 4 馆 1431 前方派发贴纸及面具，数量有限。",
+        "source": "展商",
         "url": "https://muvluv.com/c109/"
       }
     ]
@@ -4793,7 +4997,15 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 28,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "商品分三天销售，可能出现当日份售罄。展商提示，预先充值后如商品售罄，充值款无法退回。",
+        "source": "展商",
+        "url": "https://p.eagate.573.jp/game/mfg/1/special/c109/index.html"
+      }
+    ]
   },
   "2221": {
     "name": "アニプレックス",
@@ -4904,7 +5116,15 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 29,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "tickets",
+        "text": "12/31 美和野らぐ签名会需购买含参加券的指定套装。首轮事前抽选已于 12/9 23:59 截止。",
+        "source": "展商",
+        "url": "https://livepocket.jp/p/k47qm"
+      }
+    ]
   },
   "2233": {
     "name": "アニクロ",
@@ -5972,6 +6192,14 @@
         "shopPrice": 4400,
         "detail": "网购价，现场价格见官方 X"
       }
+    ],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "部分品项可能在三天会期结束前售罄，官网所列价格为网购价，现场价查官方 X。",
+        "source": "展商",
+        "url": "https://aniclo.jp/pages/c109"
+      }
     ]
   },
   "2234": {
@@ -7021,6 +7249,14 @@
         "image": "",
         "url": "https://gbc-firstriff.com/news/post-18.html"
       }
+    ],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "暖包在国际展示场站前及南 3 馆 2322 两处派发。购物赠卡按每笔交易发放，送完即止。",
+        "source": "展商",
+        "url": "https://gbc-firstriff.com/news/post-18.html"
+      }
     ]
   },
   "2323": {
@@ -7178,6 +7414,20 @@
         "image": "",
         "url": "https://www.cottonakameguro.com/post/c109"
       }
+    ],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "简易变装体验仅限当日现场报名，¥5,000，仅收现金。13:30 起另有化妆演示。",
+        "source": "展商",
+        "url": "https://www.cottonakameguro.com/post/c109"
+      }
+    ],
+    "times": [
+      [
+        "13:30",
+        "化妆演示"
+      ]
     ]
   },
   "2334": {
@@ -7349,7 +7599,15 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 33,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "纸巾随机派发。领取可可糖须出示已关注「ホロじゃん」官方 X 的画面，赠品发完即止。",
+        "source": "展商",
+        "url": "https://aiming-inc.com/wp-content/uploads/holojong_20261201.pdf#page=6"
+      }
+    ]
   },
   "2421": {
     "name": "Muse Dash 2",
@@ -7625,7 +7883,21 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 34,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "南 4 馆 2511 是星穹铁道与绝区零的物贩区。想看舞台或领取绝区零赠品，请前往同馆 2621。",
+        "source": "展商",
+        "url": "https://www.hoyolab.com/article/47622410"
+      },
+      {
+        "type": "notice",
+        "text": "12/31 企业展位开放时间为 10:30–16:00。16:00 是闭馆时间。",
+        "source": "官方",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109Info.html"
+      }
+    ]
   },
   "2521": {
     "name": "シーズナルプランツ",
@@ -7675,7 +7947,15 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 35,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "到摊可从三色黄瓜头冠中选一件，参加小游戏可领暖包。两项赠品均限量。",
+        "source": "展商",
+        "url": "https://x.com/trickcal_jp/status/2131599928896176190"
+      }
+    ]
   },
   "2523": {
     "name": "カーテン魂/Parflette",
@@ -10522,7 +10802,31 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 35,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "tickets",
+        "text": "12/31 14:00–15:00 舞台观览整理券要求游戏成就等级至少 40。展商公告未列明开始发券时刻。",
+        "source": "展商",
+        "url": "https://prtimes.jp/main/html/rd/p/000001896.000010988.html"
+      },
+      {
+        "type": "notice",
+        "text": "12/31 11:00–13:00 是展位节目，下午 14:00–15:00 为舞台第二部。",
+        "source": "展商",
+        "url": "https://prtimes.jp/main/html/rd/p/000001896.000010988.html"
+      }
+    ],
+    "times": [
+      [
+        "11:00",
+        "展位节目"
+      ],
+      [
+        "14:00",
+        "舞台第二部"
+      ]
+    ]
   },
   "2621": {
     "name": "「崩壊：スターレイル」＆「ゼンレスゾーンゼロ」 展示ブース",
@@ -10673,7 +10977,21 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 35,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "绝区零舞台、赠品在南 4 馆 2621 展示区。星穹铁道与绝区零周边销售另在 2511。",
+        "source": "展商",
+        "url": "https://www.hoyolab.com/article/47622410"
+      },
+      {
+        "type": "notice",
+        "text": "绝区零舞台区派发邦布袋，带指定话题及展位照片发帖可领取明信片，每种每人限领一次，发完为止。",
+        "source": "展商",
+        "url": "https://x.com/ZZZ_JP/status/2127745893222981853"
+      }
+    ]
   },
   "2641": {
     "name": "勝利の女神：NIKKE",
@@ -10701,7 +11019,15 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 36,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "登台 Cosplayer 招募已于 12/13 截止。该日期只针对表演报名，观众入场请看现场公告。",
+        "source": "展商",
+        "url": "https://x.com/nikkedailynews/status/2128293148275380282"
+      }
+    ]
   },
   "2911": {
     "name": "公益財団法人 日本骨髄バンク",
@@ -10782,7 +11108,21 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 36,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "MoeMi 的第三日到场时段为 13:00–14:00。",
+        "source": "展商",
+        "url": "https://chita-musume.com/event/%e3%80%9012-29%e3%83%bb30%e3%83%bb31%e3%80%91%e3%82%b3%e3%83%9f%e3%83%83%e3%82%af%e3%83%9e%e3%83%bc%e3%82%b1%e3%83%83%e3%83%88109%e3%81%ab%e5%87%ba%e5%b1%95%e3%81%97%e3%81%be%e3%81%99/"
+      }
+    ],
+    "times": [
+      [
+        "13:00",
+        "MoeMi 到场"
+      ]
+    ]
   },
   "2914": {
     "name": "ワンダーフェスティバル",

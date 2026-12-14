@@ -1,7 +1,5 @@
 import {tile,watchTiles,showCards} from './artwork.js';
 import {band,heatLayer,heatFocus,hotList} from './heat.js';
-import {queueMarkers,focusPin} from './queue-map.js';
-import {hallQueues} from './queues.js';
 import {$,html,icon,pressed} from './ui.js';
 import {trail} from './aisle-route.js';
 import {planTrip,routePrefs,selected,byKey,byHall,user,cosZones,ready,accent,descriptor,colorForIP,ipName,genreName,genreColor} from './guide.js';
@@ -36,7 +34,6 @@ function colorize(){
   const range=mode==='heat'?heatRange:'';
   for(const b of $('heat-scale').children)pressed(b,b.dataset.range===range);
   const filtered=!!focusIP||!!subset;
-  const queued=mode==='queue';
   const matchRow=r=>(!range||band(r.score)===range)&&(!subset||subset.ids.has(r.key))&&(!focusIP||r.ips.includes(focusIP)||String(r.genre)===focusIP||r.tags.includes(focusIP));
   const visible=byHall[current.id].filter(matchRow);
   const thermal=mode==='heat',pictures=mode==='pictures';
@@ -47,10 +44,6 @@ function colorize(){
   $('heat-side').hidden=!thermal;
   if(thermal)$('heat-side').innerHTML=hotList(current,visible,range);
   heatLayer(!showTrail&&(thermal||mode==='ip'&&!filtered)?visible:null,mode,focusKey);
-  $('interior').classList.toggle('queue-view',queued);
-  $('queue-side').hidden=!queued;
-  if(queued)$('queue-side').innerHTML=hallQueues(current.id,new Set(visible.map(r=>r.key)));
-  queueMarkers(queued?visible:null);focusPin(focusKey);
   for(const {node,r} of rects){
     const match=matchRow(r)||(r.marker.aSide==null&&r.side==='a'&&byKey.has(r.key.slice(0,-1)+'b')&&matchRow(byKey.get(r.key.slice(0,-1)+'b')));
     const isFavorite=Boolean(user.saved[r.key]);
@@ -58,8 +51,8 @@ function colorize(){
     const candidate=other&&matchRow(other)&&(!matchRow(r)||(other.score??-1)>(r.score??-1))?other:r;
     const heat=thermal,color=heat?'var(--'+band(candidate.score)+')':accent(r);
     node.style.setProperty('--tone',subset&&!heat?'#0864e5':color);
-    node.style.setProperty('--opacity',mode==='plain'||queued||pictures||r.enterprise&&!subset?'0':!match?'.05':heat?(candidate.score==null?(range?'.82':'.05'):'.85'):filtered?'.72':r.ips.length?'.48':'.17');
-    node.classList.toggle('marked',match&&filtered&&!queued&&mode!=='plain');
+    node.style.setProperty('--opacity',mode==='plain'||pictures||r.enterprise&&!subset?'0':!match?'.05':heat?(candidate.score==null?(range?'.82':'.05'):'.85'):filtered?'.72':r.ips.length?'.48':'.17');
+    node.classList.toggle('marked',match&&filtered&&mode!=='plain');
     node.classList.toggle('starred',isFavorite);
     node.querySelector('title').textContent=r.label+'  '+r.name+' · '+(r.flagship?.title||descriptor(r))+(r.score==null?'':' · 热度 '+r.score);
   }
@@ -77,7 +70,6 @@ function colorize(){
   if(mode==='flagship')showPreviews();
   watchTiles();
   if(pictures){$('plan-hint').textContent='点摊位看大图 · 金色边框为本届社团图 · 空白处尚缺图';return}
-  if(queued){$('plan-hint').textContent='标记指向本届摊位 · 点选查看往届排队和售罄记录';return}
   if(filtered){$('plan-hint').textContent=visible.length+' 个匹配摊位 · 点选高亮位置查看详情';return}
   if(showTrail){$('plan-hint').textContent='数字为全程访问顺序 · 虚线仅按摊位空隙推算，现场可能限行';return}
   if(mode==='plain')$('plan-hint').textContent='原图 · 点选摊位查看资料';
@@ -87,7 +79,6 @@ function colorize(){
 function controls(){
   const rows=byHall[current.id],company=current.category==='corporate';
   const buttons=company?[['flagship','作品与商品'],['plain','原图']]:[['ip','IP / 题材'],['pictures','摊图'],['heat','热度'],['plain','原图']];
-  if(!company)buttons.splice(-1,0,['queue','记录']);
   const ips=new Map(),genres=new Map();
   for(const r of rows){
     if(company)break;
@@ -97,7 +88,7 @@ function controls(){
   }
   const matches=subset?rows.filter(r=>subset.ids.has(r.key)):[];
   const popup='<button class="map-filter" data-hall-filter="'+current.id+'">'+icon('filter')+(subset?'筛选 '+matches.length:'筛选')+'</button>';
-  $('layerbar').innerHTML='<div class="layer-choice">'+buttons.map(([key,t])=>'<button data-layer="'+key+'" aria-pressed="'+(key===mode)+'">'+(key==='queue'?icon('queue'):key==='heat'?icon('flame'):'')+t+'</button>').join('')+'</div>'+
+  $('layerbar').innerHTML='<div class="layer-choice">'+buttons.map(([key,t])=>'<button data-layer="'+key+'" aria-pressed="'+(key===mode)+'">'+(key==='heat'?icon('flame'):'')+t+'</button>').join('')+'</div>'+
     popup+(subset?'<button class="scope-clear" aria-label="取消高亮筛选" data-unscope>'+icon('close')+'</button>':'');
   const top=[...ips].sort((a,b)=>b[1]-a[1]).slice(0,6);
   const chips=[...top.map(([k,n])=>[k,ipName(k)+' '+n,colorForIP(k)]),...[...genres].map(([k,n])=>[k,n,genreColor[k]])];
@@ -123,7 +114,7 @@ function controls(){
     const b=e.target.closest('button');if(!b)return;
     if('unscope'in b.dataset){subset=null;controls();colorize();return}
     if(!b.dataset.layer)return;
-    if(['queue','heat','pictures'].includes(b.dataset.layer)&&showTrail){showTrail=false;controls()}
+    if(['heat','pictures'].includes(b.dataset.layer)&&showTrail){showTrail=false;controls()}
     if(b.dataset.layer)mode=b.dataset.layer;
     if(mode==='pictures'&&$('room-info').classList.contains('show-record'))$('room-info').querySelector('[data-back-hall]')?.click();
     document.querySelectorAll('[data-layer]').forEach(n=>pressed(n,n.dataset.layer===mode));
@@ -131,13 +122,13 @@ function controls(){
     if(mode==='pictures')window.dispatchEvent(new Event('picture-zoom'));
   };
 }
-export function setFocus(r){focusKey=r?.key||'';focusPin(focusKey);heatFocus(focusKey)}
+export function setFocus(r){focusKey=r?.key||'';heatFocus(focusKey)}
 export function setupLayer(a,route=false,view='',scope=null){
-  subset=scope;focusKey='';heatRange='';queueMarkers(null);focusPin('');
-  heatLayer(null,'');$('heat-side').hidden=true;$('interior').classList.remove('heat-view','queue-view','pictures-view');$('art-side').hidden=true;$('queue-side').hidden=true;
+  subset=scope;focusKey='';heatRange='';
+  heatLayer(null,'');$('heat-side').hidden=true;$('interior').classList.remove('heat-view','pictures-view');$('art-side').hidden=true;
   showTrail=route;
   current=a;focusIP='';rects=[];
-  mode=view==='pictures'?'pictures':view==='heat'?'heat':view==='queue'&&a.category==='circle'?'queue':a.category==='corporate'?'flagship':'ip';
+  mode=view==='pictures'?'pictures':view==='heat'?'heat':a.category==='corporate'?'flagship':'ip';
   $('badges').innerHTML='';$('legend-detail').innerHTML='';
   const visible=ready&&a.id!=='d2cos'&&byHall[a.id];
   $('layerbar').hidden=!visible;
@@ -146,7 +137,7 @@ export function setupLayer(a,route=false,view='',scope=null){
   controls();
   if(route){
     const trip=planTrip(selected(),routePrefs.start,routePrefs.mode);
-    $('legend-detail').innerHTML='<p><b>我的馆内顺序</b> · 数字为全程序号。虚线按摊位间隙推算，未考虑临时封路与排队。请遵守现场指引。</p>'+
+    $('legend-detail').innerHTML='<p><b>我的馆内顺序</b> · 数字为全程序号。虚线按摊位间隙推算，未考虑临时封路。请遵守现场指引。</p>'+
       trip.map((r,i)=>r.hall===a.id?'<button class="sequence" data-record="'+r.key+'">'+(i+1)+'　'+html(r.label)+' · '+html(r.name)+'</button>':'').join('')+'<button data-section="plan">返回我的路线 '+icon('arrow')+'</button>';
   }
   for(const node of $('regions').querySelectorAll('rect[data-key]')){

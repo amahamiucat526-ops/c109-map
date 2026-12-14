@@ -105,7 +105,7 @@
 .scene-grid img{transition:transform .25s}
 @media(max-width:1050px){.home-tools button span:last-child{display:none}.area-line [data-area]{gap:8px}}
 @media(max-width:740px){
- .home-tools{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-inline:10px}
+ .home-tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-inline:10px}
  .home-tools button{gap:3px;justify-content:center;padding:7px 2px;font-size:12px}
  .home-tools small,.home-tools button span:last-child{display:none}
  .home-tools button span:first-child svg{width:15px;height:16px}

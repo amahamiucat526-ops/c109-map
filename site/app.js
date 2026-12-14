@@ -1,7 +1,7 @@
 import {loadPersonal} from './personal-art.js';
 import {openPlaces} from './places.js';
 import {initPhotos,openPhotos,openDayTwo} from './photos.js';
-import { loadCatalog,lastMedia,ready,byLabel,byKey,byHall,records } from './guide.js';
+import { loadCatalog,lastMedia,ready,byLabel,byKey,byHall } from './guide.js';
 import { openSearch,openCatalog,initDiscover,globalMatches,row } from './discover.js';
 import { AREAS,CATEGORIES,FLOORS,SOURCES,isCity } from './venue-data.js';
 import { createVenueMap } from './map-renderer.js';
@@ -28,7 +28,7 @@ $('source-list').innerHTML=refs([...SOURCES,...links.slice(0,2),
   {label:'参展历史 · コミケラボ',url:'https://comicmarket-labo.com/labo/veterans/'},
   {label:'社团桌位与现场桌贴',url:'https://www.comiket.co.jp/info-c/C109/C109Appeal.pdf#page=6'},
   {label:'a / b 方位参考 · 历届官方说明',url:'https://www2.comiket.co.jp/info-c/C95/C95Appeal.pdf#page=16'}]);
-$('data-export').innerHTML='<b>'+counts.circle.toLocaleString('zh-CN')+' 个社团桌号 · 10,059 个社团 · '+counts.corporate+' 个企业展位</b><p>场刊核对表含社团、作者、IP、标签、人气、价格条数和来源，空白表示未核到。复制完整 ID 可定位摊位。</p><a href="./data/C109-D3-catalog.csv" download>下载场刊核对表 · CSV</a><br><a href="./data/C109-D3.zip" download>全部底图与分层 SVG · ZIP</a><br><a href="./data/booths.json" download="C109-D3-booths.json">摊位边界 · JSON</a> <a href="./data/booths.csv" download="C109-D3-booths.csv">CSV</a>';
+$('data-export').innerHTML='<b>'+counts.circle.toLocaleString('zh-CN')+' 个社团桌号 · 10,059 个社团 · '+counts.corporate+' 个企业展位</b><p>场刊核对表含社团、作者、IP、标签、人气、价格条数和来源，空白表示未核到。复制完整 ID 可定位摊位。</p><a href="./data/C109-D3-catalog.csv?v=1215b" download>下载场刊核对表 · CSV</a><br><a href="./data/C109-D3.zip" download>全部底图与分层 SVG · ZIP</a><br><a href="./data/booths.json" download="C109-D3-booths.json">摊位边界 · JSON</a> <a href="./data/booths.csv" download="C109-D3-booths.csv">CSV</a>';
 $('open-sources').onclick=()=>$('sources').showModal();
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}));
@@ -187,7 +187,6 @@ loadCatalog().then(()=>{
   const stamps=Object.values(lastMedia?.sources||{}).map(v=>new Date(v.checked).getTime());
   $('last-check').textContent=stamps.length===5?'品书与作品图 · 各馆最近均已核对至 '+new Date(Math.min(...stamps)).toLocaleString('zh-CN',{timeZone:'Asia/Tokyo',hour12:false})+'（东京时间）。图片能否显示取决于原站。':'目前使用 12 月 14 日的本地图片索引。';
   document.querySelectorAll('.home-tools button').forEach(b=>b.disabled=false);
-  $('queue-total').textContent=records.filter(r=>r.queue.listed).length+' 摊有记录';
   $('facet-total').textContent='IP · 题材 · 商品';
   if(ui.view==='venues')refresh();
   if($('interior').open&&ui.selected&&!isCity(byId[ui.selected]))openArea(byId[ui.selected]);
@@ -212,15 +211,13 @@ function entryPoint(){
     const h=byId[hash.slice(9)];
     openArea(h?.category==='circle'?h:byId.e7,null,'',false,'pictures');
   }
-  else if(hash==='followers'||hash==='pixiv')openCatalog('social',{platform:hash==='pixiv'?'pixiv':'x',socialHall:''});
-  else if(hash==='fans')openCatalog('queues',{qHall:'',qMode:'fans'});
+  else if(hash==='followers'||hash==='fans'||hash==='pixiv')openCatalog('social',{platform:hash==='pixiv'?'pixiv':'x',socialHall:''});
   else if(hash.startsWith('line=')){
     const r=byLabel.get(new URLSearchParams(hash).get('line'));
-    if(r){if($('catalog').open)$('catalog').close();openHit(r,r.queue.listed?'queue':'')}
+    if(r){if($('catalog').open)$('catalog').close();openHit(r)}
   }
   else if(hash==='search'||hash.startsWith('search='))openSearch(new URLSearchParams(hash).get('search')||'');
   else if(hash==='filters')openCatalog('tags');
-  else if(hash==='queues')openCatalog('queues',{qHall:'',qMode:''});
   else if(hash.startsWith('booth=')){
     const r=byLabel.get(new URLSearchParams(hash).get('booth'));
     if(r){if($('catalog').open)$('catalog').close();openHit(r,'')}

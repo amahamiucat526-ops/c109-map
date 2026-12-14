@@ -2,7 +2,6 @@ import {sheetSection,sheetPreview,sheetTitle,findSheet} from './sale-view.js';
 import {bindPicture} from './personal-art.js';
 import {profileStats} from './social.js';
 import {heatLabel} from './heat.js';
-import {outlook,schedule,notices} from './queues.js';
 import {mountGallery} from './gallery.js';
 import {$,html,icon,pressed} from './ui.js';
 import {guide,byKey,byHall,ready,fmt,user,persist,ipName,genreName,accent,price,profileURL,cosZones} from './guide.js';
@@ -12,6 +11,12 @@ const media=u=>u&&u===active?.myPicture?html(u):/^\.\/(samples|corp|cos|interior
 const link=(url,txt)=>external(url)?'<a href="'+external(url)+'" target="_blank" rel="noopener noreferrer">'+html(txt)+' '+icon('link')+'</a>':'';
 const thumbnail=(url,title)=>media(url)?'<img alt="'+html(title)+'" src="'+media(url)+'" referrerpolicy="no-referrer" loading="lazy">':'';
 const note=msg=>'<p class="dim">'+html(msg)+'</p>';
+function eventInfo(r){
+  const times=(r.times||[]).map(([t,v])=>'<span><b>'+html(t)+'</b>'+html(v)+'</span>').join('');
+  const sources=(r.notices||[]).map(f=>'<div class="event-source"><div><b>C109 · '+(f.type==='tickets'?'参与条件':'公告')+'</b>'+link(f.url,f.source)+'</div><p>'+html(f.text)+'</p></div>').join('');
+  return (times?'<div class="event-timeline">'+times+'</div>':'')+
+    (sources?'<details class="explain"><summary>C109 参与规则与公告</summary>'+sources+'</details>':'');
+}
 const channel={p:'Pixiv',melon:'Melonbooks',dlsite:'DLsite',fanza:'FANZA',toranoana:'虎之穴'};
 const dateInt=n=>n?String(n).replace(/^(\d{4})(\d\d)(\d\d)$/,'$1.$2.$3'):'—';
 const labelFor=o=>o.kind==='set'?'套装':o.kind==='menu'?'品书':o.kind==='work'?'作品':'单品';
@@ -110,7 +115,7 @@ function sales(r){
 }
 function personal(r){
   return '<details class="group"><summary>我的场刊笔记'+(user.notes[r.key]?.text?' · 已记录':'')+'</summary>'+
-  '<textarea id="stall-note" maxlength="2000" placeholder="补记 IP、限购数量、品书或排队信息">'+html(user.notes[r.key]?.text)+'</textarea>'+
+  '<textarea id="stall-note" maxlength="2000" placeholder="补记 IP、限购数量、品书或其他信息">'+html(user.notes[r.key]?.text)+'</textarea>'+
   '<button class="primary" data-note>保存笔记</button></details>';
 }
 function chips(r){
@@ -136,13 +141,13 @@ export function renderRecord(r){
   box.innerHTML='<div class="profile-nav"><button data-back-hall>'+icon('back')+'馆内索引</button>'+($('interior').classList.contains('filtered-view')?'<button data-resume-browse>返回筛选</button>':'')+'<button data-section="plan">我的路线 '+icon('arrow')+'</button></div>'+
     '<div class="profile-head">'+(r.avatar?thumbnail(r.avatar,r.name):'')+'<div><span>'+html(r.area.name)+' · '+html(r.label)+(r.wall?' · 壁位':'')+(r.adult?' · 18+':'')+'</span> '+heatLabel(r,true)+'<h3>'+html(r.name)+'</h3>'+
       (!r.enterprise?'<p>作者　'+html(r.author||'待核实')+'</p>':'')+'</div>'+heart(r.key)+'</div>'+
-    '<div id="gallery"></div><div class="personal-image"></div>'+(r.enterprise&&r.flagship&&!r.avatar?'<div class="flagship-title">代表作品 · '+(link(r.flagship.url,r.flagship.title)||html(r.flagship.title))+'</div>':'')+profileStats(r)+outlook(r)+
+    '<div id="gallery"></div><div class="personal-image"></div>'+(r.enterprise&&r.flagship&&!r.avatar?'<div class="flagship-title">代表作品 · '+(link(r.flagship.url,r.flagship.title)||html(r.flagship.title))+'</div>':'')+profileStats(r)+
     '<div class="seat-info">'+pair+'<small>'+where+'</small></div>'+chips(r)+contact(r)+
     (!r.enterprise?metrics(r):'')+
     (r.best?'<div class="best-work"><small>历史单作最高销量 · '+fmt(r.metrics.best)+' 份</small>'+link(r.best.url,(r.best.title||'查看该作品')+(r.best.adult?' · 18+':''))+'</div>':'')+
 
     (r.label==='2913'?note('展商公告与主办方地图的馆号有差异，图中按官方摊位图定位，请在现场再次核对。'):'')+
-    (r.enterprise?'<section class="profile-section"><h4>现场体验与安排</h4>'+schedule(r.queue)+notices(r.queue)+((r.experiences||[]).map(t=>'<p>· '+html(t)+'</p>').join('')||note('暂无单独活动时间表。'))+'</section>':'')+
+    (r.enterprise?'<section class="profile-section"><h4>现场体验与安排</h4>'+eventInfo(r)+((r.experiences||[]).map(t=>'<p>· '+html(t)+'</p>').join('')||note('暂无单独活动时间表。'))+'</section>':'')+
     guests(r)+sales(r)+(r.enterprise?'':works(r))+personal(r)+
     '<div class="links profile-foot">'+(r.enterprise?(r.sources||[]).map((u,i)=>link(u,i?'公告 '+i:'官方手册')).join(''):link(profileURL(r),'社团资料来源'))+
     '<button data-copy>'+icon('copy')+html(r.key)+'</button></div>';

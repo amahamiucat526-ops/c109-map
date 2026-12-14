@@ -1,8 +1,7 @@
 import {sheets,covers} from './sale-data.js';
-import {social,weekly,announcements,visitNotes,appearances,brandPhotos} from './social-data.js';
+import {social,weekly,announcements,appearances,brandPhotos} from './social-data.js';
 import {currentImages,mergeImages} from './updates.js';
 import {classify,brandIPs} from './subjects.js';
-import {queueRecord} from './forecast.js';
 import {halls,LAYOUTS,sidesFor,objectId,rectangleFor,clean} from './atlas.js';
 import {passage} from './passages.js';
 
@@ -44,7 +43,7 @@ export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / 10
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const read=async fn=>{const res=await fetch('./data/'+fn+'.json');if(!res.ok)throw Error(fn);return res.json()};
+const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(fn==='corp'?'?v=1215b':''));if(!res.ok)throw Error(fn);return res.json()};
 // Product descriptions are from the Day 3 announcements. Never add Day 2
 // releases or projected prices to the Day 3 shopping list.
 const photoTitles={
@@ -68,8 +67,8 @@ function attachPhotoBooks(r){
 }
 export async function loadCatalog(fetchPart=read) {
   const live=fetchPart===read?currentImages():null;
-  const [circles,companies,more,flagships,previews,guideData,cos,menuFacts,owners,evidence,portfolios,subjects,zone,cross]=await Promise.all(
-    ['circles','corp','extra','flagships','previews','guide','cos','menu-facts','owners','queue','portfolios','subjects','photo-zone','cross-day'].map(fetchPart));
+  const [circles,companies,more,flagships,previews,guideData,cos,menuFacts,owners,portfolios,subjects,zone,cross]=await Promise.all(
+    ['circles','corp','extra','flagships','previews','guide','cos','menu-facts','owners','portfolios','subjects','photo-zone','cross-day'].map(fetchPart));
   lastMedia=await live;
   mergeImages(lastMedia,circles,companies,flagships,previews,portfolios);
   for(const [label,photo] of Object.entries(brandPhotos)){
@@ -141,7 +140,7 @@ export async function loadCatalog(fetchPart=read) {
   }
   guide.tags=[...new Set(records.flatMap(r=>r.tags))];
   Object.entries(originTotals).sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>originCounts.set(k,n));
-  // All scores use the same population and include no guessed follower or queue counts.
+  // All scores use the same population.
   const pool=records.filter(r=>r.metrics);
   pool.forEach(r=>r.scoreRaw=0);
   for(const [field,weight] of [['sales',.50],['favorites',.30],['best',.20]]){
@@ -153,9 +152,6 @@ export async function loadCatalog(fetchPart=read) {
     }
   }
   for(const r of pool)r.score=Math.round(r.scoreRaw);
-  for(const r of records){
-    r.queue=queueRecord(r,[...(evidence[r.label]||[]),...(visitNotes[r.label]||[])]);
-  }
   ready=true;return records;
 }
 export const rankOrder=(a,b)=>b.scoreRaw-a.scoreRaw||b.metrics.sales-a.metrics.sales||a.key.localeCompare(b.key);

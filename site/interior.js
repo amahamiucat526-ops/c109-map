@@ -1,7 +1,6 @@
 import {searchBooths} from './search.js';
 import {imageScale} from './artwork.js';
 import {heatBounds,heatLabel} from './heat.js';
-import {movePins} from './queue-map.js';
 import {byKey,byHall,cosZones} from './guide.js';
 import {setupLayer,setFocus} from './plan-layers.js';
 import {renderRecord,clearRecord} from './profiles.js';
@@ -27,7 +26,7 @@ function redraw(){
   regions.classList.toggle('detail',z>1.6);
   content.style.width=ww+'px';content.style.height=hh+'px';
   content.style.left=dx+'px';content.style.top=dy+'px';
-  movePins(dx,dy,ww,hh,w,h);heatBounds();imageScale(z);
+  heatBounds();imageScale(z);
 }
 function fit(){
   if(!ready||!canMeasure())return;
@@ -68,9 +67,8 @@ function aim(m,part='',move=true){
   if(move && ready && canMeasure()&&baseW>0) {
     const [w,h]=dims();
     const size=box?Math.max((box[2]-box[0])*baseW,(box[3]-box[1])*baseH):0;
-    const queue=dialog.classList.contains('queue-view');
-    const unit=enterprise()?Math.max(44,Math.min(w,h)*.16):Math.min(w,h)*(queue ? .07 : .095);
-    z=size?clamp(unit/size,1.2,queue?6:11):1.75;
+    const unit=enterprise()?Math.max(44,Math.min(w,h)*.16):Math.min(w,h)*.095;
+    z=size?clamp(unit/size,1.2,11):1.75;
     dx=w/2-baseW*x*z;dy=h/2-baseH*y*z;
     redraw();
   }
@@ -163,8 +161,7 @@ function view(usePhoto=false,preselect=null,part=''){
 }
 export const openTrail=a=>openArea(a,null,'',true);
 export function openArea(a,m=null,s='',route=false,layer='',scope=null){
-  if(dialog.open&&a===area&&m&&ready&&!photo&&layer!=='filter'&&!(layer==='queue'&&dialog.classList.contains('filtered-view'))){
-    if(layer==='queue'&&!dialog.classList.contains('queue-view'))document.querySelector('[data-layer="queue"]')?.click();
+  if(dialog.open&&a===area&&m&&ready&&!photo&&layer!=='filter'){
     aim(m,s,true);return
   }
   area=a;layout=LAYOUTS[a.id];input.value='';
@@ -229,9 +226,7 @@ stage.onpointerup=e=>{
 stage.onpointercancel=e=>{pointer=null;pointers.delete(e.pointerId)};
 stage.ondblclick=e=>{if(!e.target.closest('button'))zoom(1.6,...pos(e))};
 dialog.addEventListener('click',e=>{
-  if(e.target.closest('[data-show-queues],[data-back-hall]')){
-    const q=e.target.closest('[data-show-queues]');
-    if(q)document.querySelector('[data-layer="queue"]')?.click();
+  if(e.target.closest('[data-back-hall]')){
     clearRecord();$('selected-booth').hidden=true;$('room-info').scrollTop=0;
     setFocus(null);pin.hidden=true;chosen=null;regions.querySelectorAll('.selected').forEach(n=>n.classList.remove('selected'));fit();
   }

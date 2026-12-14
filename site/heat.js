@@ -9,7 +9,7 @@ export function hotList(area,rows,range){
     rows.slice(0,30).map(r=>'<button class="hot-link" data-record="'+html(r.key)+'"><span>'+html(r.label)+'　'+html(r.name)+'</span></button>').join('')+'</div>';
   const measured=rows.filter(r=>r.score!=null).sort(rankOrder);
   return '<div class="heat-description"><h3>'+(range?title[range]+' · '+rows.length+' 摊':'本馆热度 <small>'+measured.length+' / '+rows.length+' 有记录</small>')+'</h3>'+
-    '<p>历史销量和收藏综合打分，满分 100。点色块筛选分数，放大看更多摊位。往届排队和售罄信息请看「记录」。</p>'+
+    '<p>历史销量和收藏综合打分，满分 100。点色块筛选分数，放大看更多摊位。</p>'+
     measured.slice(0,12).map((r,i)=>'<button class="hot-link" data-record="'+html(r.key)+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+html(r.label)+'　'+html(r.name)+'</span>'+heatLabel(r)+'</button>').join('')+
     (measured.length?'<button class="more-heat" data-rank-hall="'+area.id+'">完整排行 '+icon('arrow')+'</button>':'<p>当前范围缺少可比数据。</p>')+'</div>';
 }

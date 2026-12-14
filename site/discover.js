@@ -2,11 +2,10 @@ import {searchBooths} from './search.js';
 import {thumb} from './artwork.js';
 import {platforms,renderPlatform} from './social.js';
 import {heatLabel} from './heat.js';
-import {queueList,queueModes} from './queues.js';
 import {matchChips,initFacets,updateFacets,resetFilters,addFilter,matches,snapshot,countFilters} from './facets.js';
 import {$,icon,html,pressed} from './ui.js';
 import {halls,objectId} from './atlas.js';
-import {byLabel,records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,selected,rankOrder,persist,planTrip,budget,toggleSaved,routePrefs} from './guide.js';
+import {records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,selected,rankOrder,persist,planTrip,budget,toggleSaved,routePrefs} from './guide.js';
 import {passage,stops} from './passages.js';
 
 const dlg=$('catalog'),results=$('results'),filters=$('filters');
@@ -27,12 +26,12 @@ export function row(r,number=0,kind='browse',value='',desc=''){
       (value||heatLabel(r))+
     '</button>'+(saved?'<button class="done" title="标记已去" aria-label="到过 '+html(r.label)+'" data-done="'+r.key+'"'+on(user.visited[r.key])+'>'+icon('check')+'</button>':heart(r.key))+'</article>';
 }
-const state={section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',qHall:'',qMode:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
+const state={section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
 let shown=70;
 function head(){
   const plan=state.section==='plan';
-  $('browse-title').textContent=plan?'收藏与路线':state.section==='queues'?'社团排队记录':state.section==='tags'?'搜索与筛选':'逛展索引';
-  const choices=[['hall','分馆排行'],['ip','IP 榜'],['social','平台榜'],['tags','搜索'],['queues','排队'],['plan','路线']];
+  $('browse-title').textContent=plan?'收藏与路线':state.section==='tags'?'搜索与筛选':'逛展索引';
+  const choices=[['hall','分馆排行'],['ip','IP 榜'],['social','平台榜'],['tags','搜索'],['plan','路线']];
   const tabs='<div class="explore-tabs">'+choices.map(([v,t])=>'<button data-section="'+v+'"'+on(state.section===v)+'>'+t+'</button>').join('')+'</div>';
   const hallOptions=halls.map(a=>[a.id,a.name]);
   const circleOptions=[['','全部社团馆'],...hallOptions.filter(([id])=>halls.find(a=>a.id===id).category==='circle')];
@@ -43,13 +42,12 @@ function head(){
     if(!state.ip)state.ip=originCounts.keys().next().value;
     controls='<select aria-label="排行 IP" data-setting="ip">'+options([...originCounts].map(([ip,n])=>[ip,ipName(ip)+' · '+n+' 个关联摊位']),state.ip)+'</select>';
   }
-  if(state.section==='queues')controls='<div class="tag-controls"><select data-setting="qHall" aria-label="排队场馆">'+options(circleOptions,state.qHall)+'</select><select data-setting="qMode" aria-label="排队资料类型">'+options(queueModes,state.qMode)+'</select></div>';
   if(state.section==='tags')controls='<div class="facet-query"><label class="search">'+icon('search')+'<input type="search" aria-label="模糊搜索摊位" placeholder="摊号、社团、作者、IP、Coser" id="tag-keyword" value="'+html(state.query)+'"></label>'+
    '<select data-setting="browseHall" aria-label="筛选场馆">'+options([['','全场'],...hallOptions],state.browseHall)+'</select></div>'+
    '<div class="search-guide">可混用中日文、账号和摊号，支持近似拼写。试试 <button data-example="东7 A21">东7 A21</button> <button data-example="绝区零">绝区零</button></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'>有本届商品或品书</label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
   if(plan)controls='<div class="tag-controls"><select aria-label="路线起点" data-setting="start">'+options([['entrance','从主入口出发'],['e7','从东7馆出发'],['rooftop','从屋顶出发'],...hallOptions.filter(([v])=>v!=='e7').map(([v,t])=>[v,'从'+t+'出发'])],state.start)+'</select>'+
    '<select aria-label="规划偏好" data-setting="mode">'+options([['balanced','兼顾距离和热度'],['walk','少走路优先'],['popular','热门优先']],state.mode)+'</select></div>';
-  if(['queues','social'].includes(state.section))controls+='<label class="search within-search">'+icon('search')+'<input type="search" id="within-keyword" aria-label="在当前列表中搜索" placeholder="在当前列表中模糊搜索" value="'+html(state.inside)+'"></label>';
+  if(state.section==='social')controls+='<label class="search within-search">'+icon('search')+'<input type="search" id="within-keyword" aria-label="在当前列表中搜索" placeholder="在当前列表中模糊搜索" value="'+html(state.inside)+'"></label>';
   filters.innerHTML=tabs+'<div class="browse-controls">'+controls+'</div>';
   if($('within-keyword'))$('within-keyword').oninput=e=>{state.inside=e.target.value;shown=70;render();results.scrollTop=0};
   if($('facets'))initFacets(state,()=>{shown=70;render();results.scrollTop=0});
@@ -63,7 +61,6 @@ function render(){
   if(!dlg.open)return;
   if(state.section==='plan'){renderPlan();return}
   if(state.section==='social'){results.innerHTML=renderPlatform(state,shown,row);return}
-  if(state.section==='queues'){results.innerHTML=queueList(state,shown);return}
   const browsing=state.section==='tags';
   let list=records,summary='',tip='';
   if(browsing){
@@ -84,7 +81,7 @@ function render(){
     tip=fmt(total.length)+' 个'+(perHall?'':'关联')+'摊位中 '+fmt(pool.length)+' 个有线上记录。'+(perHall?'':'IP 可能来自过往作品。');
   }
   results.innerHTML='<div class="summary"><b>'+html(summary)+'</b><small>'+tip+'</small></div>'+
-    (!browsing?'<details class="explain"><summary>热度怎么算？</summary><p>在 2,615 个有记录的社团中，按 DLsite 和 FANZA 累计销量、平台收藏量、单作最高销量三个百分位加权，权重依次为 50%、30%、20%。未收录的社团不参与排名。历史数据截至 2026 年 11 月 21 日，不能代表现场销量或排队时长。</p><a href="https://comicmarket-labo.com/c109/gallery/" target="_blank" rel="noopener">查看统计来源 ↗</a></details>':'')+
+    (!browsing?'<details class="explain"><summary>热度怎么算？</summary><p>在 2,615 个有记录的社团中，按 DLsite 和 FANZA 累计销量、平台收藏量、单作最高销量三个百分位加权，权重依次为 50%、30%、20%。未收录的社团不参与排名。历史数据截至 2026 年 11 月 21 日，不能代表现场销量。</p><a href="https://comicmarket-labo.com/c109/gallery/" target="_blank" rel="noopener">查看统计来源 ↗</a></details>':'')+
     list.slice(0,shown).map((r,i)=>row(r,browsing?0:i+1,browsing?'match':'rank')).join('')+(list.length>shown?'<button data-more class="see-more">显示更多</button>':'')+
     (!list.length?'<p class="empty-guide">暂无匹配记录，可调整条件或查看其他分类。</p>':'');
 }
@@ -96,7 +93,7 @@ function renderPlan(){
     results.innerHTML=text+'<div class="empty-guide">'+icon('heart')+'<h3>先收藏想逛的摊位</h3><p>点开社团或企业展位，按爱心加入路线。</p><button class="primary" data-section="tags">按商品找摊位</button></div>';return;
   }
   let prev=state.start;
-  results.innerHTML=text+'<details class="explain"><summary>路线依据与注意事项</summary><p>先考虑标记为必去的摊位，按馆间通道、换层和馆内图上距离逐站选择。热门优先模式会优先考虑线上历史热度较高的社团。发券及活动时间需另行核对。路线是顺序建议，没有实时队列或步行分钟数。限行以当天现场为准。</p></details>'+
+  results.innerHTML=text+'<details class="explain"><summary>路线依据与注意事项</summary><p>先考虑标记为必去的摊位，按馆间通道、换层和馆内图上距离逐站选择。热门优先模式会优先考虑线上历史热度较高的社团。发券及活动时间需另行核对。路线是顺序建议，不含步行分钟数。限行以当天现场为准。</p></details>'+
     trip.map((r,i)=>{
       const transfer=prev!==r.hall?passage(prev,r.hall):null;
       const segment=transfer?'<details class="leg"><summary>'+icon('nodes')+html(transfer.label)+'</summary><ol>'+transfer.steps.map(t=>'<li>'+html(t)+'</li>').join('')+'</ol><button data-jump-path="'+prev+','+r.hall+'">查看这段通路 '+icon('arrow')+'</button></details>':'';
@@ -104,7 +101,7 @@ function renderPlan(){
       const list=Object.values(user.items[r.key]||{});
       return segment+row(r,i+1,'plan')+
       '<div class="plan-actions"><button data-priority="'+r.key+'"'+on(user.saved[r.key]===2)+'>'+(user.saved[r.key]===2?'★ 必去':'☆ 设为必去')+'</button>'+
-      '<button data-trail="'+r.hall+'">馆内顺序</button>'+(r.queue.listed?'<button class="plan-q" data-queue-key="'+r.key+'">'+r.queue.title+'</button>':'')+'<button data-favorite="'+r.key+'">移出收藏</button></div>'+
+      '<button data-trail="'+r.hall+'">馆内顺序</button><button data-favorite="'+r.key+'">移出收藏</button></div>'+
       (list.length?'<div class="pick-list">'+list.map(v=>'<span>'+html(v.title)+'<b>'+(v.price==null?'待核价':'¥'+fmt(v.price))+'</b></span>').join('')+'</div>':'')+
       (user.notes[r.key]?.text?'<p class="line-note">'+html(user.notes[r.key].text)+'</p>':'')
     }).join('')+(done.length?'<h3 class="done-title">已去过</h3>'+done.map(r=>row(r,0,'plan')).join(''):'');
@@ -173,23 +170,20 @@ export function initDiscover(openRecord,showPath){
     const d=b.dataset;
     if(d.example){openSearch(d.example);return}
     if(d.platform){openCatalog('social',{platform:d.platform,socialHall:dlg.open?state.socialHall:''});return}
-    if('fanMode' in d){openCatalog('queues',{qMode:state.qMode==='fans'?'':'fans'});return}
-    if(d.record||d.queueKey||d.highlight){
-      const selected=byKey.get(d.record||d.queueKey);
+    if(d.record||d.highlight){
+      const selected=byKey.get(d.record);
       const browsing=dlg.open&&state.section==='tags';
-      const queueJump=dlg.open&&d.queueKey&&selected?.queue.listed;
       if(dlg.open){lastScroll=results.scrollTop;lastShown=shown;origin=state.section;dlg.close()}
       const scope=browsing?snapshot():null;
       if(d.highlight){
         window.dispatchEvent(new CustomEvent('map-filter',{detail:{id:d.highlight,scope}}));
-      }else openRecord(selected,queueJump?'queue':d.queueKey?'pin':browsing?'filter':'',scope);
+      }else openRecord(selected,browsing?'filter':'',scope);
     }
     if('resumeBrowse' in d){openCatalog(origin||'tags');shown=lastShown;render();results.scrollTop=lastScroll}
     if(d.hallFilter)openCatalog('tags',{browseHall:d.hallFilter});
-    if('openQueues'in d)openCatalog('queues',{qHall:'',qMode:''});
     if('openFilters'in d)openCatalog('tags',{browseHall:''});
     if(d.favorite)toggleSaved(d.favorite);
-    if(d.section)openCatalog(d.section,d.section==='queues'?{qHall:'',qMode:''}:{});
+    if(d.section)openCatalog(d.section);
     if(d.filterTag||d.filterTheme||d.filterIp){
       addFilter(d.filterTheme?'themes':d.filterIp?'ips':'tags',d.filterTag||d.filterTheme||d.filterIp);
       openCatalog('tags',{browseHall:'',query:'',withMenu:false,withImage:false});

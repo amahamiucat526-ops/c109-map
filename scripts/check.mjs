@@ -95,12 +95,16 @@ import {buildStreets} from '../site/ariake.js';
 import {posters} from '../site/poster-art.js';
 import {buildRestaurants,diningStops} from '../site/restaurants.js';
 import {buildBooths} from '../site/booth-model.js';
+import {navigatorFor} from '../site/wayfinding.js';
+import {navigationTrack,boothGoal} from '../site/directions.js';
+import {eventFood,eventStops,eventPins} from '../site/event-food.js';
+import {buildTents} from '../site/food-tents.js';
 {
   const nav=makeSurface(),kit=makeKit(new Scene(),nav);
   const context={save(){},translate(){},fillRect(){},scale(){},measureText:()=>({width:100}),fillText(){},restore(){}};
   globalThis.document={createElement:()=>({getContext:()=>context})};
   try{
-    for(const build of [buildGrounds,buildConcourse,buildEast,buildWest,buildTower,buildBooths,buildStreets,buildRestaurants])build(kit);
+    for(const build of [buildGrounds,buildConcourse,buildEast,buildWest,buildTower,buildBooths,buildStreets,buildRestaurants,buildTents])build(kit);
   }finally{delete globalThis.document}
   const {layers,anchors}=kit.finish();
   for(const id of [...Object.keys(plans).map(s=>s.toLowerCase()),'atrium','galleria','tower','entrance']){
@@ -149,6 +153,41 @@ import {buildBooths} from '../site/booth-model.js';
       assert(p.distanceTo(q)<.48&&!nav.blocked(q.x,q.z,q.y,.18),r.station+' '+r.id+' at '+d.toFixed(1));
     }
   }
+  const solve=navigatorFor(nav),atrium=sitePoint(1058,710);
+  const foodKeys=[...shopPins,...eventPins].map(p=>p.id);
+  assert.equal(new Set(foodKeys).size,foodKeys.length);
+  assert.equal(eventPins.length,eventStops.length);
+  function checkWalk(start,end,name){
+    const path=solve(start,end);
+    assert(path?.length,name+' disconnected');
+    const track=navigationTrack(path,{name}),walker=start.clone();
+    for(let d=.12;d<track.length+.12;d+=.12){
+      const q=track.sample(d);
+      nav.move(walker,q.x-walker.x,q.z-walker.z);
+      assert(walker.distanceTo(q)<.48,name+' at '+d.toFixed(2));
+    }
+    assert(walker.distanceTo(end)<3,name+' landing');
+    assert(track.project(walker).error<.5,name+' manual handoff');
+  }
+  checkWalk(atrium,atrium,'same point');
+  for(const [i,d] of eventFood.entries()){
+    const [name,f,x,z,h]=eventStops[i],goal=sitePoint(x,z,h-1.66),pin=eventPins[i];
+    assert.equal(pin.id,'shop:'+d.index);
+    assert.equal(pin.floor+'F',f);
+    assert(Number.isFinite(pin.x+pin.z)&&d.kind&&d.url);
+    assert(!nav.blocked(goal.x,goal.z,goal.y),name);
+    if(d.hall){
+      const hall=d.hall==='西 4'?'w4':'s3';
+      const marker=LAYOUTS[hall].markers.find(m=>m.label===d.number);
+      assert(marker,name);
+      const target=boothGoal({marker,hall,area:{},enterprise:true});
+      assert(goal.distanceTo(target.p)<.025,name+' moved');
+    }
+    checkWalk(atrium,goal,name);
+  }
+  checkWalk(sitePoint(1198,1013,7),sitePoint(951,1408),'U11 to R03');
+  checkWalk(sitePoint(1123.4,407.4,17),sitePoint(344.75,956.44),'S4 to E7');
+  console.log('Verified event food locations and routes to',eventFood.length,'zones and booths.');
   assert(existsSync('site/poster-atlas.webp')&&existsSync('site/expo-atlas.webp'));
   assert.equal(new Set(posters.map(p=>p.hall+'/'+p.label+p.side)).size,posters.length);
   for(const {hall,label,side,uv} of posters){

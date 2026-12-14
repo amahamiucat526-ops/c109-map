@@ -1,15 +1,22 @@
+import {u11Bridge} from './approach.js';
 import {pitch as m} from './architecture.js';
 import {escalator} from './escalator.js';
 const tile='#e3d4bd',joint='#566966',white='#f2f3ef',steel='#93a5af',dark='#3a5260',blue='#254b85',glazing='#86adbf';
 const ground='#dae1df',rail='#697f88',wood='#bba284';
 const origin=(kit,name,a,b)=>kit.frame(name,a,b);
+// The diagonal bridge enters the entrance plaza at 45 degrees. Measure
+// both handrail cuts from their common intersection on the plaza edge.
+const plazaX=1059,plazaZ=816,plazaEdge=48.6;
+const overlapX=plazaEdge-(u11Bridge.from[0]-plazaX)*m;
+const junction=(u11Bridge.from[1]-plazaZ)*m+overlapX;
+const openingHalf=u11Bridge.width*Math.SQRT1_2;
 // Master plan pp. 1–2. Frames use the centre of each pair of landings.
 function segment(kit,name,a,b){
   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz)*m;
   const g=kit.frame(name,(a[0]+b[0])/2,(a[1]+b[1])/2,Math.atan2(dx,dz));
   return [g,length];
 }
-function passage(kit,a,b,width,type){
+function passage(kit,a,b,width,type,bridge){
   const [g,L]=segment(kit,'link',a,b),outer=width/2,open=type==='deck';
   const {box,beam,column,layer}=g;
   layer(1);
@@ -29,12 +36,19 @@ function passage(kit,a,b,width,type){
     const x=s*outer;
     // Leave the 1F Restaurant Avenue escalator landing open on the North
     // Concourse. Its centre is 7.11 m beyond the midpoint of this deck.
-    const north=type==='north'&&a[0]===865,portal=north&&s<0;
-    // The east link overlaps the opposite edge for its first 14.27 m.
-    // Continue the overhead beam, leaving the full walking width open.
-    const start=north&&s>0?14.27-L/2:-L/2;
-    const spans=portal?[[-L/2,4.88],[9.34,L/2]]:[[start,L/2]];
-    const inside=z=>z>=start&&(!portal||z<4.88||z>9.34);
+    const north=type==='north'&&a[0]===865;
+    // The east link and diagonal U11 bridge start inside adjoining decks.
+    // Stop each handrail at the adjoining parapet or ramp.
+    const overlap=north&&s>0?14.27:bridge&&s<0?overlapX*Math.SQRT2+outer:0;
+    const start=overlap-L/2;
+    let opening=north&&s<0?[4.88,9.34]:null;
+    if(bridge&&s<0){
+      const z=Math.hypot(bridge.turn[0]-a[0],bridge.turn[1]-a[1])*m-L/2;
+      const gap=bridge.rampWidth*m/2;
+      opening=[z-gap,z+gap];
+    }
+    const spans=opening?[[start,opening[0]],[opening[1],L/2]]:[[start,L/2]];
+    const inside=z=>spans.some(([lo,hi])=>z>=lo&&z<=hi);
     const n=Math.round(L/2.75);
     for(const [a,b] of spans){
       box(x,7.15,(a+b)/2,.22,.3,b-a,dark);
@@ -48,7 +62,7 @@ function passage(kit,a,b,width,type){
       layer(2,'shell');
       const h=type==='south'?4.7:7;
       for(const [a,b] of spans)box(x,7+h/2,(a+b)/2,.09,h,b-a,'glass:#6d9bb1');
-      if(portal){
+      if(opening){
         for(const z of [4.88,9.34])box(x,7+h/2,z,.18,h,.14,white);
         box(x,10.3,7.11,.32,.22,4.46,white);
         box(x,8.66+h/2,7.11,.09,h-3.32,4.46,'glass:#6d9bb1');
@@ -92,7 +106,7 @@ function passage(kit,a,b,width,type){
   for(let i=-outer+.4;i<outer;i+=2.3)box(i,h+.245,0,.09,.065,L,steel);
 }
 function hall(kit){
-  const g=origin(kit,'core',1059,816),{layer,box,column,beam,sign,quad}=g;
+  const g=origin(kit,'core',plazaX,plazaZ),{layer,box,column,beam,sign,quad}=g;
   layer(1);
   // 1F lobby, a central aisle, east block and enclosed service cores.
   box(0,-.18,0,186,.36,120,ground);
@@ -136,8 +150,13 @@ function hall(kit){
     box(4.72*s,7.58,2.25,.1,1.1,13.5,rail);
     box(s*23.72,7.024,73,.8,.045,94,joint);
     box(0,7.02,73+s*22,98,.04,.85,joint);
-    for(let z=29;z<=118;z+=5)box(s*48.6,7.6,z,.11,1.2,.14,dark);
-    box(s*48.6,8.15,73,.13,.14,91,dark);
+    // On the station side both decks arrive through the parapet.
+    const rails=s<0?[[27.5,118.5]]:[[27.5,66.7],[77.7,junction-openingHalf],[junction+openingHalf,118.5]];
+    for(const [a,b] of rails){
+      const n=Math.ceil((b-a)/5);
+      for(let i=0;i<=n;i++)box(s*plazaEdge,7.6,a+i*(b-a)/n,.11,1.2,.14,dark);
+      box(s*plazaEdge,8.15,(a+b)/2,.13,.14,b-a,dark);
+    }
     for(let d=0;d<8;d++)box(9*s,7.026,83+d*3,8-d,.03,2.8,'#82959e');
   }
   for(let x=-45;x<=45;x+=5)box(x,7.009,73,.042,.017,94,'#a3aaab');
@@ -219,11 +238,11 @@ export function buildConcourse(kit){
   passage(kit,[1175,772],[1175,564],12,'south');
   passage(kit,[1059,940],[1059,1038],21,'deck');
   passage(kit,[1105,892],[1248,892],11,'deck');
-  passage(kit,[1105,920],[1198,1013],14,'deck');
+  passage(kit,u11Bridge.from,u11Bridge.to,u11Bridge.width,'deck',u11Bridge);
   // Roof access steps to West 4F from the Exhibition Plaza side.
   const [r,L]=segment(kit,'link',[1136,745],[1099,782]);
   r.layer(2);
-  r.ramp([0,7,L/2],[0,17,-L/2],5.5);
+  r.ramp([0,7,L/2],[0,17,-L/2],5.5,2);
   for(let i=0;i<59;i++){
     const z=-L/2+(i+.5)*L/59,y=17-i*10/59;
     r.box(0,y-.1,z,5.5,.2,L/59+.003,steel);

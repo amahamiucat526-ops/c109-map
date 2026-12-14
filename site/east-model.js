@@ -106,7 +106,8 @@ export function buildEast(kit){
       const outer=c+k*28.6;
       strip(outer-15,outer+15,far,128*s,6.6,6.6,concrete);
       strip(outer-14.6,outer+14.6,128.2*s,129*s,1.1,1.1,frame);
-      strip(outer-14.7,outer+14.7,115.9*s,116.7*s,5.8,4.1,plaster);
+      // Keep the projecting lintel above eye level along the truck-yard walk.
+      strip(outer-14.7,outer+14.7,115.9*s,116.7*s,5.8,3.45,plaster);
       for(let i=0;i<4;i++)g.box(outer-10.6+i*7,3.05,115.7*s,2.6,3.9,.3,section);
       // Side wings leave two clear 7.2 m service bays in the centre.
       g.box(x,3.05,127.7*s,8.1,6.1,.75,frame);

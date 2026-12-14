@@ -66,6 +66,13 @@ function skywalk(g){
   g.layer(2);
   g.box(x0-1.2,y0-.27,z,2.8,.54,5.4,silver);
   g.layer(2,'shell');
+  // Close the low end of the incline with a stepped plinth and a continuous
+  // side skirt. Walkers can pass underneath once the soffit clears 2.3 m.
+  const grade=(y1-y0)/(x1-x0),run=6.84,bay=run/8;
+  for(let n=1;n<8;n++){
+    const h=n*bay*grade-.2;
+    g.box(x0+(n+.5)*bay,y0+(h-.24)/2,z,bay,h+.24,5.08,steel);
+  }
   for(const side of signs){
     const lane=z+side*1.23;
     g.beam([x0,y0-.57,lane],[x1,y1-.57,lane],1.12,steel,2.55);
@@ -75,6 +82,11 @@ function skywalk(g){
     }
     for(const t of signs)g.beam([x0,y0+.92,lane+t*.86],[x1,y1+.92,lane+t*.86],.105,ink);
     const v=z+side*2.6;
+    g.tri([x0,y0,v],[x0+run,y0,v],[x0+run,y0+grade*run,v],silver);
+    for(let n=1;n<=4;n++){
+      const h=grade*run*n/4;
+      g.box(x0+run*n/4,y0+h/2,v,.056,h,.055,steel);
+    }
     g.quad([x0,y0,v],[x1,y1,v],[x1,y1+4.3,v],[x0,y0+4.3,v],'glass:#689aaf');
     for(const h of [0,1.05,3.37,4.3])g.beam([x0,y0+h,v],[x1,y1+h,v],.14,silver);
     for(let i=0;i<=22;i++){

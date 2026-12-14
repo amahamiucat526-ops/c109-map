@@ -11,18 +11,20 @@ const keys={e:'u',q:'d',w:'f',s:'b',a:'l',d:'r',arrowup:'f',arrowdown:'b',arrowl
 const head=1.66;
 
 // An elevated stripe of chevrons is a guide layer, not part of the site geometry.
-function arrows(track,color){
+function arrows(track,color,nav){
   const positions=[],white=[];
   for(let d=.65;d<track.length;d+=track.dest?2.05:2.75){
-    const a=track.sample(d),b=track.sample(d+1.2),dx=b.x-a.x,dz=b.z-a.z;
+    const a=track.sample(d),b=track.sample(d+1),dx=b.x-a.x,dz=b.z-a.z;
+    // Do not draw a diagonal shortcut from one side of a turn to the other.
+    if(b.distanceTo(a)<.99||!nav.segment(a,b,.23))continue;
     const v=(u,t)=>[a.x+t*dx-u*dz,a.y+(Math.abs(a.y-b.y)>.05?.229:.129)+t*(b.y-a.y),a.z+t*dz+u*dx];
     const add=(verts,w,t)=>{
       for(const s of [-1,1]){
-        const A=v(0,.22),B=v(0,.96),C=v(w*s,.42),D=v(w*s,-.12);
+        const A=v(0,.22),B=v(0,.96),C=v(w*s,.42),D=v(w*s,0);
         for(const p of [A,B,C,A,C,D])verts.push(p[0],p[1]+t,p[2]);
       }
     };
-    add(positions,track.dest?.34:.51,0);add(white,track.dest?.2:.32,.012);
+    add(positions,.225,0);add(white,.13,.012);
   }
   const group=new T.Group();
   for(const [arr,tint] of [[positions,color],[white,'#faffff']]){
@@ -32,7 +34,7 @@ function arrows(track,color){
   }
   if(track.dest){
     const p=track.points.at(-1).p;
-    for(const [radius,y,tint] of [[.71,.157,color],[.5,.168,'#fff'],[.37,.175,color]]){
+    for(const [radius,y,tint] of [[.27,.157,color],[.19,.168,'#fff'],[.14,.175,color]]){
       const disc=new T.Mesh(new T.CylinderGeometry(radius,radius,.01,40),new T.MeshBasicMaterial({color:tint}));
       disc.position.copy(p);disc.position.y+=y;group.add(disc);
     }
@@ -121,7 +123,7 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
   }
   function begin(path,auto){
     cancel();enter();setFlight(false);controls.hidden=true;panel.hidden=false;
-    panel.classList.add('walk-guide');track=path;routeMesh=arrows(track,'#0679e6');scene.add(routeMesh);
+    panel.classList.add('walk-guide');track=path;routeMesh=arrows(track,'#0679e6',nav);scene.add(routeMesh);
     offset=0;range.max=track.length;
     $('trip-from').textContent=track.dest.name;
     $('trip-panel').style.setProperty('--path','#0066c8');
@@ -132,11 +134,21 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
     focus(canvas);
   }
   function seek(d,snap=false){
-    distance=d>=track.length-.21?track.length:clamp(d,0,track.length);
-    const p=track.sample(distance);
-    // Gently arc around corners. The ramp lips remain attached to the ground.
-    const spread=track.dest?.42:1.35;
-    foot.copy(p).multiplyScalar(.5).addScaledVector(track.sample(distance-spread),.25).addScaledVector(track.sample(distance+spread),.25);
+    const next=d>=track.length-.05?track.length:clamp(d,0,track.length);
+    // Keep the feet on the checked polyline. Anticipate turns with the
+    // gaze only. At high speed visit intermediate positions along the route.
+    const n=snap?1:Math.max(1,Math.ceil((next-distance)/.075));
+    for(let i=1;i<=n;i++){
+      const p=track.sample(snap?next:distance+(next-distance)*i/n);
+      if(!nav.stand(p.x,p.z,p.y)){
+        pause();range.value=distance;
+        if(track.dest){manual=offCourse=true;$('trip-play').textContent='重新规划'}
+        $('trip-next').textContent='前方通道受阻';
+        return;
+      }
+    }
+    distance=next;
+    foot.copy(track.sample(distance));
     const look=track.dest?1.92:3.9;
     const t=track.sample(distance+look).sub(track.sample(distance-.58));
     if(track.dest?.face&&distance>track.length-2){
@@ -158,7 +170,7 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
   }
   function start(r){
     cancel();enter();setFlight(false);controls.hidden=true;panel.hidden=false;
-    $('trip-close').textContent='返回路线';track=traceRoute(r);routeMesh=arrows(track,r.color);scene.add(routeMesh);
+    $('trip-close').textContent='返回路线';track=traceRoute(r);routeMesh=arrows(track,r.color,nav);scene.add(routeMesh);
     offset=0;range.max=Math.ceil(track.length);
     $('model-position').textContent=r.gate==='east'?'东区':'西／南区';
     $('trip-from').textContent=track.points[0].name;
@@ -276,7 +288,11 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
     const onSteps=stair&&(stair.v-stair.y)/stair.len>.20;
     if(track&&advancing)seek(distance+dt*rate*(onSteps?1.38:2.35));
     const diff=turn(dir,goalDir);
-    dir+=diff*smooth(advancing&&track.dest?8:29);tilt+=(goalTilt-tilt)*smooth(28);
+    const yaw=diff*smooth(advancing&&track.dest?8:29);
+    // Limit a single automatic turn on slow frames and at 4x playback.
+    const limit=Math.min(.23,dt*8);
+    dir+=advancing&&!drag?clamp(yaw,-limit,limit):yaw;
+    tilt+=(goalTilt-tilt)*smooth(28);
     if(!track||manual){
       let a=k('f')-k('b')+dz,b=k('r')-k('l')+dx,up=k('u')-k('d')+vertical;
       const gain=Math.max(1,Math.hypot(a,b)),speed=(k('fast')?6.45:stickId!=null?4.35:2.45)*(flight?1.55:onSteps?.59:1);
@@ -291,7 +307,7 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
         // deliberate strafing and backwards movement under user control.
         const f=x*stair.dx+z*stair.dz,across=x*stair.dz-z*stair.dx;
         let sideStep=Math.abs(across)<Math.abs(f)*.68?across*.12:across;
-        if(stair.width>1.55&&stair.width<2&&Math.abs(f)>.0001&&Math.abs(across)<Math.abs(f)*.68){
+        if(stair.lanes===2&&Math.abs(f)>.0001&&Math.abs(across)<Math.abs(f)*.68){
           const offset=(foot.x-stair.x)*stair.dz-(foot.z-stair.z)*stair.dx;
           const middle=(offset<0?-1:1)*stair.width*.5;
           sideStep+=clamp(middle-offset,-.55,.55)*smooth(2.3);
@@ -324,7 +340,10 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
     if(moving)request();
     return !!moving;
   }
-  return {tick,cancel,clear,setSpot,start,guide:directions.guide,
+  function ahead(){
+    if(track&&playing&&!manual)return [1,2,3,4,5,6,7,8].map(d=>track.sample(distance+d));
+  }
+  return {tick,cancel,clear,setSpot,start,guide:directions.guide,ahead,
     navigate(target){
       if(playing)pause();
       if(flight)setFlight(false);

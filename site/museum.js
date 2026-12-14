@@ -199,7 +199,7 @@ export function createModel({openShop,back,initialMode='outside'}){
     if(walking&&people){
       if(!crowd)crowd=visitors(scene,nav);
       if(!still)clock+=Math.min(.12,(time-lastPeople)/1000);
-      lastPeople=time;crowd.update(camera,clock,innerWidth<680?46:63);
+      lastPeople=time;crowd.update(camera,clock,innerWidth<680?46:63,walk.ahead());
       if(!still&&!motion&&!document.querySelector('dialog[open]'))nextTick=setTimeout(request,32);
     }else crowd?.hide();
     previous=time;

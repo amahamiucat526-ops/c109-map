@@ -1,3 +1,5 @@
+import {clearanceIndex} from './clearance.js';
+
 // World-space height and collision index, independent of render LOD.
 const cell=(x,z)=>Math.floor(x/6)*2000+Math.floor(z/6);
 export function makeSurface(){
@@ -26,9 +28,9 @@ export function makeSurface(){
     const x=(Math.min(...X)+Math.max(...X))/2,z=(Math.min(...Z)+Math.max(...Z))/2;
     spread(x,z,Math.max(...X)-x,Math.max(...Z)-z,{poly,top,deck:true});
   }
-  function ramp([x,y,z],[u,v,w],width){
+  function ramp([x,y,z],[u,v,w],width,lanes=1){
     const dx=u-x,dz=w-z,len=Math.hypot(dx,dz);
-    ramps.push({x,y,z,dx:dx/len,dz:dz/len,len,v,width:width/2});
+    ramps.push({x,y,z,dx:dx/len,dz:dz/len,len,v,width:width/2,lanes});
   }
   function contains(p,x,z,r){
     if(!p.poly){
@@ -68,19 +70,41 @@ export function makeSurface(){
     }
     return h;
   }
+  let geometry;
+  function indexMeshes(layers){geometry=clearanceIndex(layers)}
+  function hit(x,z,y,r=.22){
+    const obstacle=geometry(x,z,y,r,.29);
+    if(!obstacle||obstacle.high>y+.43||!stair(x,z,y))return obstacle;
+    // The walk surface interpolates the stair nosings. The next riser can
+    // touch the front of the footprint even though our centre is clear.
+    return geometry(x,z,y,r,.43);
+  }
   function blocked(x,z,y,r=.22){
+    if(geometry&&hit(x,z,y,r))return true;
     for(const p of tiles.get(cell(x,z))||[]){
       if(p.wall&&p.top>y+.44&&p.lo<y+1.69&&contains(p,x,z,r))return true;
     }
     return false;
   }
+  function stand(x,z,y,r=.22){
+    const h=floor(x,z,y,.32);
+    return Math.abs(h-y)<=.24&&!blocked(x,z,y,r);
+  }
+  function segment(a,b,r=.24){
+    const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)/.08));
+    for(let i=0;i<=n;i++){
+      const t=i/n;
+      if(!stand(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,a.y+(b.y-a.y)*t,r))return false;
+    }
+    return true;
+  }
   function move(pos,dx,dz){
     // Swept short steps stop fast motion crossing a thin booth panel.
-    const n=Math.ceil(Math.hypot(dx,dz)/.14);
+    const n=Math.ceil(Math.hypot(dx,dz)/.085);
     if(!n)return;
     function advance(x,z){
       const h=floor(x,z,pos.y,.49);
-      if(!Number.isFinite(h)||blocked(x,z,h)&&slope(x,z,h)===undefined&&!blocked(pos.x,pos.z,pos.y))return false;
+      if(!Number.isFinite(h)||Math.abs(h-pos.y)>.31||blocked(x,z,h))return false;
       pos.set(x,h,z);return true;
     }
     dx/=n;dz/=n;
@@ -89,5 +113,5 @@ export function makeSurface(){
       if(dz)advance(pos.x,pos.z+dz);
     }
   }
-  return {box,ramp,surface,floor,deck,stair,blocked,move,ramps};
+  return {box,ramp,surface,floor,deck,stair,blocked,stand,segment,move,ramps,indexMeshes,hit};
 }

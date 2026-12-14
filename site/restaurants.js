@@ -27,7 +27,8 @@ const frames=[
   [east(93,-16.5),pi,7,1.43],
   [east(141,16.5),0,7,1.43],
   [east(189,-16.5),pi,7,1.43],
-  [east(313,0),pi/2,16.2,8.8],
+  // Leave the 3F landing clear along the entire storefront.
+  [east(314.9,0),pi/2,16.2,6.9],
   [east(11,-15.9),pi,11.8,4.9],
   [core(49,-14.4),0,15.6,4.85],
   [[1149.5,530],pi/2,8.1,3.9],
@@ -39,7 +40,8 @@ const deck=i=>floorY[dining[i].level]+(i===18?.4:0);
 // Stand back from the door, allowing for the travelators, pillars and narrow
 // side aisles. These camera positions use the actual door normal of each shop.
 export const diningStops=frames.map(([[x,z],angle],i)=>{
-  const dist=[7,6.5,6.68,6.54,8.5,6,5.7,5.7,5.8,4.7,3.52,3.52,3.52,3.52,6.2,4.1,6.4,5.8,4.6,6.3][i];
+  // On the Galleria side, stop between the shop window and the long benches.
+  const dist=[7,6.5,6.68,6.54,8.5,6,5.7,5.7,5.8,4.7,2.58,2.58,2.58,2.58,4.3,4.1,6.4,5.8,4.6,6.3][i];
   const side=({4:4.38,14:3.2,19:1.69})[i]||0;
   const dx=(Math.sin(angle)*dist+Math.cos(angle)*side)/pitch;
   const dz=(Math.cos(angle)*dist-Math.sin(angle)*side)/pitch;

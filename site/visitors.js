@@ -296,20 +296,22 @@ export function visitors(scene,nav){
   let seed=1985;
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   const occupied=new Map();
-  function nearby(x,y,z,move){
+  function nearby(x,y,z,move,measure=false){
+    let gap=1;
     const index=Math.floor(x)*8192+Math.floor(z);
     for(let u=-8192;u<=8192;u+=8192)for(let v=-1;v<=1;v++){
       for(let b=occupied.get(index+u+v);b;b=b.next){
         if(Math.abs(y-b.y)>1)continue;
         const dx=x-b.x,dz=z-b.z,d=dx*dx+dz*dz;
-        if(d<.59*.59&&!move)return true;
+        if(measure){gap=Math.min(gap,d);continue}
+        if(d<.61*.61&&!move)return true;
         if(d<.77*.77&&move){
           const r=Math.max(.001,Math.sqrt(d)),f=(.77-r)/r;
           move.x+=dx*f;move.z+=dz*f;
         }
       }
     }
-    return false;
+    return measure?Math.sqrt(gap):false;
   }
   function occupy(a,x,y,z){
     const key=Math.floor(x)*8192+Math.floor(z);
@@ -317,7 +319,19 @@ export function visitors(scene,nav){
   }
   const people=[],fixed=[],add=(p,a,dist=0,speed=0)=>{
     const person={p,a,dist,speed,variant:Math.floor(rand()*coats.length),size:.91+.176*rand(),t:rand()*42,dx:0,dz:0};
-    if(dist){people.push(person);return}
+    if(!free(p.x,p.y,p.z))return;
+    if(dist){
+      // Limit the lane to the walkable section on both sides. Check more
+      // densely than a table's depth so distant walkers also respect booths.
+      for(let u=.22;u<=dist+.22;u+=.22){
+        const t=Math.min(u,dist),dx=Math.sin(a)*t,dz=Math.cos(a)*t;
+        if(!free(p.x+dx,p.y,p.z+dz)||!free(p.x-dx,p.y,p.z-dz)){
+          person.dist=Math.max(0,u-.22);break;
+        }
+      }
+      if(person.dist>1){people.push(person);return}
+      person.speed=person.dist=0;
+    }
     if(nearby(p.x,p.y,p.z))return;
     occupy(person,p.x,p.y,p.z);fixed.push(person);
   };
@@ -344,16 +358,8 @@ export function visitors(scene,nav){
       p.x+=Math.cos(t)*offset;p.z-=Math.sin(t)*offset;
       const ang=t+(offset>0?Math.PI:0);
       if(nav.blocked(p.x,p.z,h,.23)||!Number.isFinite(nav.floor(p.x,p.z,h,.37)))continue;
-      let d=Math.min(v*len,(1-v)*len,3+rand()*10);
+      const d=Math.min(v*len,(1-v)*len,3+rand()*10);
       if(staticOnly||i%5===0||d<1.2){add(p,t+rand()*6);continue}
-      for(let u=1;u<d;u+=.62){
-        if([-u,u].some(val=>{
-          const x=p.x+Math.sin(t)*val,z=p.z+Math.cos(t)*val;
-          return nav.blocked(x,z,h,.22)||!Number.isFinite(nav.floor(x,z,h,.37));
-        })){
-          d=u-.65;break;
-        }
-      }
       if(d>1)add(p,ang,d,.97+rand()*.57);
       else add(p,ang);
     }
@@ -371,12 +377,89 @@ export function visitors(scene,nav){
     (zones[k]??=[]).push(a);
   }
   const m=new T.Matrix4(),origin=new T.Vector3(),look=new T.Vector3(),scale=new T.Vector3(),offset=new T.Vector3();
-  const candidates=[];
-  let last=0;
-  function update(camera,seconds,reach=69){
-    const dt=Math.max(0,seconds-last),ease=1-Math.exp(-dt*10);last=seconds;
+  const candidates=[],foot=new T.Vector3(),previous=new T.Vector3(),projection=new T.Vector3();
+  // Follow the actual next few metres of a route, including turns and stairs.
+  // In free walk use the displacement of the eye, even when looking sideways.
+  const path=[foot],closest=new T.Vector3(),tangent=new T.Vector3(),lastLook=new T.Vector3();
+  let last=0,started=false,frame=0;
+  function reserve(near,ahead,travel,dt){
+    foot.copy(near);foot.y-=1.66;
+    path.length=1;
+    if(ahead)for(const p of ahead){
+      if(p.distanceToSquared(path.at(-1))>.0025)path.push(p);
+    }
+    if(path.length===1){
+      const speed=dt>0?Math.min(10,travel/dt):0;
+      const v=speed>.35?projection.subVectors(near,previous):projection.copy(look);
+      v.y=0;
+      if(v.lengthSq()>.000001)path.push(v.setLength(Math.min(8,3.5+speed*.95)).add(foot));
+    }
+    previous.copy(near);
+  }
+  function distanceToWalk(p){
+    let d=Infinity;
+    closest.copy(foot);tangent.set(0,0,1);
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],x=b.x-a.x,z=b.z-a.z,len2=x*x+z*z;
+      if(len2<.0001)continue;
+      const u=clamp01(((p.x-a.x)*x+(p.z-a.z)*z)/len2);
+      const qx=a.x+u*x,qz=a.z+u*z,qy=a.y+u*(b.y-a.y);
+      const r=(p.x-qx)**2+(p.z-qz)**2;
+      if(r<d&&Math.abs(p.y-qy)<1.45){
+        d=r;closest.set(qx,qy,qz);tangent.set(x,0,z).normalize();
+      }
+    }
+    return Math.sqrt(d);
+  }
+  function free(x,y,z,r=.3){
+    return !nav.blocked(x,z,y,r)&&Math.abs(nav.floor(x,z,y,.38)-y)<.17;
+  }
+  // Test the whole side step. A clear target across a thin table or a
+  // divider is not a reachable spot for the visitor to step into.
+  function canYield(p,x,z){
+    if(nearby(p.x+x,p.y,p.z+z))return false;
+    const n=Math.max(1,Math.ceil(Math.hypot(x,z)/.28));
+    for(let i=n;i>0;i--)if(!free(p.x+x*i/n,p.y,p.z+z*i/n))return false;
+    return true;
+  }
+  function stepAside(a,p,radial){
+    const d=distanceToWalk(p);
+    const radius=1.43+.58*smooth((3.85-radial)/1.85);
+    const urgent=radial<2.07;
+    if(!Number.isFinite(d)||!urgent&&d>=radius){
+      if(d>2.2)a.side=0;
+      return;
+    }
+    const x=p.x-closest.x,z=p.z-closest.z;
+    const cross=x*tangent.z-z*tangent.x;
+    // Latch the chosen side near the centre line instead of alternating
+    // left and right as a walker crosses it or the camera turns.
+    const side=Math.abs(cross)>.43?Math.sign(cross):a.side||Math.sign(cross)||(a.variant%2?1:-1);
+    const priority=1-smooth((radial-3.4)/4.2);
+    for(const sign of [side,-side]){
+      const shift=radius*sign-cross;
+      const dx=tangent.z*shift,dz=-tangent.x*shift;
+      if(Math.abs(shift)>2.18||!canYield(p,dx,dz))continue;
+      a.side=sign;offset.set(dx*priority,0,dz*priority);return;
+    }
+    // At a confined booth a shorter step along the open side may still fit.
+    if(Math.abs(cross)<1.08){
+      const shift=1.08*side-cross,dx=tangent.z*shift,dz=-tangent.x*shift;
+      if(canYield(p,dx,dz)){a.side=side;offset.set(dx*priority,0,dz*priority)}
+    }
+  }
+  function update(camera,seconds,reach=69,ahead){
     root.visible=true;camera.getWorldDirection(look);candidates.length=0;occupied.clear();
-    const near=camera.position;let count=0;
+    const near=camera.position,travel=started?Math.hypot(previous.x-near.x,previous.z-near.z):0;
+    const reset=!started||travel>2.2||Math.abs(near.y-previous.y)>1.5;
+    // In reduced-motion mode the animation clock may be paused while the
+    // user still moves freely. Keep the personal space active then too.
+    const dt=Math.min(.14,Math.max(0,seconds-last)||Math.max(travel/3.2,lastLook.distanceTo(look)*.4));
+    lastLook.copy(look);
+    reserve(near,ahead,reset?0:travel,dt);
+    last=seconds;started=true;frame++;
+    const ease=1-Math.exp(-dt*9);
+    let count=0;
     const cx=Math.floor(near.x/32),cz=Math.floor(near.z/32);
     for(let x=cx-3;x<=cx+3;x++)for(let z=cz-3;z<=cz+3;z++){
       const batch=zones[x*1000+z];if(batch)candidates.push(...batch);
@@ -399,41 +482,63 @@ export function visitors(scene,nav){
       }
       const dist=origin.distanceTo(near);
       if(dist>reach)continue;
-      // Static visitors reserve their footprint before walkers negotiate space.
+      const fresh=reset||a.frame!==frame-1;
+      a.frame=frame;
+      if(fresh){a.dx=0;a.dz=0;a.side=0;a.opacity=1}
+      let alpha=smooth((reach-dist)/5);
       if(dist<25){
-        if(a.dist){
-          offset.set(0,0,0);
-          nearby(origin.x,origin.y,origin.z,offset);
-          if(dist<2.6){
-            const x=origin.x-near.x,z=origin.z-near.z,f=Math.max(0,1.26/Math.max(.01,Math.hypot(x,z))-1);
-            offset.x+=x*f;offset.z+=z*f;
-          }
-          if(offset.lengthSq()>.0001){
-            offset.clampLength(0,.74);
-            const x=origin.x+offset.x,z=origin.z+offset.z;
-            if(nav.blocked(x,z,origin.y,.25)||!Number.isFinite(nav.floor(x,z,origin.y,.4)))offset.set(0,0,0);
-          }
-          const relax=offset.lengthSq()>.001?ease:ease*.38;
-          a.dx+=(offset.x-a.dx)*relax;a.dz+=(offset.z-a.dz)*relax;
-          const blend=smooth((25-dist)/5);
-          origin.x+=a.dx*blend;origin.z+=a.dz*blend;
+        offset.set(0,0,0);
+        if(a.dist)nearby(origin.x,origin.y,origin.z,offset);
+        if(offset.lengthSq()>.0001){
+          offset.clampLength(0,.78);
+          if(!free(origin.x+offset.x,origin.y,origin.z+offset.z))offset.set(0,0,0);
         }
-        occupy(a,origin.x,origin.y,origin.z);
+        if(dist<8.4&&Math.abs(foot.y-origin.y)<2.4){
+          stepAside(a,origin,Math.hypot(origin.x-foot.x,origin.z-foot.z));
+        }else a.side=0;
+        const relax=fresh?1:offset.lengthSq()>.001?ease:ease*.32;
+        const dx=offset.x-a.dx,dz=offset.z-a.dz;
+        // Pace a sidestep to match a normal gait, including fast-forward.
+        const f=fresh?1:Math.min(relax,(dt*1.86+travel*.23)/Math.max(.001,Math.hypot(dx,dz)));
+        a.dx+=dx*f;a.dz+=dz*f;
+        if(!fresh&&!a.dist&&dt>0)gait=Math.min(.42,Math.hypot(dx,dz)*f/dt*.24);
+        const blend=smooth((25-dist)/5);
+        origin.x+=a.dx*blend;origin.z+=a.dz*blend;
+        if(dist<20){
+          // Residual squeeze in a narrow aisle or between moving neighbours.
+          // Fade early in the approach and recover slowly after we pass.
+          const gap=nearby(origin.x,origin.y,origin.z,null,true);
+          const clear=free(origin.x,origin.y,origin.z,.28)?smooth((gap-.45)/.22):0;
+          alpha*=1-(1-clear)*smooth((20-dist)/4);
+        }
       }
       const dx=origin.x-near.x,dz=origin.z-near.z,forward=look.x*dx+look.z*dz;
-      if(forward<dist*.17-2.8)continue;
-      let alpha=smooth((reach-dist)/5);
-      if(dist<4.5&&Math.abs(origin.y+1.58-near.y)<2){
+      if(Math.abs(origin.y+1.42-near.y)<2.12){
         const radial=Math.hypot(dx,dz);
-        const centre=smooth((forward/Math.max(.01,radial)-.81)/.16);
-        alpha*=smooth((radial-.65-1.12*centre)/1.1);
+        if(radial<5.6){
+          const side=Math.abs(look.z*dx-look.x*dz)/Math.max(.1,Math.hypot(look.x,look.z));
+          const lens=(1-smooth((side-.65)/.69))*smooth((forward+.18)/.84);
+          const corridor=1-smooth((distanceToWalk(origin)-.62)/.68);
+          alpha*=smooth((radial-1.43)/.55);
+          alpha*=1-Math.max(lens,corridor)*(1-smooth((radial-2.86)/2.5));
+        }
       }
+      if(dist<20){
+        // In a tight space finish the fade, even when the camera stops.
+        // Hysteresis avoids flicker at the boundary of the reserved lane.
+        const visible=alpha>(a.opacity>.5?.64:.87);
+        if(fresh||!dt)alpha=Number(visible);
+        else alpha=visible?Math.min(1,a.opacity+dt*3.8):Math.max(0,Math.min(alpha,a.opacity-dt*6));
+      }else if(!fresh)alpha=Math.min(alpha,a.opacity+dt*2.8);
+      a.opacity=alpha;
       if(alpha<.01)continue;
+      if(dist<25&&alpha>.28)occupy(a,origin.x,origin.y,origin.z);
+      if(forward<dist*.17-2.8)continue;
       const obj=instances[a.variant+(dist>13.5?coats.length:0)];
       if(obj.count===pool)continue;
       m.makeRotationY(angle);m.scale(scale.setScalar(a.size));m.setPosition(origin);
       obj.setMatrixAt(obj.count,m);
-      obj.geometry.attributes.stride.setXYZW(obj.count++,t*a.speed*4.85/a.size,gait,t*1.11,alpha);
+      obj.geometry.attributes.stride.setXYZW(obj.count++,t*(a.speed||1.26)*4.85/a.size,gait,t*1.11,alpha);
       if(count<shadowPool&&dist<38){
         m.makeRotationX(-Math.PI/2);m.setPosition(origin.x,origin.y+.047,origin.z);
         fades.setX(count,alpha*smooth((38-dist)/5));shadow.setMatrixAt(count++,m);
@@ -445,5 +550,5 @@ export function visitors(scene,nav){
       if(obj.visible){obj.instanceMatrix.needsUpdate=true;obj.geometry.attributes.stride.needsUpdate=true}
     }
   }
-  return {update,hide:()=>{root.visible=false}};
+  return {update,hide:()=>{root.visible=false;started=false}};
 }

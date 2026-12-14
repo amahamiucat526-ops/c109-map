@@ -1,6 +1,6 @@
 import {garden,vehicle} from './streetscape.js';
 import {pitch as m} from './architecture.js';
-import {rinkai,sight,ariake} from './approach.js';
+import {rinkai,sight,ariake,u11Bridge} from './approach.js';
 
 // Block plan and landmark silhouettes from Big Sight's surrounding-area plan.
 // Station street fronts are reconstructed. Interior ticket gates are schematic.
@@ -278,19 +278,22 @@ export function buildStreets(kit){
   g.ramp(point(826,0,1338),point(826,7,1352),3.7);
   for(const x of [824,828])beam(x,1,1338,x,8,1352,.13,dark);
   box(821,6.6,1355,15,.8,7,tile);
-  box(831,4.6,1332,8,.32,22,ivory);
+  // Keep the canopy and its frame on the platform side of the stair rail.
+  // The original one-metre overhang crossed the uphill flight at head height.
+  const canopyCentre=831.5,canopyWidth=7;
+  box(canopyCentre,4.6,1332,canopyWidth,.32,22,ivory);
   for(const x of [828,835])for(const z of [1322,1333,1342])box(x,2.3,z,.24,4.7,.24,steel);
   sign('↑   東地区　 |　国際展示場駅',831,3.35,1322,7.2,1.1);
   pavers(kit.frame('ariake',830.5,1335),11.27,30,.007,.8);
   for(const s of [-1,1]){
     box(830+1.13*s,.027,1333,.37,.025,28,'#dfaa27');
     for(let i=-1;i<=1;i++)box(830+1.13*s+i*.112,.047,1333,.049,.019,28,yellow);
-    box(831+s*3.87,4.35,1332,.26,.48,22,steel);
+    box(canopyCentre+s*(canopyWidth/2-.13),4.35,1332,.26,.48,22,steel);
     box(831+s*2.2,3.92,1338,.059,1,.06,steel);
   }
   for(let i=0;i<7;i++){
     const z=1322+3.4*i;
-    box(831,4.22,z,7.98,.24,.26,'#899da4');
+    box(canopyCentre,4.22,z,canopyWidth-.02,.24,.26,'#899da4');
     box(835,1.98,z,.4,4.2,.41,ivory);
     box(835,2.86,z,.42,.37,.43,navy);
     box(835,.31,z,.47,.63,.47,dark);
@@ -300,10 +303,10 @@ export function buildStreets(kit){
       box(835,2.56,z+1.7,.23,.17,3.39,steel);
       box(835,1.2,z+1.7,.22,.09,3.39,ivory);
       glow(830,4.05,z+.39,2.42,.08,.19,'#fafff9');
-      for(const s of [-1,1])beam(831+s*3.58,3.06,z,831+s*2.13,4.29,z,.087,steel);
+      for(const s of [-1,1])beam(canopyCentre+s*3.08,3.06,z,canopyCentre+s*1.63,4.29,z,.087,steel);
     }
   }
-  for(let i=0;i<14;i++)box(827.21+.54*i,4.41,1332,.064,.12,21.6,ivory);
+  for(let i=0;i<12;i++)box(canopyCentre+(i-5.5)*.54,4.41,1332,.064,.12,21.6,ivory);
   box(831,3.42,1338,5.2,.82,.14,dark);
   sign('U12',829.01,3.42,1338.09,1.07,.71,0,navy);
   sign('↑ 出口  Exit',831.59,3.42,1338.09,3.6,.71,0,yellow,'#18242a');
@@ -330,7 +333,7 @@ export function buildStreets(kit){
     }
   }
   incline([1059,1108],[1059,1038],17);
-  incline([1139,1014],[1169,984],7);
+  incline(u11Bridge.foot,u11Bridge.landing,u11Bridge.rampWidth);
   g.layer(2);
   seg([1198,1013],[1230,1010],8,6.6,.79,tile);
   sign('やぐら橋   |   BIG SIGHT',1059,11,1035,12,1.15);
@@ -354,6 +357,8 @@ export function buildStreets(kit){
     box(1056,-.019,z,96,.018,.085,'#999d96');
     if(i%2)continue;
     for(const x of [1009,1081]){
+      // Break the tree pits at the covered turn and park crossing.
+      if((x===1009&&z===1376)||(x===1081&&z===1168))continue;
       tree(x,z,3.55,true,.29);
       box(x,.18,z,4,.45,4,'#a9b1a6');
       for(const s of [-1,1])bush(x,z+s,1,.64);

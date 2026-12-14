@@ -100,7 +100,9 @@ function westAtrium(a){
       box(x,.084,z,4.9,.018,4.9,porcelain,pi/4);
     }else box(x,.044,z,3.9,.03,3.9,steel,pi/4);
   }
-  for(const [x,z] of [[-23,70],[23,70],[-23,118],[23,118],[-23,94],[23,94],[0,70]]){
+  // The rear west pier is set back from the diagonal 1F–2F escalator.
+  // Leave both lanes, their return rails and the full plinth clear.
+  for(const [x,z] of [[-23,70],[23,70],[-21,120],[23,118],[-23,94],[23,94],[0,70]]){
     post(x,8.48,z,.74,16.96,plaster);
     post(x,.53,z,.84,1.05,iron);
     post(x,15.7,z,.9,.9,titanium);

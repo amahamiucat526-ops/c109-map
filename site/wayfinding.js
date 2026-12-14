@@ -77,13 +77,7 @@ function stationNetwork(nav){
       if(d<best&&Math.abs(p.y-q.y)<.65){best=d;hit={road,q}}
     }
     // Do not snap across a wall, a missing deck or a change of floor.
-    if(hit){
-      const n=Math.ceil(best/.1),v=new Vector3();
-      for(let i=0;i<n;i++){
-        const {x,y,z}=v.copy(p).lerp(hit.q,i/n);
-        if(!Number.isFinite(nav.floor(x,z,y,.45))||nav.blocked(x,z,y)&&!nav.stair(x,z,y))return null;
-      }
-    }
+    if(hit&&!nav.segment(p,hit.q,.22))return null;
     return hit;
   }
   function walk(a,b){
@@ -114,11 +108,15 @@ export function navigatorFor(nav){
   const flights=nav.ramps.map(r=>({...r,mx:r.x+r.dx*r.len/2,mz:r.z+r.dz*r.len/2}));
   function clear(x,z,y,pad=.28){
     if(x< -554||x>415||z< -320||z>797)return false;
-    if(nav.blocked(x,z,y,pad)||!Number.isFinite(nav.deck(x,z,y)))return false;
+    if(nav.blocked(x,z,y,pad)||Math.abs(nav.deck(x,z,y)-y)>.24)return false;
+    // Do not trim a corner over a gap between two elevated decks.
+    if(y>0)for(const side of [-.16,.16]){
+      if(Math.abs(nav.deck(x+side,z,y)-y)>.24||Math.abs(nav.deck(x,z+side,y)-y)>.24)return false;
+    }
     for(const r of flights){
       if(y!==r.y&&y!==r.v||Math.abs(x-r.mx)>r.len*.5+r.width+1||Math.abs(z-r.mz)>r.len*.5+r.width+1)continue;
       const u=(x-r.x)*r.dx+(z-r.z)*r.dz;
-      if(u>-.26&&u<r.len+.26&&Math.abs((x-r.x)*r.dz-(z-r.z)*r.dx)<r.width+.19)return false;
+      if(u>-.95&&u<r.len+.95&&Math.abs((x-r.x)*r.dz-(z-r.z)*r.dx)<r.width+.19)return false;
     }
     return true;
   }
@@ -126,11 +124,11 @@ export function navigatorFor(nav){
     const k=id(i,j,y);
     if(cells.has(k))return cells.get(k);
     const x=i*pitch,z=j*pitch;
-    const c=clear(x,z,y)?{i,j,x,y,z,k}:null;
+    const c=clear(x,z,y)?{i,j,x,y,z,k,open:0,tested:0}:null;
     cells.set(k,c);
     return c;
   }
-  function snap(p,radius=3){
+  function snap(p,radius=3,walkFrom=false){
     const y=nearest(p.y);
     if(Math.abs(y-p.y)>1)return null;
     const i=grid(p.x),j=grid(p.z);
@@ -139,7 +137,7 @@ export function navigatorFor(nav){
       for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){
         if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;
         const c=cell(i+a,j+b,y);
-        if(c&&flat(c,p)<d){best=c;d=flat(c,p)}
+        if(c&&flat(c,p)<d&&(!walkFrom||nav.segment(p,c,.22))){best=c;d=flat(c,p)}
       }
     }
     return best;
@@ -148,21 +146,24 @@ export function navigatorFor(nav){
     const d=h===r.y?-extension:r.len+extension;
     return new Vector3(r.x+r.dx*d+r.dz*lane,h,r.z+r.dz*d-r.dx*lane);
   }
-  for(const r of flights){
-    // Offset from the divider on a paired escalator.
-    const lane=r.width>1.58&&r.width<2?.5*r.width:0;
-    const ends=[r.y,r.v].map(h=>({p:point(r,h,0,lane),node:snap(point(r,h,1.15,lane),1.45)}));
-    if(!ends.every(e=>e.node))continue;
+  // Leave each handrail behind before turning onto the flat landing.
+  // Both lanes have a separate approach and departure, including on the roof.
+  for(const r of flights)for(const lane of r.lanes===2?[-r.width/2,r.width/2]:[0]){
+    const ends=[r.y,r.v].map(h=>{
+      const p=point(r,h,0,lane),landing=point(r,h,1.45,lane);
+      return {p,landing,node:snap(landing,1.45,true)};
+    });
+    if(!ends.every(e=>e.node&&nav.segment(e.p,e.landing))||!nav.segment(ends[0].p,ends[1].p))continue;
     for(const [a,b] of [ends,ends.slice().reverse()]){
-      const link={a:a.node,b:b.node,path:[a.p,b.p],cost:r.len+4};
+      const link={a:a.node,b:b.node,path:[a.landing,a.p,b.p,b.landing],cost:r.len+4};
       edges.push(link);
       if(!links.has(a.node.k))links.set(a.node.k,[]);
       links.get(a.node.k).push(link);
     }
   }
   function visible(a,b){
-    const n=Math.ceil(flat(a,b)/.09);
-    for(let i=1;i<n;i++)if(!clear(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,a.y,.26))return false;
+    const n=Math.ceil(flat(a,b)/.075);
+    for(let i=1;i<n;i++)if(!clear(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,a.y,.29))return false;
     return true;
   }
   function simplify(tail){
@@ -211,11 +212,17 @@ export function navigatorFor(nav){
       if(c===end)return simplify(top);
       if(c.y===end.y&&flat(c,end)<dist){dist=flat(c,end);best=top}
       c.closed=searchId;
-      for(const [a,b] of step){
+      for(let i=0;i<step.length;i++){
+        const [a,b]=step[i];
         const n=cell(c.i+a,c.j+b,c.y);
         if(!n||n.closed===searchId)continue;
         if(a&&b&&(!cell(c.i+a,c.j,c.y)||!cell(c.i,c.j+b,c.y)))continue;
-        if(nav.blocked((n.x+c.x)/2,(n.z+c.z)/2,c.y,.26))continue;
+        const bit=1<<i;
+        if(!(c.tested&bit)){
+          if(visible(c,n))c.open|=bit;
+          c.tested|=bit;
+        }
+        if(!(c.open&bit))continue;
         relax(n,g+(a&&b?1.4142:1)*pitch,top);
       }
       for(const e of links.get(c.k)||[])relax(e.b,g+e.cost,top,e);
@@ -226,6 +233,7 @@ export function navigatorFor(nav){
   function compact(points){
     const out=[points[0]];
     for(const p of points.slice(1))if(p.distanceTo(out.at(-1))>.005)out.push(p);
+    for(let i=1;i<out.length;i++)if(!nav.segment(out[i-1],out[i],.22))return null;
     return out;
   }
   return (from,to,radius=3)=>{
@@ -243,10 +251,11 @@ export function navigatorFor(nav){
       const r=nav.stair(from.x,from.z,from.y);
       if(r){
         const h=Math.abs(r.y-to.y)<Math.abs(r.v-to.y)?r.y:r.v;
-        prefix.push(point(r,h),point(r,h,1.2));
+        const lane=(from.x-r.x)*r.dz-(from.z-r.z)*r.dx;
+        prefix.push(point(r,h,0,lane),point(r,h,1.45,lane));
       }
     }
-    const start=snap(prefix.at(-1)||from),end=snap(suffix.at(-1)||to,radius);
+    const start=snap(prefix.at(-1)||from,3,true),end=snap(suffix.at(-1)||to,radius,!!suffix.length);
     if(!start||!end)return null;
     const region=c=>c.x<0?'east':c.z< -82?'south':c.z>132?'north':'west';
     const via=[];

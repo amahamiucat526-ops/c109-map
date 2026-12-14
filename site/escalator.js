@@ -3,7 +3,7 @@
 const nickel='#adbac0', tread='#67747b', trim='#495861', belt='#263339';
 const glass='glass:#93c0ca',amber='#f7bd43';
 export function escalator(g,low,high,width,lanes,floor){
-  g.ramp(low,high,width);
+  g.ramp(low,high,width,lanes);
   const [x,y,z]=low,dx=high[0]-x,dz=high[2]-z,rise=high[1]-y;
   const length=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz),lane=width/lanes;
   const at=(s,u,h)=>[x+(dx*s+dz*u)/length,h,z+(dz*s-dx*u)/length];

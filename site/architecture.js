@@ -126,7 +126,7 @@ export function makeKit(scene,nav,repaint=()=>{}){
       decal(index,uv,x,y,z,w,h,angle,flat);
     }
     function poster(src,uv,x,y,z,w,h,yaw=0,flat=false){decal(art(src),uv,x,y,z,w,h,yaw,flat)}
-    function ramp(a,b,width){nav?.ramp(point(a),point(b),width)}
+    function ramp(a,b,width,lanes=1){nav?.ramp(point(a),point(b),width,lanes)}
     function decal(index,[l,b,r,t],x,y,z,w,h,angle,flat){
       const batch=get('',index),cs=Math.cos(angle),sn=Math.sin(angle);
       const corner=(u,v)=>point([x+u*w*cs-(flat?v*h*sn:0),y+(flat?0:v*h),z-u*w*sn-(flat?v*h*cs:0)]);
@@ -176,6 +176,7 @@ export function makeKit(scene,nav,repaint=()=>{}){
     }
     for(const {tex} of pages)tex.needsUpdate=true;
     batches.clear();
+    nav?.indexMeshes?.(layers);
     return {layers,anchors,instances,faces};
   }
   return {frame,finish};

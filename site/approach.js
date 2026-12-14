@@ -10,7 +10,17 @@ function project(id){
 }
 export const rinkai=project('sta-rinkai'),ariake=project('sta-ariake'),sight=project('sta-sight');
 const main=[[951,1381,0,'站前广场'],[1008,1381,0],[1025,1362,0,'有顶步道'],[1025,1218,0],[1038,1205,0,'石与光广场'],[1038,1145,0],[1059,1124,0,'やぐら桥上行'],[1059,1108,0],[1059,1038,7,'やぐら桥'],[1059,960,7],[1059,917,7,'2F 入口广场']];
-const deck=[[1198,1013,7,'二层连桥'],[1105,920,7],[1059,917,7,'2F 入口广场']];
+// The U11 ramp meets the park-facing edge of the diagonal bridge.
+// Share its landing, width and centreline with both builders. Keep the
+// turn on the flat deck, then descend only after clearing the bridge slab.
+const width=14,turn=[1169,984],sideOffset=width*.5*Math.SQRT1_2/pitch;
+export const u11Bridge={
+  from:[1105,920],to:[1198,1013],width,turn,
+  landing:[turn[0]-sideOffset,turn[1]+sideOffset],
+  foot:[1139,1014],rampWidth:7
+};
+const deck=[[...u11Bridge.to,7,'二层连桥'],[...u11Bridge.from,7],[1059,917,7,'2F 入口广场']];
+const descent=[deck[0],[...u11Bridge.turn,7],[...u11Bridge.landing,7,'下至 1F'],[...u11Bridge.foot,0],[1129,1024,0]];
 const eastCorner=[[830,1024,0,'东馆外侧路口'],[777,1024,0],[426,1024,0,'东 7 馆外侧'],[304,1024,0]];
 const detour=[[262,1069,0,'9 点后绕行'],[215,1069,0],[215,1018,0],[252,951,0]];
 const start={
@@ -22,7 +32,7 @@ export function approach({station,gate,group,detour:around}){
   const east=gate==='east',u11=station==='walk-bigsight',u12=station==='walk-ariake';
   const path=[start[station]];
   if(east){
-    if(u11)path.push(deck[0],[1169,984,7,'下至 1F'],[1139,1014,0],[1129,1024,0]);
+    if(u11)path.push(...descent);
     else{
       if(u12)path.push([830,1317,0],[830,1291,0]);
       else path.push(main[0],[951,1291,0,'站前分流路口'],[830,1291,0,'百合鸥线沿线']);
@@ -37,12 +47,13 @@ export function approach({station,gate,group,detour:around}){
     }
   }else{
     if(u11&&['walk','exit'].includes(group))path.push(...deck);
-    else if(u11)path.push(deck[0],[1169,984,7,'下至 1F'],[1139,1014,0],[1129,1024,0],[1090,1024,0],[1090,1170,0,'公园方向'],[1038,1170,0],...main.slice(5));
+    else if(u11)path.push(...descent,[1090,1024,0],[1090,1170,0,'公园方向'],[1038,1170,0],...main.slice(5));
     else{
       if(u12)path.push([830,1317,0],[830,1291,0,'往国际展示场站'],[951,1291,0]);
       path.push(...main);
     }
-    if(group==='early')path.push([1060.7,850,7,'签到后上楼'],[1060.7,833,7],[1068,822,7],[1095,822,7],[1095,790,7],[1099,782,7],[1136,745,17,'屋顶展示场']);
+    // Use the lane on the right of the central handrail.
+    if(group==='early')path.push([1060.7,850,7,'签到后上楼'],[1060.7,833,7],[1068,822,7],[1095,822,7],[1095,790,7],[1100,783,7],[1137,746,17,'屋顶展示场']);
     if(group==='am'||group==='pm')path.push([1060.7,850,7,'西／南入口']);
   }
   if(group==='exit')path.reverse();

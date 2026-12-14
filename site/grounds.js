@@ -1,13 +1,14 @@
 // Ground drawing registered to the same exhibition-floor plan as the buildings.
 // The road edges use the venue's overall / terminal plans and GSI aerial views.
 // Planting, parked vehicles and distant context are illustrative.
+import {garden,vehicle} from './streetscape.js';
 import {pitch} from './architecture.js';
 
 export function buildGrounds(kit){
   const g=kit.frame('grounds',0,0);
   const m=pitch, pi=Math.PI;
   const pavement='#dedfd9', plaza='#eae7dc', concrete='#c7d0d0', steel='#8a9ea5';
-  const lane='#b6c2c6',sidewalk='#f3f1e9',chalk='#f8f8ed',grass='#bdceae';
+  const lane='#777f82',sidewalk='#e1ddd5',chalk='#fffdf0',grass='#9fa977';
   const box=(x,y,z,w,h,d,c,a=0)=>g.box(x*m,y,z*m,w*m,h,d*m,c,a);
   const slab=(points,h,t,c)=>g.slab(points.map(([u,v])=>[u*m,v*m]),h,t,c);
   const at=(x,y,z)=>[x*m,y,z*m];
@@ -45,7 +46,7 @@ export function buildGrounds(kit){
   slab([[865,905],[900,755],[920,555],[1056,553],[1055,303],[1189,303],[1190,901],[1151,939],[926,939]],-.284,.05,'#e6e5dd');
   slab([[842,964],[902,887],[954,874],[1094,849],[1189,938],[1189,992],[842,992]],-.278,.05,plaza);
   area(1079,1182,101,348,-.287,'#e7e4d8');
-  area(621,1117,258,162,-.275,'#beceac');
+  area(621,1117,258,162,-.275,'#aeb580');
   // Venue loop, outer avenue, terminal loops, back-of-house access.
   const roads=[
     [23,[[108,1007],[852,1007],[1199,1007],[1770,1007]]],
@@ -70,7 +71,7 @@ export function buildGrounds(kit){
     [12,[[772,1007],[772,1261]]]
   ];
   for(const [w,ps] of roads)line(ps,w+4.25,-.256,sidewalk);
-  for(const [w,ps] of roads)line(ps,w,-.22,w>=13?lane:'#c6ced0');
+  for(const [w,ps] of roads)line(ps,w,-.22,w>=13?lane:'#9ba2a2');
   for(const [w,ps] of roads){
     if(w<9)continue;
     segments(ps,([x,z],[u,v])=>{
@@ -86,9 +87,38 @@ export function buildGrounds(kit){
   for(const [x,z,w,a] of [[1175,1007,21,0],[839,1007,21,0],[789,1007,21,0],[1199,983,17,pi/2],[1199,890,11,pi/2],[817,822,13,pi/2],[427,815,12,pi/2],[430,1007,21,0]]){
     for(let n=-3;n<=3;n++)box(x+n*Math.cos(a),-.151,z-n*Math.sin(a),.54,.02,w,chalk,a);
   }
+  // Split the broad avenues into lanes. Blacktop and paint are separate
+  // from the traffic so that road junctions can stay clear of parked cars.
+  const cars=['#f9f9f6','#dbdddb','#516571','#e9e5db','#233952','#b14438','#446478','#303b3d'];
+  for(const [x,z,vertical,extent,start,end] of [
+    [0,1007,false,23,136,1650],[813,0,true,19,1048,1657],[0,1254,false,13,236,1540]
+  ]){
+    const pt=(d,o)=>vertical?[x+o,d]:[d,z+o];
+    const stripe=(d,e,o,k,c)=>span(pt(d,o),pt(e,o),k,-.146,c);
+    const occupied=d=>vertical?Math.abs(d-1254)<16||Math.abs(d-1345)<49:
+      (z===1254&&d>1000&&d<1115)||[235,430,772,813,839,1090,1199,1226].some(t=>Math.abs(d-t)<12);
+    for(const s of [-1,1]){
+      stripe(start,end,s*.33,.13,'#e6ac53');
+      if(extent>=19){
+        for(let d=start;d<end;d+=10)if(!occupied(d))stripe(d,d+4.9,s*extent*.25,.15,chalk);
+      }
+      const offset=extent*(extent>=19?.362:.244)*s;
+      const orientation=vertical?(s>0?0:pi):(s>0?-pi/2:pi/2);
+      for(let d=start+17;d<end;d+=101)if(!occupied(d)){
+        const [a,b]=pt(d,offset),fore=[Math.sin(orientation),Math.cos(orientation)];
+        const p=(u,v)=>[a+u*fore[0]+v*fore[1],b+u*fore[1]-v*fore[0]];
+        span(p(-2,0),p(1,0),.24,-.121,chalk);
+        for(const k of [-1,1])span(p(0,.61*k),p(1,0),.21,-.121,chalk);
+      }
+      for(let d=start+19;d<end;d+=44+rand()*67){
+        const bus=rand()<.12,paint=bus?chalk:cars[Math.floor(rand()*cars.length)];
+        if(!occupied(d))vehicle(kit,...pt(d,offset),orientation,paint,bus);
+      }
+    }
+  }
   // Individual parking rows. Empty rows remain visible around the East gates.
   function lot(x,z,w,d,cols,rows,occupied){
-    area(x+w/2,z+d/2,w,d,-.262,'#cad2d2');
+    area(x+w/2,z+d/2,w,d,-.262,'#acb5b6');
     const pitch=(w-5)/cols,bay=(d-4)/rows;
     for(let i=0;i<rows;i++){
       const zz=z+2+i*bay;
@@ -118,37 +148,18 @@ export function buildGrounds(kit){
   for(const [x,z,count] of [[517,652,31],[460,963,40],[966,558,12],[974,761,9]]){
     for(let i=0;i<=count;i++)area(x+i*6,z, .17,10,-.17,chalk);
   }
-  // Tree crowns are low-poly rings rather than facing sprites.
-  const greens=['#6b9f89','#7eab8a','#99b694','#8aad87','#8bb39d'];
-  function tree(x,z,r=2.55){
-    const size=r*(.77+rand()*.51),h=size*1.54;
-    const c=greens[Math.floor(rand()*greens.length)];
-    box(x,h*.48-.17,z,.36,h,.36,'#978579');
-    const phase=rand()*pi;
-    const ring=(radius,y)=>Array.from({length:6},(_,n)=>{
-      const a=phase+n*pi/3;
-      return at(x+Math.cos(a)*radius,y,z+Math.sin(a)*radius);
-    });
-    const lower=ring(size,h*.76),upper=ring(size*.76,h+size*.48);
-    const top=at(x+size*.11,h+size*.98,z);
-    for(let i=0;i<6;i++){
-      const j=(i+1)%6;
-      g.quad(lower[i],lower[j],upper[j],upper[i],c);
-      g.tri(upper[i],upper[j],top,c);
-      g.tri(lower[i],lower[j],at(x,h*.56,z),c);
-    }
-  }
+  const {tree,bush}=garden(g);
   const planting=[
     [[1214,237],[1216,810],9,10],[[1215,821],[1215,904],8,10],
     [[896,583],[898,748],9,11],[[874,781],[845,852],6,10],
     [[472,621],[785,621],10,11],[[192,1027],[773,1027],8,13],
     [[340,698],[460,628],7,12],[[1002,1031],[1003,1263],12,8],
-    [[1110,1035],[1111,1254],11,8],[[832,1037],[832,1245],7,12],
+    [[1110,1035],[1111,1254],11,8],[[835.6,1037],[835.6,1245],7,12],
     [[1174,750],[1174,804],9,11],[[1054,312],[1054,514],5,13],
     [[752,1058],[727,1184],9,14],[[521,1047],[707,1047],7,11],
     [[473,1183],[725,1183],8,11],[[1294,948],[1592,948],13,11],
     [[591,253],[549,421],7,11],[[917,311],[1033,311],9,10],
-    [[1179,1039],[1179,1237],9,11],[[277,983],[364,983],6,14],
+    [[1179,1039],[1179,1237],9,11],[[290,983],[364,983],6,14],
     [[539,509],[682,509],7,13],[[928,950],[982,950],5,11]
   ];
   // Long, quiet strips of landscaping provide scale references without labels.
@@ -170,7 +181,19 @@ export function buildGrounds(kit){
     const n=Math.ceil(Math.hypot(u-x,v-z)/spacing);
     for(let j=0;j<n;j++){
       const t=(j+.5)/n;
-      tree(x+(u-x)*t,z+(v-z)*t,Math.min(width*.38,3.1));
+      const xx=x+(u-x)*t,zz=z+(v-z)*t;
+      const near=zz>=1000&&xx<1130;
+      tree(xx,zz,Math.min(width*.41,3.4),near);
+      if(near&&j%3!==1){
+        for(const k of [-1,0,1])bush(xx+(z===v?k*1.38:0),zz+(z===v?0:k*1.38),.94,.24);
+      }
+    }
+  }
+  // Grove clusters around the park paths. Avoid both diagonal walks.
+  for(const [x,z] of [[506,1088],[648,1056],[557,1158],[704,1142],[608,1078],[715,1076],[616,1168],[519,1175]]){
+    for(let i=0;i<6;i++){
+      const a=rand()*pi*2,r=rand()*13;
+      tree(x+r*Math.cos(a),z+r*Math.sin(a),2.9+rand()*1.7);
     }
   }
   for(const [x,z,w,d,n] of [[969,979,128,21,13],[1156,965,36,14,7],[724,119,107,28,11],[623,1118,169,112,16],[1139,1089,33,39,9]])
@@ -226,6 +249,9 @@ export function buildGrounds(kit){
     for(const side of [-1,1]){
       segment(side*4.15,13.7,.3,1.11,steel);
       segment(side*2.1,13.32,2.52,.19,'#788c93');
+      segment(side*4.21,14.26,.36,.16,'#d6dcde');
+      segment(side*4.27,12.79,.23,.27,'#657881');
+      segment(side*2.39,11.71,1.03,.3,'#99adb5');
     }
     if((idx<2||idx>13)||idx%2===0){
       const n=Math.ceil(d/34);
@@ -234,6 +260,8 @@ export function buildGrounds(kit){
         const a0=x+t*(u-x),b0=z+t*(v-z);
         box(a0,4.12,b0,2.2,14.34,1.63,concrete,a);
         box(a0,11.41,b0,2.3,.89,7.67,concrete,a);
+        box(a0,10.87,b0,2.29,.44,5.37,'#afbdc2',a);
+        box(a0,.52,b0,2.49,1.53,2.04,'#9eabad',a);
       }
     }
   });

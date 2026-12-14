@@ -1,3 +1,4 @@
+import {makeDirections} from './directions.js';
 import * as T from './three-lib.js';
 import {traceRoute} from './approach.js';
 import {sitePoint} from './architecture.js';
@@ -12,22 +13,29 @@ const head=1.66;
 // An elevated stripe of chevrons is a guide layer, not part of the site geometry.
 function arrows(track,color){
   const positions=[],white=[];
-  for(let d=.8;d<track.length;d+=2.75){
+  for(let d=.65;d<track.length;d+=track.dest?2.05:2.75){
     const a=track.sample(d),b=track.sample(d+1.2),dx=b.x-a.x,dz=b.z-a.z;
-    const v=(u,t)=>[a.x+t*dx-u*dz,a.y+.225+t*(b.y-a.y),a.z+t*dz+u*dx];
+    const v=(u,t)=>[a.x+t*dx-u*dz,a.y+(Math.abs(a.y-b.y)>.05?.229:.129)+t*(b.y-a.y),a.z+t*dz+u*dx];
     const add=(verts,w,t)=>{
       for(const s of [-1,1]){
         const A=v(0,.22),B=v(0,.96),C=v(w*s,.42),D=v(w*s,-.12);
         for(const p of [A,B,C,A,C,D])verts.push(p[0],p[1]+t,p[2]);
       }
     };
-    add(positions,.59,0);add(white,.34,.012);
+    add(positions,track.dest?.34:.51,0);add(white,track.dest?.2:.32,.012);
   }
   const group=new T.Group();
   for(const [arr,tint] of [[positions,color],[white,'#faffff']]){
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(arr,3));
     group.add(new T.Mesh(geo,new T.MeshBasicMaterial({color:tint,side:T.DoubleSide})));
+  }
+  if(track.dest){
+    const p=track.points.at(-1).p;
+    for(const [radius,y,tint] of [[.71,.157,color],[.5,.168,'#fff'],[.37,.175,color]]){
+      const disc=new T.Mesh(new T.CylinderGeometry(radius,radius,.01,40),new T.MeshBasicMaterial({color:tint}));
+      disc.position.copy(p);disc.position.y+=y;group.add(disc);
+    }
   }
   return group;
 }
@@ -39,6 +47,14 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
   let track,routeMesh,distance=0,playing=false,rate=1,offset=0;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const controls=$('walk-controls'),panel=$('trip-panel'),range=$('trip-distance');
+  let incline=0,manual=false,offCourse=false;
+  const directions=makeDirections(nav,spots,foot,begin),arrow=$('turn-arrow');
+  $('navigate').onclick=()=>{
+    if(playing)pause();
+    if(flight)setFlight(false);
+    clear();directions.choose();request();
+  };
+  $('destinations').addEventListener('close',()=>{focus(canvas);request()});
   function pause(){
     playing=false;$('trip-play').textContent='继续';request();
   }
@@ -48,7 +64,8 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
       scene.remove(routeMesh);for(const obj of routeMesh.children){obj.geometry.dispose();obj.material.dispose()}
       routeMesh=null;track=null;playing=false;
     }
-    panel.hidden=true;controls.hidden=false;
+    panel.classList.remove('walk-guide');manual=offCourse=false;incline=0;
+    $('trip-play').disabled=false;arrow.hidden=true;panel.hidden=true;controls.hidden=false;
   }
   function clear(){
     down.clear();dx=dz=kick=side=fw=lift=vertical=0;
@@ -56,7 +73,7 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
   }
   function view(){
     camera.position.set(foot.x,height+head+bob,foot.z);
-    camera.rotation.set(tilt,dir,0,'YXZ');
+    camera.rotation.set(clamp(tilt+incline,-1.5,1.5),dir,0,'YXZ');
     const y=camera.position.y;
     const value=(y<10?y.toFixed(1):Math.round(y))+'m';
     if($('eye-height').textContent!==value)$('eye-height').textContent=value;
@@ -88,25 +105,60 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
     goalTilt=tilt=Math.atan2(t.y-head,Math.hypot(t.x,t.z));
     view();request();
   }
+  function guidance(){
+    const left=track.length-distance;
+    const action=track.points.find(o=>o.action&&(o.until??o.d)>distance+.05);
+    const p=track.sample(distance+2.2).sub(foot);
+    const turnBy=turn(Math.atan2(-p.x,-p.z),dir);
+    const arrived=left<.45&&!offCourse;
+    arrow.style.transform='rotate('+turnBy+'rad)';
+    arrow.hidden=arrived;
+    $('trip-next').textContent=arrived?'已到达':offCourse?'偏离路线':manual&&Math.abs(turnBy)>1.15?'转向箭头方向':
+      action&&action.d-distance<38?((action.d-distance>1.6?Math.ceil(action.d-distance)+' m 后':'')+action.action):'直行';
+    $('trip-left').textContent='剩余 '+Math.ceil(left)+' m';
+    range.value=distance;
+    if(manual)$('trip-play').textContent=offCourse?'重新规划':arrived?'重播':'跟走';
+  }
+  function begin(path,auto){
+    cancel();enter();setFlight(false);controls.hidden=true;panel.hidden=false;
+    panel.classList.add('walk-guide');track=path;routeMesh=arrows(track,'#0679e6');scene.add(routeMesh);
+    offset=0;range.max=track.length;
+    $('trip-from').textContent=track.dest.name;
+    $('trip-panel').style.setProperty('--path','#0066c8');
+    $('trip-close').textContent='结束';
+    playing=auto&&!reduce;
+    $('trip-play').textContent=playing?'暂停':'跟走';
+    seek(0,true);
+    focus(canvas);
+  }
   function seek(d,snap=false){
     distance=d>=track.length-.21?track.length:clamp(d,0,track.length);
     const p=track.sample(distance);
     // Gently arc around corners. The ramp lips remain attached to the ground.
-    foot.copy(p).multiplyScalar(.5).addScaledVector(track.sample(distance-1.35),.25).addScaledVector(track.sample(distance+1.35),.25);
-    const t=track.sample(distance+3.9).sub(track.sample(distance-1.1));
-    goalDir=Math.atan2(-t.x,-t.z)+offset;
-    if(snap){dir=goalDir;tilt=goalTilt=-.024}
+    const spread=track.dest?.42:1.35;
+    foot.copy(p).multiplyScalar(.5).addScaledVector(track.sample(distance-spread),.25).addScaledVector(track.sample(distance+spread),.25);
+    const look=track.dest?1.92:3.9;
+    const t=track.sample(distance+look).sub(track.sample(distance-.58));
+    if(track.dest?.face&&distance>track.length-2){
+      const aim=track.dest.face.clone().sub(foot);
+      t.lerp(aim,(1-(track.length-distance)/2)**2);
+    }
+    if(t.x*t.x+t.z*t.z>.00001)goalDir=Math.atan2(-t.x,-t.z)+offset;
+    if(snap){dir=goalDir;tilt=goalTilt=-.076;incline=0}
     height=foot.y;bob=0;view();
     range.value=distance;
+    if(track.dest)guidance();
+    else{
     const near=track.points.find(q=>q.name&&q.d>distance+2)||track.points.at(-1);
     $('trip-next').textContent=(distance>=track.length?'已到达 · ':'→ ')+near.name;
     $('trip-left').textContent='余 '+Math.ceil(track.length-distance)+' m';
-    if(distance>=track.length){pause();$('trip-play').textContent='重播'}
+    }
+    if(distance>=track.length){pause();$('trip-play').textContent='重播';$('trip-play').disabled=track.length<.01}
     request();
   }
   function start(r){
     cancel();enter();setFlight(false);controls.hidden=true;panel.hidden=false;
-    track=traceRoute(r);routeMesh=arrows(track,r.color);scene.add(routeMesh);
+    $('trip-close').textContent='返回路线';track=traceRoute(r);routeMesh=arrows(track,r.color);scene.add(routeMesh);
     offset=0;range.max=Math.ceil(track.length);
     $('model-position').textContent=r.gate==='east'?'东区':'西／南区';
     $('trip-from').textContent=track.points[0].name;
@@ -116,8 +168,15 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
   $('trip-play').onclick=()=>{
     if(playing)pause();
     else{
+      if(manual&&(offCourse||distance<track.length-.45)){
+        if(!directions.route(track.dest,true)){
+          $('trip-next').textContent='请走回引导线';
+        }else if(!playing&&track.length>.45){playing=true;$('trip-play').textContent='暂停';request()}
+        return;
+      }
+      manual=offCourse=false;
       if(distance>=track.length)distance=0;
-      offset=0;goalTilt=-.024;playing=true;$('trip-play').textContent='暂停';request();
+      offset=0;goalTilt=-.076;playing=true;$('trip-play').textContent='暂停';request();
     }
     focus(canvas);
   };
@@ -125,15 +184,24 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
     rate=rate===1?2:rate===2?4:1;
     $('trip-rate').textContent=rate+'×';focus(canvas);
   };
-  range.oninput=()=>{pause();offset=0;seek(+range.value,true)};
-  $('trip-close').onclick=()=>{cancel();back()};
-  function takeOver(){
+  range.oninput=()=>{pause();manual=offCourse=false;offset=0;seek(+range.value,true)};
+  $('trip-close').onclick=()=>{
+    const inside=track.dest;
+    cancel();
+    if(!inside)back();
+    else{
+      $('spot-name').textContent=distance>=range.max-.5?inside.name:'自由漫游';
+      $('model-position').textContent='3D';focus(canvas);request();
+    }
+  };
+  function takeOver(exit=false){
     if(!track)return;
+    if(track.dest&&!exit){manual=true;pause();return}
     const y=foot.y;cancel();foot.y=y;
     $('spot-name').textContent='自由漫游';
     $('model-position').textContent='3D';request();
   }
-  $('walk-fly').onclick=()=>{takeOver();setFlight(!flight);focus(canvas);request()};
+  $('walk-fly').onclick=()=>{takeOver(true);setFlight(!flight);focus(canvas);request()};
   $('spot-prev').onclick=()=>setSpot(index-1);
   $('spot-next').onclick=()=>setSpot(index+1);
   $('spot-name').onclick=()=>{$('tour-menu').hidden=!$('tour-menu').hidden};
@@ -157,11 +225,11 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
   stick.onlostpointercapture=e=>{if(stickId===e.pointerId){stickId=null;dx=dz=0;stick.classList.remove('moving');joy.style.transform='';request()}};
   for(const b of document.querySelectorAll('[data-step]')){
     b.onpointerdown=e=>{
-      takeOver();b.setPointerCapture(e.pointerId);
+      takeOver(true);b.setPointerCapture(e.pointerId);
       vertical=b.dataset.step==='u'?1:-1;setFlight(true);request();
     };
     b.onlostpointercapture=()=>{vertical=0;request()};
-    b.onclick=e=>{takeOver();setFlight(true);lift=(b.dataset.step==='u'?1:-1)*3.4;focus(canvas);request()};
+    b.onclick=e=>{takeOver(true);setFlight(true);lift=(b.dataset.step==='u'?1:-1)*3.4;focus(canvas);request()};
   }
   canvas.addEventListener('pointerdown',e=>{
     focus(canvas);
@@ -184,7 +252,7 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
     if(!on()||e.altKey||e.ctrlKey||e.metaKey)return;
     const id=keys[e.key.toLowerCase()];
     if(id){
-      if(id!=='fast')takeOver();
+      if(id!=='fast')takeOver(id==='d'||id==='u');
       if(!e.repeat){
         if(id==='f'||id==='b')fw+=(id==='f'?1:-1)*1.08;
         if(id==='r'||id==='l')side+=(id==='r'?1:-1)*1.08;
@@ -204,30 +272,64 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
     const k=id=>Number(down.has(id));
     const smooth=(speed)=>1-Math.exp(-dt*speed);
     const advancing=playing&&!document.querySelector('dialog[open]');
-    if(track&&advancing)seek(distance+dt*rate*2.35);
+    const stair=flight?null:nav.stair(foot.x,foot.z,foot.y);
+    const onSteps=stair&&(stair.v-stair.y)/stair.len>.20;
+    if(track&&advancing)seek(distance+dt*rate*(onSteps?1.38:2.35));
     const diff=turn(dir,goalDir);
-    dir+=diff*smooth(29);tilt+=(goalTilt-tilt)*smooth(28);
-    if(!track){
+    dir+=diff*smooth(advancing&&track.dest?8:29);tilt+=(goalTilt-tilt)*smooth(28);
+    if(!track||manual){
       let a=k('f')-k('b')+dz,b=k('r')-k('l')+dx,up=k('u')-k('d')+vertical;
-      const gain=Math.max(1,Math.hypot(a,b)),speed=(k('fast')?6.45:stickId!=null?4.35:2.45)*(flight?1.55:1);
+      const gain=Math.max(1,Math.hypot(a,b)),speed=(k('fast')?6.45:stickId!=null?4.35:2.45)*(flight?1.55:onSteps?.59:1);
       if(up&&!flight)setFlight(true);
       fw+=(a/gain*speed+kick-fw)*smooth(a?10:14);
       side+=(b/gain*speed-side)*smooth(12);lift+=(up*4.9-lift)*smooth(12);
       kick*=Math.exp(-dt*7);
       const x=(-Math.sin(dir)*fw+Math.cos(dir)*side)*dt,z=(-Math.cos(dir)*fw-Math.sin(dir)*side)*dt;
       if(flight){foot.x+=x;foot.z+=z;foot.y=clamp(foot.y+lift*dt,-1.12,90)}
-      else nav.move(foot,x,z);
-      height+=(foot.y-height)*smooth(22);
+      else if(onSteps){
+        // Dampen small sideways deviations on an escalator, keeping
+        // deliberate strafing and backwards movement under user control.
+        const f=x*stair.dx+z*stair.dz,across=x*stair.dz-z*stair.dx;
+        let sideStep=Math.abs(across)<Math.abs(f)*.68?across*.12:across;
+        if(stair.width>1.55&&stair.width<2&&Math.abs(f)>.0001&&Math.abs(across)<Math.abs(f)*.68){
+          const offset=(foot.x-stair.x)*stair.dz-(foot.z-stair.z)*stair.dx;
+          const middle=(offset<0?-1:1)*stair.width*.5;
+          sideStep+=clamp(middle-offset,-.55,.55)*smooth(2.3);
+        }
+        nav.move(foot,f*stair.dx+sideStep*stair.dz,f*stair.dz-sideStep*stair.dx);
+      }else nav.move(foot,x,z);
+      height+=(foot.y-height)*smooth(onSteps?11:16);
       const v=Math.hypot(fw,side);
       phase+=Math.min(15,v*5.8)*dt;
-      bob=flight||reduce?0:Math.sin(phase)*.016*Math.min(1,v*.52);
+      bob=flight||reduce?0:Math.sin(phase)*(onSteps?.004:.013)*Math.min(1,v*.52);
     }
+    if(manual&&track){
+      const {along,error}=track.project(foot);
+      distance=along;offCourse=error>2.4;guidance();
+    }
+    let slopeTilt=0;
+    if(!flight&&!reduce&&!drag){
+      if(track&&!manual){
+        const d=track.sample(distance+3).sub(track.sample(distance-.45));
+        slopeTilt=.68*Math.atan2(d.y,Math.hypot(d.x,d.z))*Math.cos(offset);
+      }else if(onSteps){
+        const align=-Math.sin(dir)*stair.dx-Math.cos(dir)*stair.dz;
+        slopeTilt=align*Math.atan2(stair.v-stair.y,stair.len)*.65;
+      }
+    }
+    incline+=(slopeTilt-incline)*smooth(5.2);
     view();
-    const moving=advancing||down.size>0||vertical||dx||dz||Math.abs(fw)+Math.abs(side)+Math.abs(lift)>.008||
+    const moving=advancing||Math.abs(incline-slopeTilt)>.001||down.size>0||vertical||dx||dz||Math.abs(fw)+Math.abs(side)+Math.abs(lift)>.008||
       Math.abs(foot.y-height)>.005||Math.abs(diff)+Math.abs(goalTilt-tilt)>.00025;
     if(moving)request();
     return !!moving;
   }
-  return {tick,cancel,clear,setSpot,start,reset:()=>track?seek(0,true):setSpot(index),
+  return {tick,cancel,clear,setSpot,start,guide:directions.guide,
+    navigate(target){
+      if(playing)pause();
+      if(flight)setFlight(false);
+      clear();directions.navigate(target);request();
+    },
+    reset:()=>{manual=offCourse=false;track?seek(0,true):setSpot(index)},
     move:n=>{takeOver();kick=10*n;request()}};
 }

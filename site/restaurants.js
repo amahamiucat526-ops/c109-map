@@ -3,6 +3,7 @@
 // Interiors, display cases and furniture are representative reconstructions.
 // The numbers below correspond to shopPins, independent of the venue's map key.
 import {floorY,pitch} from './architecture.js';
+import {escalator} from './escalator.js';
 import {dining} from './dining.js';
 import {shopPins} from './shop-layer.js';
 
@@ -74,19 +75,26 @@ function fittings(kit,i){
   const g=kit.frame('dining',...pos,yaw);
   const box=(x,y,z,w,ht,d,c,a=0)=>g.box(x,y+h,z,w,ht,d,c,a);
   const post=(x,y,z,r,ht,c,n=8)=>g.column(x,y+h,z,r,ht,c,n);
+  const beam=([x,y,z],[x1,y1,z1],w,c,d=w)=>g.beam([x,y+h,z],[x1,y1+h,z1],w,c,d);
   const sign=(s,x,y,z,w,ht,bg,fg=ivory,r=0)=>g.sign(s,x,y+h,z,w,ht,r,bg,fg);
   const layer=(kind='body')=>g.layer(floor,kind);
   const theme=colors[i],closed=!shop.time.length;
   layer();
-  return {i,width,depth,theme,closed,box,post,sign,layer};
+  return {i,width,depth,theme,closed,box,post,beam,sign,layer};
 }
 
-function planter({box},x,z){
-  box(x,.22,z,.46,.44,.46,'#a79982');
-  box(x,.43,z,.49,.08,.49,ivory);
-  box(x,.65,z,.39,.4,.41,'#496748',.46);
-  box(x,.87,z,.26,.43,.31,'#799252',-.22);
-  box(x,.69,z,.32,.28,.32,'#507440',-.66);
+function planter({box,beam},x,z){
+  box(x,.22,z,.434,.44,.434,'#837462');
+  box(x,.43,z,.476,.067,.476,linen);
+  box(x,.465,z,.417,.015,.417,'#423228');
+  for(let j=0;j<14;j++){
+    const theta=j*2.4,u=Math.sin(theta),v=Math.cos(theta);
+    const r=.11+.21*(j%4)/3,h=1.22-.37*(j%4)/3;
+    const mid=[x+u*r*.54,h-.131,z+v*r*.54];
+    beam([x+u*.034,.455,z+v*.034],mid,.025,'#46603b');
+    const shade=['#4b713d','#687f42','#335c43','#789451','#406340'][j%5];
+    beam(mid,[x+u*r,h-.083*(j%3),z+v*r],.103,shade,.056);
+  }
 }
 function placeSetting({box,post,theme},x,z,y,coffee){
   if(coffee){
@@ -118,10 +126,15 @@ function table(f,x,z,n){
   }
   if(!(n%3)&&!f.closed)placeSetting(f,x-.113,z,.755,[2,5,6,16].includes(i));
 }
-function pendant({box,post},x,z,y=3.5){
+function pendant({box,post,layer},x,z,y=3.5){
   box(x,y-.35,z,.024,.7,.024,graphite);
-  post(x,y-.76,z,.147,.18,graphite);
-  post(x,y-.86,z,.125,.042,glow);
+  post(x,y-.65,z,.083,.13,'#c8864b');
+  post(x,y-.766,z,.148,.125,graphite,12);
+  post(x,y-.835,z,.193,.046,'#b87c40',12);
+  layer('glow');
+  post(x,y-.865,z,.173,.025,'#ffd581',12);
+  post(x,y-.9,z,.066,.07,glow,10);
+  layer('detail');
 }
 function coffeeMachine({box,post,theme},x,z){
   box(x,1.18,z,.6,.35,.4,black);
@@ -132,6 +145,9 @@ function coffeeMachine({box,post,theme},x,z){
     post(x+d*.18,1.84,z,.11,.035,black);
     post(x+d*.19,1.11,z+.19,.062,.129,ivory);
     post(x+d*.19,1.117,z+.19,.066,.05,theme);
+    post(x+d*.19,1.267,z+.215,.026,.101,'#bfc3bf');
+    box(x+d*.18,1.48,z+.249,.115,.062,.012,'#9fceca');
+    box(x+d*.18,1.077,z+.18,.235,.025,.219,metal);
   }
 }
 function lightbox(f){
@@ -223,14 +239,98 @@ function counter(f){
   box(sx,1.316,z,1.39,.52,.61,'glass:#acc8cf');
   for(const dy of [1.072,1.29,1.57])box(sx,dy,z,1.4,.034,.62,metal);
   for(const d of sides)box(sx+d*.69,1.31,z+.291,.037,.54,.05,metal);
+  f.layer('detail');
   for(let j=0;j<4;j++)for(let r=0;r<2;r++){
     const cx=sx+(j-1.5)*.32,y=1.14+.221*r;
-    box(cx,y,z,.242,.089,.225,coffee?'#d89c51':graphite);
-    box(cx,y+.055,z,.183,.046,.13,j%2?'#efc86d':'#c95f31');
+    if(coffee){
+      box(cx,y-.04,z,.258,.014,.249,ivory);
+      post(cx,y+.007,z,.091,.092,(j+r)%2?'#623322':'#d09043',10);
+      post(cx,y+.066,z,.087,.023,j%2?'#f2ddb6':'#a03229',10);
+      post(cx+.034,y+.094,z,.022,.037,j%2?wine:'#efa250');
+    }else{
+      box(cx,y,z,.242,.089,.225,graphite);
+      box(cx,y+.055,z,.183,.046,.13,j%2?'#efc86d':'#c95f31');
+    }
+    box(cx,y-.018,z+.181,.128,.063,.023,linen);
+    box(cx,y-.013,z+.194,.075,.012,.004,graphite);
   }
+  f.layer('glow');
+  for(const y of [1.266,1.547])box(sx,y,z+.259,1.34,.015,.026,'#ffdfa3');
+  f.layer('detail');
   if(!coffee&&w>=6)for(const d of sides)post(x+d*.51,1.135,z,.15,.15,graphite,8);
 }
 
+// Brass-ringed coffee emblems, sliding panels and a stocked back counter.
+// Keep the door clear and leave all shop geometry within the existing bay.
+function espressoBar({box,beam,post,sign,layer,theme,width:w,depth:d}){
+  const brass='#c79151',dark='#193b31',green='#006548',z=2.15-d;
+  for(const t of sides){
+    const x=4.89*t;
+    const ring=(a,r)=>[x+Math.cos(a)*r,3.14+Math.sin(a)*r,.217];
+    for(let j=0;j<24;j++){
+      const a=pi*j/12,b=a+pi/12;
+      beam(ring(a,.379),ring(b,.379),.04,brass);
+      beam(ring(a,.335),ring(b,.335),.031,ivory);
+    }
+    for(let j=-8;j<=8;j++){
+      const h=j*.038;
+      box(x,3.14+h,.197,2*Math.sqrt(.33**2-h*h),.039,.048,green);
+    }
+    sign('★',x,3.14,.232,.407,.412,green);
+    for(let j=0;j<8;j++)box(t*(5.5+.123*j),3.15,.183,.058,.81,.057,walnut);
+    box(t*3.88,3.14,.208,.013,.602,.018,brass);
+    box(t*1.26,1.326,.045,.053,2.64,.078,brass);
+    box(t*1.376,1.16,.099,.023,.71,.03,brass);
+    box(t*4.26,1.132,.064,5.91,.058,.012,linen);
+    box(t*4.26,1.058,.064,5.91,.018,.012,brass);
+    // Menus hang behind the glass. The metal clips sit on its inner side.
+    const u=3.48*t;
+    for(const s of sides)box(u+s*.291,2.449,-.152,.012,.451,.012,black);
+    box(u,1.712,-.156,.865,1.044,.046,walnut);
+    box(u,1.712,-.124,.821,1.001,.022,t>0?linen:dark);
+    const bg=t>0?linen:dark,fg=t>0?dark:linen;
+    sign(t>0?'ESPRESSO':'BAKERY',u,2.029,-.106,.765,.161,bg,fg);
+    sign('STARBUCKS',u,1.3,-.106,.591,.097,bg,fg);
+    if(t>0){
+      box(u,1.645,-.101,.287,.382,.012,green);
+      box(u,1.855,-.101,.336,.054,.016,graphite);
+      sign('★',u,1.649,-.092,.184,.164,green,linen);
+    }else{
+      for(let j=0;j<5;j++)box(u+.111*(j-2),1.626+.15*Math.sin(j*pi/4),-.101,.112,.172,.012,j%2?brass:'#e6b477');
+    }
+    box(t*(w*.5-.31),1.351,-d*.49,.132,2.65,d*.948,walnut);
+    for(let j=0;j<3;j++){
+      const x=t*(5.14+j*.525);
+      box(x,1.41,.25-d,.42,2.73,.23,j%2?'#8f5435':'#b87a47');
+    }
+    // Paper cups and packaged coffee line the ends of the bar.
+    for(let j=0;j<4;j++){
+      const x=t*(3.418+j*.244),n=3+(j%3);
+      for(let k=0;k<n;k++)post(x,1.143+.035*k,z,.077,.137,k===0?theme:ivory);
+      post(x,1.186+.035*n,z,.074,.01,'#a58360');
+    }
+    for(let j=0;j<3;j++){
+      const y=1.11+j*.484,u=t*4.184;
+      box(u,y,.435-d,1.37,.053,.457,walnut);
+      for(let k=-2;k<=2;k++){
+        const x=u+k*.249;
+        box(x,y+.184,.461-d,.202,.312,.207,(k+j)%2?dark:oak);
+        box(x,y+.181,.569-d,.143,.113,.013,linen);
+        box(x,y+.319,.461-d,.207,.044,.213,brass);
+      }
+    }
+  }
+  box(0,.04,-.67,2.405,.009,1.183,dark);
+  for(let j=0;j<11;j++)box(0,.047,-.172-.099*j,2.32,.007,.023,'#31594b');
+  box(0,3.398,z+.35,9.5,.182,.65,walnut);
+  for(let j=-3;j<=3;j++)pendant({box,post,layer},j*1.38,z+.352,3.31);
+  for(let j=0;j<21;j++)box(0,3.568,-.285-j*.49,w-.28,.111,.091,'#9f663f');
+  layer('glow');
+  box(0,.954,z+.371,8.943,.033,.03,'#ffa44d');
+  box(0,2.657,.22,w-.91,.023,.054,'#ffa453');
+  for(const t of sides)box(t*4.864,2.752,-.48,3.838,.056,.067,'#ffb35b');
+  layer('detail');
+}
 
 function trimStore(f){
   const {box,post,sign,i,width:w,theme,depth:d}=f;
@@ -259,15 +359,7 @@ function trimStore(f){
       for(let j=0;j<5;j++)box(x+.092*(j-2),1.36,.142,.058,2.66,.088,oak);
       box(x,2.65,.085,.52,.095,.24,glow);
     }
-    if(i===2){
-      for(const t of sides){
-        const x=4.89*t;
-        box(x,3.14,.187,1.33,.824,.036,theme);
-        sign('★',x,3.14,.214,.71,.664,theme);
-        box(x,3.515,.215,1.32,.036,.04,ivory);
-        box(x,2.765,.215,1.32,.036,.04,ivory);
-      }
-    }
+    if(i===2)espressoBar(f);
     if(i===5)for(const t of sides)for(let j=0;j<9;j++){
       box(t*(3.67+j*.29),3.15,.188,.24,.745,.031,j%2?'#92441e':'#24402f');
     }
@@ -360,7 +452,9 @@ function shopFront(f){
     for(let n=0;n<(w>=14?2:1);n++)table(f,half-1.6-1.92*n,-1.69,n);
   }
   if(!kiosk)for(const t of sides)planter(f,(half-.465)*t,.51);
+  layer('glow');
   for(let n=0;n<Math.round(w/2.2);n++)box((n+.5)*w/Math.round(w/2.2)-half,2.653,.118,.28,.036,.125,glow);
+  layer('detail');
   // Freestanding MENU board at the display side of the threshold.
   if(!kiosk){
     const x=-half+1.73;
@@ -397,23 +491,9 @@ function towerDining(kit){
 }
 
 function flights(g,x,start,y,zEnd,top,w,count){
-  const run=start-zEnd,rise=top-y,steps=Math.round(rise/.17);
-  g.layer(top===7?1:2);
   for(let lane=0;lane<count;lane++){
     const cx=x+(lane-(count-1)/2)*(w+.18);
-    g.ramp([cx,y,start],[cx,top,zEnd],w);
-    for(let j=0;j<steps;j++){
-      const z=start-run*(j+.5)/steps,h=y+rise*(j+.5)/steps;
-      g.box(cx,h,z,w,rise/steps+.01,run/steps+.01,'#666d73');
-      g.box(cx,h+rise/(2*steps),z+.46*run/steps,w-.13,.026,.038,'#e8bd45');
-    }
-    for(const s of sides){
-      const dx=cx+s*w/2;
-      const a=[dx,y+.03,start],b=[dx,top+.03,zEnd];
-      g.beam(a,b,.16,metal,.22);
-      g.quad(a,b,[dx,top+.87,zEnd],[dx,y+.87,start],'glass:#6b9daa');
-      g.beam([dx,y+.89,start],[dx,top+.89,zEnd],.125,graphite);
-    }
+    escalator(g,[cx,y,start],[cx,top,zEnd],w,1,top===7?1:2);
   }
 }
 
@@ -438,11 +518,27 @@ function restaurantAvenue(kit){
   }
   box(-25.55,2.22,0,.22,4.55,9.26,'#aca393');
   sign('北コンコース レストラン街',-25.37,2.76,0,6,.77,pi*.5,'#42392d');
-  for(let i=-24;i<=66;i+=3.56){
-    box(i,4.13,0,1.85,.19,.32,glow);
-    box(i,.004,0,.025,.011,8.68,'#a89178');
-    for(const t of sides)box(i,4.14,t*2.72,2.08,.145,.154,ivory);
+  layer(1,'detail');
+  for(const t of sides){
+    box(21,4.142,t*2.72,93.97,.092,.274,'#64584c');
+    box(21,4.127,t*3.65,93.97,.116,.066,'#97846d');
+    for(let j=1;j<6;j++)box(21,.001,t*.741*j,93.97,.006,.015,'#b3a28e');
+    for(let j=0;j<2;j++)box(21,.013,t*(3.132+j*.379),93.97,.009,.039,'#966941');
   }
+  for(let i=-24;i<=66;i+=3.56){
+    layer(1,'detail');
+    box(i,4.118,0,2.055,.146,.438,'#8d8d83');
+    for(let k=0;k<5;k++)box(i+k*.712,.002,0,.013,.008,8.68,'#ad9e8c');
+    for(const t of sides){
+      box(i+.082,4.123,t*1.829,.618,.12,.289,metal);
+      for(let j=0;j<5;j++)box(i+.082,4.053,t*1.829+(j-2)*.048,.574,.021,.022,graphite);
+      box(i,4.116,t*3.65,.069,.126,1.375,'#97846d');
+    }
+    layer(1,'glow');
+    box(i,4.039,0,1.876,.032,.312,'#fff1d5');
+    for(const t of sides)box(i,4.093,t*2.72,2.08,.032,.154,'#fbcc8d');
+  }
+  layer(1);
   // Windows near the entrance to the restaurant street.
   for(const s of sides){
     for(let j=0;j<13;j++){

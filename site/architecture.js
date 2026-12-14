@@ -1,3 +1,4 @@
+import {dressMaterial} from './surface-shader.js';
 import * as T from './three-lib.js';
 
 // The master 1F drawing uses 101 pixels per 96 m bay at 1440 px width.
@@ -13,7 +14,9 @@ export function makeKit(scene,nav,repaint=()=>{}){
   const unit=new T.BoxGeometry(1,1,1);
   const opaque=new T.MeshLambertMaterial({side:T.DoubleSide});
   const glazed=new T.MeshLambertMaterial({transparent:true,opacity:.48,side:T.DoubleSide,depthWrite:false});
-  const material=[opaque,glazed];
+  dressMaterial(opaque,false);dressMaterial(glazed,true);
+  const glow=new T.MeshBasicMaterial({color:new T.Color().setRGB(3.2,3.2,3.2),side:T.DoubleSide});
+  const material=[opaque,glazed,glow];
   const sheets=new Map();
   const pages=[];
   function art(src){
@@ -62,7 +65,7 @@ export function makeKit(scene,nav,repaint=()=>{}){
     const point=([x,y,z])=>[origin.x+x*cs+z*sn,y,origin.z+z*cs-x*sn];
     let floor=1,kind='body';
     function layer(level,type='body'){floor=Number(level);kind=type}
-    function get(s,index=String(s).startsWith('glass:')?1:0,tile=''){
+    function get(s,index=String(s).startsWith('glass:')?1:kind==='glow'?2:0,tile=''){
       const key=[wing,floor,kind,index,tile].join('|');
       let b=batches.get(key);
       if(!b){
@@ -81,7 +84,7 @@ export function makeKit(scene,nav,repaint=()=>{}){
     }
     function box(x,y,z,w,h,d,s,yaw=0){
       pos.set(origin.x+x*cs+z*sn,y,origin.z+z*cs-x*sn);
-      if(nav&&kind!=='roof'&&kind!=='detail')nav.box(pos.x,y,pos.z,w,h,d,turn+yaw,kind,wing);
+      if(nav&&kind!=='roof'&&kind!=='detail'&&kind!=='glow')nav.box(pos.x,y,pos.z,w,h,d,turn+yaw,kind,wing);
       q.setFromAxisAngle(up,turn+yaw);
       instance(w,h,d,s);
     }
@@ -108,7 +111,7 @@ export function makeKit(scene,nav,repaint=()=>{}){
       if(h>0)p.forEach((a,i)=>{const j=(i+1)%p.length;quad(a,p[j],u[j],u[i],s)});
     }
     function column(x,y,z,r,h,s,n=10){
-      if(nav&&kind!=='roof'&&r>.18&&h>1){
+      if(nav&&kind!=='roof'&&kind!=='detail'&&kind!=='glow'&&r>.18&&h>1){
         const p=point([x,y,z]);nav.box(p[0],p[1],p[2],r*1.7,h,r*1.7,0,kind,wing);
       }
       const at=(i,t)=>[x+Math.cos(2*Math.PI*i/n)*r,y+t,z+Math.sin(2*Math.PI*i/n)*r];
@@ -122,7 +125,7 @@ export function makeKit(scene,nav,repaint=()=>{}){
       const {index,uv}=glyph(text,w,h,bg,fg);
       decal(index,uv,x,y,z,w,h,angle,flat);
     }
-    function poster(src,uv,x,y,z,w,h,yaw=0){decal(art(src),uv,x,y,z,w,h,yaw,false)}
+    function poster(src,uv,x,y,z,w,h,yaw=0,flat=false){decal(art(src),uv,x,y,z,w,h,yaw,flat)}
     function ramp(a,b,width){nav?.ramp(point(a),point(b),width)}
     function decal(index,[l,b,r,t],x,y,z,w,h,angle,flat){
       const batch=get('',index),cs=Math.cos(angle),sn=Math.sin(angle);
@@ -162,7 +165,9 @@ export function makeKit(scene,nav,repaint=()=>{}){
         if(b.rgb.length){
           g.setAttribute('color',new T.Float32BufferAttribute(b.rgb,3));
           if(!materials.has(index)){
-            const m=material[index].clone();m.vertexColors=true;materials.set(index,m);
+            const m=material[index].clone();m.vertexColors=true;
+            if(index<2)dressMaterial(m,index===1);
+            materials.set(index,m);
           }
         }
         g.computeBoundingSphere();add(new T.Mesh(g,materials.get(index)||material[index]));

@@ -1,3 +1,4 @@
+import {eventFood} from './event-food.js';
 import {$,html,icon,pressed} from './ui.js';
 import {AREAS} from './venue-data.js';
 import {drawGeo} from './geo.js';
@@ -10,6 +11,11 @@ const shops=dining.map(({area,name,time,level},index)=>{
  const [x,y]=shopPixels[index],number=String(index+1).padStart(2,'0');
  return {id:'shop-'+index,type:'shop',x,y,index,number,area,closed:!time.length,label:name+' · '+level+'F'};
 });
+const popups=eventFood.map(d=>({
+ id:'shop-'+d.index,type:'shop',x:d.pixels[0],y:d.pixels[1],number:d.number,area:d.area,index:d.index,
+ label:d.short+' · '+d.level+'F',event:d,closed:false
+}));
+const allShops=[...shops,...popups];
 const districts=Object.entries({
  'meals-east':'东馆餐饮','meals-main':'会议栋','meals-lane':'餐厅街','meals-south':'南馆餐饮','meals-west':'西馆餐饮'
 }).map(([id,label])=>{
@@ -70,13 +76,27 @@ function stationCards(){
  '<div class="place-intro"><h3>周边地标</h3>'+anchor(near,'周边详图')+'</div>'+
  nearby.map(p=>'<button class="landmark" data-card="'+p.id+'" aria-current="'+(p.id===id)+'" data-focus-place="'+p.id+'">'+icon('city')+'<span><strong>'+p.label+'</strong><small>'+p.note+'</small></span></button>').join('');
 }
+function eventCard(p){
+ const d=p.event,zone=d.type==='catering',gift=d.type==='gift';
+ const type=zone?'临时餐饮区':gift?'有条件赠品':'企业食品';
+ return '<article class="restaurant event-card '+d.type+'" data-card="'+p.id+'" aria-current="'+(p===activeShop)+'">'+
+   '<div><button data-focus-shop="'+p.index+'"><b>'+d.number+'</b><strong>'+html(d.name)+'</strong></button>'+
+   '<small>'+type+' · '+(d.hall?d.hall+' 馆 · ':'')+d.level+'F</small>'+
+   '<div class="event-menu">'+(zone?'示例餐品　':'')+html(d.kind)+'</div>'+
+   '<div class="open-hours">'+(zone?'预计 ':'企业展区 ')+d.time.join(' – ')+'</div>'+
+   '<div class="food-links"><button data-visit="'+p.index+'">'+icon('box')+' 3D 看位置</button>'+
+   '<button data-food-nav="'+p.index+'">'+icon('navigate')+'导航</button>'+
+   (d.hall?'<button data-food-booth="'+d.number+'">看摊位</button>':'')+
+   anchor(d.url,zone?'场刊 p.32':gift?'领取条件':'企业手册')+'</div></div></article>';
+}
 function foodCards(list){
- const active=list.filter(p=>!p.closed).length;
- return '<div class="place-intro"><h3>12 月 31 日 · '+active+' 家营业</h3>'+anchor(shop+'shops_openhours.pdf','官方营业表')+'</div>'+
- regionButtons([['','全部'],...districts.map(p=>[p.id,p.label.replace(/馆餐饮$/,'馆')])],id)+
+ const active=list.filter(p=>!p.closed&&!p.event).length,events=list.filter(p=>p.event);
+ return '<div class="place-intro"><h3>12 月 31 日 · '+[active?active+' 家营业':'',events.length?events.length+' 处摊位餐饮':''].filter(Boolean).join(' / ')+'</h3>'+anchor(shop+'shops_openhours.pdf','官方营业表')+'</div>'+
+ regionButtons([['','全部'],['stalls','摊位餐饮'],['catering','临时餐区'],['snacks','企业食品'],...districts.map(p=>[p.id,p.label.replace(/馆餐饮$/,'馆')])],id)+
  '<div class="open-only"><label><input type="checkbox" id="open-only" '+(openOnly?'checked':'')+'>只看当天营业</label>'+anchor(shop+'restaurant_g.pdf','馆内餐饮图')+'</div>'+
- '<p>选区或放大地图查看店号，点店名定位。灰色表示当天休业。预算为平日参考，楼层与入口请核对店铺平面图。</p>'+
+ (events.length?'<p>橙色 C1–C5 为临时餐饮区示意编号。紫色为企业食品，玫红色为赠品。企业展区时段不代表全程有货，实际位置和供应以当天为准。</p>':'<p>点店名定位，灰色为当天休业，预算为平日参考。</p>')+
  list.map(p=>{
+  if(p.event)return eventCard(p);
   const d=dining[p.index],[start,end,last]=d.time;
   return '<article class="restaurant '+(!start?'shut':'')+'" data-card="'+p.id+'" aria-current="'+(p===activeShop)+'"><button data-picture="'+html(d.image)+'" data-title="'+html(d.name)+'" data-ref="'+html(d.url)+'"><img loading="lazy" referrerpolicy="no-referrer" src="'+html(d.image)+'" alt="'+html(d.kind)+'"></button>'+
   '<div><button data-focus-shop="'+p.index+'" aria-label="定位 '+html(p.label)+'"><b>'+p.number+'</b><strong>'+html(d.name)+'</strong></button><small>'+html(d.kind)+' · '+match(d.area).label.replace('餐饮','')+' '+d.level+' 层'+(d.seats?' · '+html(d.seats):'')+(d.price?' · ¥'+d.price:'')+'</small>'+
@@ -86,7 +106,8 @@ function foodCards(list){
 function render(){
  $('place-main').classList.toggle('show-photos',tab==='photo');
  for(const b of $('place-tabs').children)pressed(b,b.dataset.nearTab===tab);
- const list=tab==='food'?shops.filter(p=>(!id||p.area===id)&&(!openOnly||!p.closed)):[];
+ const list=tab==='food'?[...popups,...shops].filter(p=>
+   (!id||p.area===id||id==='stalls'&&p.event||id==='catering'&&p.event?.type==='catering'||id==='snacks'&&p.event?.hall)&&(!openOnly||!p.closed)):[];
  side.innerHTML=tab==='photo'?photoGrid():tab==='station'?stationCards():foodCards(list);
  side.scrollTop=0;
  if(tab!=='photo'){
@@ -96,9 +117,9 @@ function render(){
  }
 }
 function pick(key){
- const point=shops.find(p=>p.id===key);
+ const point=allShops.find(p=>p.id===key);
  if(point){openShop(point.index);return}
- activeShop=null;id=key;tab=!id||match(id)?.type==='food'?'food':'station';render();
+ activeShop=null;id=key;tab=!id||['stalls','catering','snacks'].includes(id)||match(id)?.type==='food'?'food':'station';render();
 }
 export function openPlaces(which='',view=''){
  activeShop=null;id=which;tab=view||(id&&match(id)?.type!=='food'?'station':'food');openOnly=false;via='all';
@@ -106,10 +127,10 @@ export function openPlaces(which='',view=''){
  render();
 }
 export function openShop(index){
- if(!Number.isInteger(index)||!shops[index])return;
- activeShop=shops[index];
+ if(!Number.isInteger(index)||!allShops[index])return;
+ activeShop=allShops[index];
  if(!popup.open||tab!=='food'||activeShop.closed)openOnly=false;
- tab='food';id=activeShop.area;
+ tab='food';id=activeShop.event?(activeShop.event.hall?'snacks':'catering'):activeShop.area;
  if(!popup.open)popup.showModal();
  render();
 }
@@ -122,6 +143,7 @@ side.addEventListener('change',e=>{
 side.addEventListener('error',e=>{if(e.target.tagName==='IMG'){e.target.closest('button').innerHTML='<small>请从原文查看图片</small>'}},true);
 document.addEventListener('click',e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
+ if(popup.open&&('visit' in d||d.foodBooth))popup.close();
  if('places' in d)openPlaces('',d.places);
  if(d.nearTab)openPlaces('',d.nearTab);
  if(d.focusPlace)pick(d.focusPlace);

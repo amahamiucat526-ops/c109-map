@@ -1,3 +1,6 @@
+import {buildTents} from './food-tents.js';
+import {eventStops,eventFood} from './event-food.js';
+import {skyVault} from './daylight.js';
 import {buildRestaurants,stores,diningStops} from './restaurants.js';
 import {buildStreets} from './ariake.js';
 import {makeSurface} from './walk-surface.js';
@@ -12,7 +15,7 @@ import {buildTower} from './tower-model.js';
 import {buildConcourse} from './concourse.js';
 import {buildGrounds} from './grounds.js';
 import {buildBooths} from './booth-model.js';
-import {shopPins} from './shop-layer.js';
+import {diningPins as shopPins} from './shop-layer.js';
 
 const $=id=>document.getElementById(id);
 const rad=Math.PI/180,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -37,7 +40,7 @@ const stops=[
   ['国际展示场站','1F',951,1408,1.66,951,1425,4.8],
   ['有明站','1F',830,1317,1.66,812,1344,6.4],
   ['东京 Big Sight 站','2F',1198,1013,8.66,1225,1010,11.3],
-  ...diningStops
+  ...diningStops,...eventStops
 ];
 const pt=(x,z,h)=>sitePoint(x,z,h);
 
@@ -48,8 +51,8 @@ export function createModel({openShop,back,initialMode='outside'}){
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;
-  const scene=new T.Scene(),sky=new T.HemisphereLight(0xeef7ff,0xf0e4d9,1.95);
-  const sun=new T.DirectionalLight(0xfff5df,2.22),bounce=new T.DirectionalLight(0xcce6ff,.6);
+  const scene=new T.Scene(),sky=new T.HemisphereLight(0xe5efff,0xeadac7,1.95);
+  const sun=new T.DirectionalLight(0xffefd6,2.22),bounce=new T.DirectionalLight(0xcce6ff,.48);
   scene.add(sky,sun,bounce,sun.target);
   sun.target.position.copy(pt(780,666,0));sun.position.copy(sun.target.position).add(new T.Vector3(-340,610,430));
   bounce.position.set(80,140,-90);
@@ -60,26 +63,12 @@ export function createModel({openShop,back,initialMode='outside'}){
   sun.shadow.mapSize.set(mapSize,mapSize);sun.shadow.normalBias=.28;sun.shadow.bias=-.00022;
   const camera=new T.PerspectiveCamera(38,1,.35,5400);
   const finish=finishView(renderer,camera);
-  // A horizon gradient with a warm highlight toward the directional light.
-  const skybox=new T.Mesh(new T.BoxGeometry(1,1,1),new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,
-    vertexShader:'varying vec3 v; void main(){v=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}',
-    fragmentShader:`varying vec3 v;
-      void main(){
-        vec3 d=normalize(v);
-        float t=pow(clamp(d.y*1.38,0.,1.),.64);
-        float glow=pow(max(dot(d,normalize(vec3(-.54,.47,.75))),0.),14.);
-        vec3 c=mix(vec3(.708,.825,.9),vec3(.097,.32,.645),t);
-        gl_FragColor=vec4(c+vec3(.38,.32,.22)*glow,1.);
-        #include <colorspace_fragment>
-      }`
-  }));
-  skybox.renderOrder=500;skybox.frustumCulled=false;scene.add(skybox);
+  scene.add(skyVault(T));
   const orbit=new T.OrbitControls(camera,canvas);
   orbit.zoomToCursor=true;orbit.maxPolarAngle=1.54;orbit.minDistance=7;orbit.maxDistance=2800;
   orbit.screenSpacePanning=false;orbit.zoomSpeed=1.25;orbit.rotateSpeed=.73;
   const nav=makeSurface(),kit=makeKit(scene,nav,request);
-  for(const build of [buildGrounds,buildConcourse,buildEast,buildWest,buildTower,buildBooths,buildStreets,buildRestaurants])build(kit);
+  for(const build of [buildGrounds,buildConcourse,buildEast,buildWest,buildTower,buildBooths,buildStreets,buildRestaurants,buildTents])build(kit);
   const {layers}=kit.finish();
   const cut=new T.Plane(new T.Vector3(0,-1,0),4);
   const range=$('section-controls').querySelector('input');
@@ -87,9 +76,9 @@ export function createModel({openShop,back,initialMode='outside'}){
   const elements=shopPins.map((p,i)=>{
     const el=document.createElement('button');
     el.textContent=p.number;el.title=p.name+' · '+p.floor+'F';el.setAttribute('aria-label',el.title);
-    el.className=p.closed?'closed':'';
+    el.className=p.closed?'closed':p.type||'';
     el.onclick=()=>openShop(i);$('building-shops').append(el);
-    return {el,floor:+p.floor,p:pt(...stores[i],floorY[p.floor]+2)};
+    return {el,floor:+p.floor,p:pt(...(stores[i]||eventFood[i-stores.length].centre),floorY[p.floor]+(p.type==='catering'?3.65:p.type?2.48:2))};
   });
   let mode='outside',active=false,food=false,frame=0;
   const walk=makeWalk({scene,canvas,camera,nav,request,on:()=>mode==='walk'&&active,spots:stops,back});
@@ -157,13 +146,29 @@ export function createModel({openShop,back,initialMode='outside'}){
         obj.visible=floor<=upper&&kind!=='roof'&&(kind!=='shell'||floor<upper)&&!(wing==='tower'&&floor===2&&upper>=6&&kind==='shell');
       }else obj.visible=true;
     }
-    sun.castShadow=!walk;
+    sun.castShadow=true;
+    shadowFocus.set(1e6,1e6,1e6);
     renderer.clippingPlanes=inside?[cut]:[];
     renderer.shadowMap.needsUpdate=true;
-    sky.intensity=walk?1.96:inside?1.78:1.44;
-    sun.intensity=walk?1.43:inside?1.88:2.22;
-    scene.fog=walk?new T.Fog(0xcadfee,160,775):new T.Fog(0xddeaf3,2850,4400);
+    sky.intensity=walk?1.79:inside?1.74:1.57;
+    sun.intensity=walk?2.05:inside?1.88:2.40;
+    scene.fog=walk?new T.Fog(0xdce9f4,70,670):new T.Fog(0xddeaf3,2850,4400);
     request();
+  }
+  const shadowFocus=new T.Vector3(1e6,1e6,1e6),sunBeam=new T.Vector3(-.55,1,.66).normalize();
+  function sunlight(walking){
+    const target=walking?camera.position:orbit.target;
+    const close=walking||target.distanceTo(camera.position)<200;
+    if(!renderer.shadowMap.needsUpdate&&target.distanceToSquared(shadowFocus)<(walking?105:close?484:8100))return;
+    shadowFocus.copy(target);
+    const r=walking?60:close?140:745;
+    const dist=close?183:910;
+    sun.target.position.copy(close?target:pt(780,699,0));
+    sun.position.copy(sun.target.position).addScaledVector(sunBeam,dist);
+    Object.assign(sc,{left:-r,right:r,top:r,bottom:-r,near:1,far:dist*2});
+    sc.updateProjectionMatrix();
+    sun.shadow.normalBias=close?.025:.24;sun.shadow.bias=close?-.000047:-.0002;
+    renderer.shadowMap.needsUpdate=true;
   }
   function storeLabels(){
     if(!food)return;
@@ -174,9 +179,10 @@ export function createModel({openShop,back,initialMode='outside'}){
       const x=(point.x+1)*w/2,y=(1-point.y)*h/2;
       el.hidden=point.z< -1||point.z>1||x<0||x>w||y<0||y>h||mode==='inside'&&floorAt(cut.constant)!==floor;
       if(el.hidden)continue;
-      let ax=x,ay=y;
-      for(let n=0;n<35&&used.some(([u,v])=>Math.abs(u-ax)<29&&Math.abs(v-ay)<27);n++){
-        const r=31*Math.ceil((n+1)/8);ax=x+r*Math.cos(n*2.4);ay=y+r*Math.sin(n*2.4);
+      const inset=el.className==='vendor'||el.className==='gift'?24:17;
+      let ax=clamp(x,inset,w-inset),ay=clamp(y,17,h-17);
+      for(let n=0;n<55&&used.some(([u,v])=>Math.abs(u-ax)<(el.className==='vendor'||el.className==='gift'?48:34)&&Math.abs(v-ay)<27);n++){
+        const r=39*Math.ceil((n+1)/8);ax=clamp(x+r*Math.cos(n*2.4),inset,w-inset);ay=clamp(y+r*Math.sin(n*2.4),17,h-17);
       }
       used.push([ax,ay]);
       const d=Math.hypot(ax-x,ay-y);
@@ -206,8 +212,8 @@ export function createModel({openShop,back,initialMode='outside'}){
     if(walking)for(const item of details){
       item.visible=item.boundingSphere.distanceToPoint(camera.position)<(innerWidth<740?46:76);
     }
-    if(moving||motion)renderer.render(scene,camera);
-    else finish(scene,walking);
+    sunlight(walking);
+    finish(scene,walking,moving||motion);
     storeLabels();
   }
   function spot(n){walk.setSpot(n)}
@@ -290,7 +296,12 @@ export function createModel({openShop,back,initialMode='outside'}){
   $('building-load').hidden=true;
   return {show,reset,zoom,choose,
     stop(n){choose('walk');spot(n)},
+    guide(n){choose('walk');spot(0);walk.guide(n)},
+    navigate(target){
+      if(mode!=='walk'){choose('walk');spot(7)}
+      walk.navigate(target);
+    },
     trip(r){choose('walk');walk.start(r)},
-    visit(i){choose('walk');spot(stops.length-diningStops.length+i)}
+    visit(i){choose('walk');spot(stops.length-shopPins.length+i)}
   };
 }

@@ -83,27 +83,43 @@ export function exhibit(g,m,placement){
   const beam=(from,to,width,col)=>g.beam(pos(...from),pos(...to),width,col);
   const lines=(count,span,draw)=>{for(let j=0;j<count;j++)draw(span*((j+.5)/count-.5),j)};
   const floor=industrial||arena?night:mode==='deli'?'#bf8750':foam;
-  function picture(key,u,h,v,maxW,maxH,rot=0){
+  function picture(key,u,h,v,maxW,maxH,rot=0,flat=false){
     const entry=expoPanels[key];
     if(!entry||!g.poster)return;
     const [l,t,w,b]=entry,[pw,ph]=atlasSize;
     const panelW=Math.min(maxW,maxH*w/b),panelH=panelW*b/w;
     const uv=[l/pw,1-(t+b)/ph,(l+w)/pw,1-t/ph];
-    g.poster('./expo-atlas.webp',uv,...pos(u,h,v),panelW,panelH,yaw+rot);
+    g.poster('./expo-atlas.webp',uv,...pos(u,h,v),panelW,panelH,yaw+rot,flat);
   }
   // A steel box truss with a continuous zig-zag web and pivoting fixtures.
   function lightBar(y,v,width){
+    g.layer(4,'detail');
     for(const side of sides)box(0,y+.104*side,v,width,.044,.048,steel);
     const n=Math.ceil(width/.46);
     lines(n,width,(u,j)=>{
       const h=.1*(j%2?1:-1);
       beam([u-width/(2*n),y+h,v],[u+width/(2*n),y-h,v],.029,silver);
     });
-    lines(Math.ceil(width/1.3),width*.93,u=>{
+    if(flagship||arena){
+      // The two rear rails and rungs give the lattice depth at eye level.
+      for(const side of sides)box(0,y+.104*side,v-.29,width,.044,.048,silver);
+      lines(Math.ceil(width/.75),width,u=>{
+        box(u,y-.104,v-.145,.033,.033,.29,steel);
+        beam([u,y+.104,v],[u,y-.104,v-.29],.033,steel);
+      });
+    }
+    lines(Math.ceil(width/1.3),width*.93,(u,j)=>{
+      const d=j%3?-.13:.16,pan=.08*Math.sin(j*1.14);
       box(u,y-.192,v,.073,.19,.09,night);
-      beam([u,y-.22,v+.04],[u,y-.38,v-.12],.19,night);
-      beam([u,y-.375,v-.115],[u,y-.398,v-.14],.144,lamp);
+      box(u,y-.224,v,.261,.039,.11,steel);
+      const at=t=>[u+pan*t,y-.226-.182*t,v+d*t];
+      beam(at(0),at(1),.19,night);
+      beam(at(.92),at(1.05),.21,steel);
+      g.layer(4,'glow');
+      beam(at(1.048),at(1.115),.164,j%3?lamp:light);
+      g.layer(4,'detail');
     });
+    g.layer(4,'booth');
   }
   function counter(u,v,width,screen=false,sku=id){
     const h=kiosk?.86:.97,d=kiosk?.35:.55;
@@ -123,13 +139,20 @@ export function exhibit(g,m,placement){
         box(a+.19,h+.186,v,.036,.23,.05,night);
         box(a+.19,h+.305,v,.29,.18,.045,night);
         box(a+.19,h+.307,v+.026,.248,.143,.012,light);
+        picture(sku,a+.19,h+.307,v+.037,.246,.141);
+        box(a+.19,h+.084,v,.198,.024,.127,night);
       }else{
         for(let t=0;t<3;t++)box(a+.16,h+.11+t*.059,v,.224,.055,.245,t%2?trim:paint);
+        picture(sku,a+.16,h+.26,v,.215,.236,0,true);
       }
     });
+    if(large){
+      g.layer(4,'glow');
+      box(u,h-.014,v+d/2+.021,width-.052,.023,.016,light);
+    }
     g.layer(4,'booth');
   }
-  function vitrine(u,v,width,high){
+  function vitrine(u,v,width,high,sku=id){
     box(u,.31,v,width,.57,.48,paint);
     box(u,.064,v,width,.08,.49,trim);
     box(u,high,v,width,.07,.48,white);
@@ -146,9 +169,15 @@ export function exhibit(g,m,placement){
       lines(Math.min(5,Math.max(2,Math.floor(width/.31))),width-.1,(o,j)=>{
         const h=.16+((id+k+3*j)%5)*.026;
         box(u+o,y+.014+h/2,v,.184,h,.12,[(k+j)%2?white:trim,paint,white][(k+j)%3]);
-        box(u+o,y+h*.67,v+.065,.152,.059,.014,white);
+        if(expoPanels[sku])picture(sku,u+o,y+h*.57,v+.066,.175,h*.83);
+        else box(u+o,y+h*.67,v+.065,.152,.059,.014,white);
         box(u+o,y+.057,v+.181,.13,.078,.03,lamp);
+        box(u+o,y+.063,v+.199,.086,.017,.004,paint);
       });
+    }
+    g.layer(4,'glow');
+    for(let k=1;k<=levels;k++){
+      box(u,.589+(high-.61)*k/levels,v+.191,width-.122,.013,.023,light);
     }
     g.layer(4,'booth');
   }
@@ -172,6 +201,19 @@ export function exhibit(g,m,placement){
       label('DJ',u,h+.55,v+.108,.69,.37,paint);
       for(const dir of sides)box(u+dir*.287,h+1.132,v-.19,.38,.055,.35,night);
     }
+    // Recessed strip and a pair of compact moving-head fixtures at the lip.
+    g.layer(4,'glow');
+    box(u,h-.072,lip+.018,width-.12,.032,.018,id===2621?'#b3ef21':trim);
+    if(width>4.3)for(const t of sides){
+      const a=u+t*(width/2-.27),b=lip-.235;
+      g.layer(4,'detail');
+      box(a,h+.092,b,.317,.091,.242,night);
+      for(const s of sides)box(a+s*.128,h+.198,b,.04,.217,.115,steel);
+      beam([a,h+.191,b-.049],[a,h+.334,b+.052],.196,night);
+      g.layer(4,'glow');
+      beam([a,h+.334,b+.052],[a,h+.349,b+.063],.155,t<0?gold:light);
+    }
+    g.layer(4,'booth');
   }
   function demo(u,v,width){
     const size=Math.min(width,1.22);
@@ -226,6 +268,10 @@ export function exhibit(g,m,placement){
     lightBar(height-header-.24,front-.35,W-.46);
     box(0,height-.12,back,W,.24,.26,silver);
     box(0,height-.1,back+.15,W,.064,.047,lamp);
+    g.layer(4,'glow');
+    box(0,height-header-.025,front+.028,W-.18,.028,.088,light);
+    box(0,height-.166,back+.183,W-.19,.034,.051,lamp);
+    g.layer(4,'booth');
     for(const t of sides){
       const u=facade*t;
       beam([u,height-.1,front-.3],[u,height-.96,front-1.1],.081,steel);
@@ -257,6 +303,11 @@ export function exhibit(g,m,placement){
     box(u,y,v+.069,sw+.074,sh+.074,.033,night);
     if(b)picture(key,u,y,v+.098,sw,sh);
     else label(name,u,y,v+.098,sw,sh*.8,paint);
+    if(flagship||arena){
+      g.layer(4,'glow');
+      for(const t of sides)box(u,y+t*(sh*.5+.067),v+.069,sw+.06,.021,.024,light);
+      g.layer(4,'booth');
+    }
   }
 
   if(id===2621||id===2511){
@@ -273,6 +324,9 @@ export function exhibit(g,m,placement){
         const a=u+side*W*.229;
         box(a,height*.51,back+.22,.108,height*.91,.15,accent);
         box(a,height*.51,back+.304,.044,height*.89,.042,white);
+        g.layer(4,'glow');
+        box(a,height*.51,back+.336,.034,height*.87,.027,west?'#fca939':'#9cf216');
+        g.layer(4,'booth');
       }
       box(u,.06,front-.143,W*.475,.035,.068,accent);
       if(id===2511)counter(u,front-.428,W*.455,true,west?2511:2621);
@@ -284,10 +338,35 @@ export function exhibit(g,m,placement){
         box(a,3.089,front-.122,2.586,.46,.086,night);
         for(const sign of sides)box(a+sign*1.059,3.569,front-.121,.039,.544,.034,silver);
         label(t<0?'STAR RAIL':'ZENLESS ZONE ZERO',a,3.089,front-.067,2.526,.344,night,t<0?gold:'#dbff30');
+        // Suspended edge lighting follows the split between the two displays.
+        // Concealed fixtures and truss work do not change the floor footprint.
+        const accent=t<0?'#ffb74e':'#adf226';
+        g.layer(4,'detail');
+        for(let j=0;j<6;j++){
+          const u=t*W*(.053+j*.078);
+          box(u,3.901,-.16,.126,.083,D-.98,night);
+          g.layer(4,'glow');
+          box(u,3.845,-.16,.056,.037,D-1.08,j%2?light:accent);
+          g.layer(4,'detail');
+        }
+        for(const edge of [facade-.109,.104]){
+          const u=edge*t;
+          box(u,1.905,front-.121,.178,3.76,.212,night);
+          for(let j=0;j<4;j++){
+            g.layer(4,'glow');
+            box(u,.576+j*.858,front-.004,.064,.78,.033,accent);
+          }
+          g.layer(4,'detail');
+          beam([u,2.73,front-.132],[u-t*(edge<1?-1:1)*.694,3.526,front-.132],.132,night);
+          g.layer(4,'glow');
+          beam([u,2.73,front-.057],[u-t*(edge<1?-1:1)*.694,3.526,front-.057],.05,accent);
+          g.layer(4,'detail');
+        }
+        g.layer(4,'booth');
       }
       stage(W*.255,-.45,W*.42,D*.54,false);
-      counter(-W*.351,front-.45,W*.202,true);
-      vitrine(-W*.085,-.31,1.18,1.51);
+      counter(-W*.351,front-.45,W*.202,true,2511);
+      vitrine(-W*.085,-.31,1.18,1.51,2511);
       for(let i=-2;i<=2;i++)beam([W*.205+i*.68,.065,front-.37],[W*.227+i*.68,.065,front-.86],.056,'#dbff30');
     }
   }else if(id===1111){

@@ -1,4 +1,5 @@
 import {pitch as m} from './architecture.js';
+import {escalator} from './escalator.js';
 const tile='#e3d4bd',joint='#566966',white='#f2f3ef',steel='#93a5af',dark='#3a5260',blue='#254b85',glazing='#86adbf';
 const ground='#dae1df',rail='#697f88',wood='#bba284';
 const origin=(kit,name,a,b)=>kit.frame(name,a,b);
@@ -117,19 +118,20 @@ function hall(kit){
   }
   // Paired escalators from the ground transport plaza.
   for(const x of [-3.3,3.3]){
-    g.ramp([x,0,9.2],[x,7,-4.4],1.8);
-    for(let k=0;k<39;k++)box(x,(k+.5)*7/39,9-k*.34,1.75,.19,.37,rail);
-    for(const s of [-1,1]){
-      beam([x+s*.96,.46,9.2],[x+s*.96,7.46,-4.4],.78,steel,.14);
-      beam([x+s*.96,1,9.2],[x+s*.96,8.01,-4.4],.13,dark);
-    }
+    escalator(g,[x,0,9.2],[x,7,-4.4],1.8,1,1);
   }
   layer(2);
   // Deck around the central escalator well, tiled entrance plaza and event square.
   box(0,6.45,73,98,1.1,94,'#dad8d2');
   box(0,6.5,-43,56,1,43,tile);
-  box(0,6.48,-13,54,1.04,17,tile);box(0,6.48,17.55,54,1.04,17.1,tile);
+  box(0,6.48,-12.95,54,1.04,17.1,tile);box(0,6.48,17.55,54,1.04,17.1,tile);
+  // Guard the open end of the well and bridge the space between the flights.
+  box(0,6.5,2.3,4.16,1,13.4,tile);
+  box(0,7.56,9.05,9.44,1.13,.086,'glass:#86adbf');
+  box(0,8.12,9.05,9.44,.1,.109,dark);
   for(const s of [-1,1]){
+    box(s*2.057,7.54,2.3,.092,1.08,13.4,'glass:#86adbf');
+    box(s*2.057,8.09,2.3,.115,.086,13.4,dark);
     box(15.85*s,6.5,2.25,22.3,1,13.5,tile);
     box(4.72*s,7.58,2.25,.1,1.1,13.5,rail);
     box(s*23.72,7.024,73,.8,.045,94,joint);
@@ -141,10 +143,8 @@ function hall(kit){
   for(let x=-45;x<=45;x+=5)box(x,7.009,73,.042,.017,94,'#a3aaab');
   for(let z=29;z<119;z+=5)box(0,7.009,z,98,.017,.042,'#a3aaab');
   box(34,6.47,-39,62,1.06,62,tile,Math.PI/4);
-  for(let i=0;i<16;i++){
-    const y=7+.05*i;
-    box(35,y,-34,Math.max(.15,14-i*.65),.11,Math.max(.15,14-i*.65),i%2?steel:white,Math.PI/4);
-  }
+  // Flush diamond inlay. Raised trim would intersect the approach to West 4F.
+  for(let i=0;i<8;i++)box(35,7.003+i*.002,-34,14-i*1.3,.009,14-i*1.3,i%2?tile:steel,Math.PI/4);
   // Central glass entrance between the piers.
   for(const s of [-1,1]){
     for(let n=0;n<7;n++){
@@ -224,6 +224,19 @@ export function buildConcourse(kit){
   const [r,L]=segment(kit,'link',[1136,745],[1099,782]);
   r.layer(2);
   r.ramp([0,7,L/2],[0,17,-L/2],5.5);
-  for(let i=0;i<59;i++)r.box(0,17-(i+.5)*10/59,-L/2+(i+.5)*L/59,5.5,.2,L/59+.03,steel);
-  for(const x of [-2.8,0,2.8])r.beam([x,18,-L/2],[x,8,L/2],.18,dark);
+  for(let i=0;i<59;i++){
+    const z=-L/2+(i+.5)*L/59,y=17-i*10/59;
+    r.box(0,y-.1,z,5.5,.2,L/59+.003,steel);
+    r.box(0,y+.004,z+L/118-.04,5.41,.013,.07,white);
+  }
+  r.quad([-2.76,16.57,-L/2],[2.76,16.57,-L/2],[2.76,6.57,L/2],[-2.76,6.57,L/2],steel);
+  for(const x of [-2.8,0,2.8]){
+    r.beam([x,18,-L/2],[x,8,L/2],.1,dark);
+    if(x)r.beam([x,16.91,-L/2],[x,6.91,L/2],.54,steel);
+    for(let n=0;n<=24;n++){
+      const z=(n/24-.5)*L,y=17-10*n/24;
+      r.box(x,y+.48,z,.069,1.04,.069,rail);
+    }
+    r.beam([x,17.57,-L/2],[x,7.57,L/2],.055,rail);
+  }
 }

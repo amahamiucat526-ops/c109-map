@@ -42,19 +42,26 @@ export function makeSurface(){
     }
     return hit;
   }
-  function slope(x,z,y){
+  function stair(x,z,y){
     for(const r of ramps){
       const dx=x-r.x,dz=z-r.z;
       if(Math.abs(dx*r.dz-dz*r.dx)>r.width)continue;
       const t=(dx*r.dx+dz*r.dz)/r.len;
       if(t<-.45/r.len||t>1+.45/r.len)continue;
       const h=r.y+Math.min(1,Math.max(0,t))*(r.v-r.y);
-      if(Math.abs(h-y)<.68)return h;
+      if(Math.abs(h-y)<.68)return r;
     }
+  }
+  function slope(x,z,y){
+    const r=stair(x,z,y);
+    if(r)return r.y+Math.min(1,Math.max(0,((x-r.x)*r.dx+(z-r.z)*r.dz)/r.len))*(r.v-r.y);
   }
   function floor(x,z,y=60,range=100){
     const on=slope(x,z,y);
     if(on!==undefined)return on;
+    return deck(x,z,y,range);
+  }
+  function deck(x,z,y,range=.48){
     let h=y<range?0:-Infinity;
     for(const p of tiles.get(cell(x,z))||[]){
       if(p.deck&&p.top>h&&p.top<=y+range&&p.top>=y-range&&contains(p,x,z,.14))h=p.top;
@@ -82,5 +89,5 @@ export function makeSurface(){
       if(dz)advance(pos.x,pos.z+dz);
     }
   }
-  return {box,ramp,surface,floor,blocked,move,ramps};
+  return {box,ramp,surface,floor,deck,stair,blocked,move,ramps};
 }

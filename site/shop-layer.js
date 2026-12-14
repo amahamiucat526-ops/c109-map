@@ -1,3 +1,4 @@
+import {eventPins,foodColors} from './event-food.js';
 import {dining} from './dining.js';
 import {model,shopPixels} from './location.js';
 
@@ -10,6 +11,8 @@ export const shopPins=dining.map((shop,i)=>{
   return {id:'shop:'+i,x,z,area:shop.area,floor,number,short:names[i],closed:!shop.time.length,
     name:number+' · '+shop.name,theme:floor+'F · '+hours+' · '+shop.kind};
 });
+
+export const diningPins=[...shopPins,...eventPins];
 
 // Each leader starts on the correct floor. Only the callouts move to avoid collisions.
 export function drawShops(ctx,pins,project,width,height,boxes,hovered){
@@ -25,8 +28,8 @@ export function drawShops(ctx,pins,project,width,height,boxes,hovered){
     {left:0,right:width,top:height-(tiny?14:32),bottom:height}];
   const placed=[];
   for(const {p,pt:[x,y]} of list){
-    const hue=p.closed?'#657789':'#00785d';
-    const text=compact?p.number:p.short;
+    const hue=p.closed?'#657789':foodColors[p.type]||'#00785d';
+    const text=compact||p.type==='vendor'||p.type==='gift'?p.number:p.short;
     const w=Math.ceil(ctx.measureText(text).width)+(tiny?32:40);
     let best=null,cost=Infinity;
     for(let row=0;row<=14;row++){

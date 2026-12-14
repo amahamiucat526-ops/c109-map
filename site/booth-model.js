@@ -36,8 +36,14 @@ export function placement(id,m){
 }
 
 const metal='#8a9da7',ivory='#f1eee7',black='#33454e',paper='#fff8e6';
-const cloth=['#819bb8','#c0ac96','#94b1ad','#687d9b','#ad9caa','#789aa0','#a59d88','#a2aec4'];
-const covers=['#8a9db1','#bc7d71','#475d77','#a09cbb','#bf9c5f','#eeeae1','#559889','#5b788c'];
+const cloth=['#62839e','#c8937d','#759d96','#3a4e72','#b78294','#427b89','#9e886d','#958eaf'];
+const covers=['#486487','#bb4e47','#29334a','#7c6597','#c58636','#cc746e','#277b79','#38536c'];
+// Each local print tile has a hall header and a caption around its illustration.
+// Crop only the centre of that very same tile for the sample on the table.
+function coverArt([l,b,r,t]){
+  const dx=(r-l)/156,dy=(t-b)/236;
+  return [l+33*dx,b+70*dy,r-33*dx,t-37*dy];
+}
 
 export function facing(id,m,prev,next){
   // aSide encodes the presentation side of back-to-back tables.
@@ -60,40 +66,98 @@ function desk(g,id,m,i,markers){
   const yaw=facing(id,m,markers[i-1],markers[i+1]),c=Math.cos(yaw),s=Math.sin(yaw);
   const span=Math.min(1.78,(Math.abs(s)>.6?d:w)*.996);
   const seed=(m.label.codePointAt(0)*53+Number(m.label.slice(-2))*17+i*11)>>>0;
-  const fabric=cloth[(m.label.codePointAt(0)+Math.floor(i/14))%cloth.length];
-  const item=(u,y,v,width,h,depth,color)=>g.box(x+u*c+v*s,y,z-u*s+v*c,width,h,depth,color,yaw);
+  const fabric=cloth[(seed+Math.floor(i/5))%cloth.length];
+  const item=(u,y,v,width,h,depth,color,turn=0)=>g.box(x+u*c+v*s,y,z-u*s+v*c,width,h,depth,color,yaw+turn);
+  const at=(u,y,v)=>[x+u*c+v*s,y,z-u*s+v*c];
+  const media=artByTable.get(id+'/'+m.label);
   g.layer(1,'booth');
   item(0,.72,0,span,.08,.5,fabric);
   item(0,.43,.228,span,.54,.043,fabric);
   g.layer(1,'detail');
-  for(const t of [-1,1])item(span*.41*t,.355,0,.047,.704,.42,metal);
+  // The narrow hem sits proud of the skirt. Keep these and all stock in the
+  // proximity-culled detail tiles, independent of walkable table footprints.
+  item(0,.184,.251,span-.012,.021,.008,media?paper:ivory);
   for(const t of [-1,1]){
-    const h=.05+(seed+(t>0?0:5))%7*.014;
-    const u=span*.244*t;
-    item(u,.757+h/2,-.018,.35,h,.31,paper);
-    item(u,.768+h,-.018,.354,.019,.31,covers[(seed+(t>0?2:5))%8]);
+    item(span*.41*t,.355,0,.047,.704,.42,metal);
+    const h=.044+(seed+(t>0?0:5))%7*.014;
+    const u=span*.237*t,v=.021,col=covers[(seed+(t>0?2:5))%8];
+    const work=media?.find(p=>p.side==='ab'||p.side===(t<0?'a':'b'));
+    item(u,.76+h/2,v,.218,h,.295,paper);
+    item(u,.764+h,v,.224,.009,.303,col);
+    item(u-.109,.76+h/2,v,.01,h,.297,col);
+    if(work){
+      g.poster(posterURL,coverArt(work.uv),...at(u,.771+h,v),.214,.299,yaw,true);
+      for(let j=1;j<4;j++)item(u,.76+h*j/4,v+.147,.218,.003,.004,'#b9b4a8');
+      // Let the sample stand between the stacks and the print,
+      // leaving the sign and the real circle name fully legible from the aisle.
+      const a=work.side==='ab'?(t>0?span*.405:-span*.07):span*.07*t;
+      const w=.224,H=w*1.42;
+      item(a,.774,-.091,w+.051,.024,.182,black);
+      item(a,.783+H/2,-.047,w+.02,H+.014,.034,paper);
+      item(a,.783+H/2,-.027,w+.027,H+.019,.009,col);
+      g.poster(posterURL,coverArt(work.uv),...at(a,.783+H/2,-.019),w,H,yaw);
+      item(a,.798,-.011,w+.029,.031,.023,black);
+      g.sign('見本',...at(a,.795,.003),.09,.038,yaw,'#ac3641');
+      // Clip-on identification card. No price or stock is inferred.
+      item(u,.8,.201,.154,.085,.009,ivory);
+      g.sign('SAMPLE',...at(u,.8,.208),.144,.069,yaw,ivory,black);
+      item(u,.763,.197,.18,.011,.045,black);
+    }else{
+      // Embossed paper band on otherwise anonymous book stacks.
+      g.sign('SAMPLE',...at(u,.771+h,.096),.215,.053,yaw,ivory,black,true);
+    }
   }
-  const media=artByTable.get(id+'/'+m.label);
   if(media){
-    const at=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
+    for(const side of [-1,1]){
+      // Alternating fabric pleats at the corners and a weighted lower seam.
+      for(let j=0;j<4;j++){
+        const a=side*(span*.5-.03-.047*j);
+        item(a,.449,.251,.057,.57,.012,fabric,(j%2?1:-1)*.48);
+      }
+      item(side*(span*.5-.234),.451,.252,.012,.573,.009,paper);
+    }
+    item(0,.722,.253,span-.022,.086,.006,'#293852');
     const width=Math.min(.81,span/(media[0].side==='ab'?1:2)-.046),height=width*1.5;
     for(const work of media){
       const u=work.side==='ab'?-.18:work.side==='a'?-span/4:span/4;
-      const [px,pz]=at(u,-.186);
       const y=2.39-height/2;
       item(u,1.62,-.23,.035,1.76,.039,metal);
       item(u,2.414,-.218,width+.074,.035,.045,black);
       item(u,y,-.217,width+.026,height+.026,.035,ivory);
-      g.poster(posterURL,work.uv,px,y,pz,width,height,yaw);
-      const [a,b]=at(u,.258);
-      g.sign((m.label+(work.side||''))+'  '+work.name,a,.722,b,width+.035,.14,yaw,'#293852');
+      item(u,2.37-height,-.214,width+.055,.024,.041,black);
+      item(u,.793,-.22,.103,.062,.058,black);
+      for(const t of [-1,1]){
+        item(u+t*width*.395,2.401,-.191,.042,.063,.029,metal);
+        item(u+t*width*.395,2.424,-.191,.027,.023,.031,black);
+      }
+      g.poster(posterURL,work.uv,...at(u,y,-.193),width,height,yaw);
+      g.sign((m.label+(work.side||''))+'  '+work.name,...at(u,.722,.259),width+.035,.14,yaw,'#293852');
+      // A single double space has room for a narrow cloth banner and a
+      // stack of flat paper bags, separate from the printed books.
+      if(work.side==='ab'){
+        const a=span*.248;
+        item(a,.414,.259,.343,.478,.011,ivory);
+        g.poster(posterURL,coverArt(work.uv),...at(a,.414,.267),.328,.463,yaw);
+        item(a,.649,.266,.357,.021,.013,black);
+        const bag=-span*.402;
+        item(bag,.804,-.01,.197,.086,.283,'#d8b591');
+        item(bag,.851,-.01,.199,.011,.288,'#e9ccb1');
+        for(const t of [-1,1])item(bag+t*.042,.86,-.159,.008,.007,.071,ivory);
+        item(bag,.86,-.194,.087,.007,.008,ivory);
+      }
     }
   }else if(seed%5<2){
-    item(-span*.41,1.27,-.23,.031,1.09,.038,metal);
-    item(-span*.41,1.62,-.23,.39,.55,.044,ivory);
-    item(-span*.41,1.655,-.201,.355,.423,.022,covers[(seed+1)%8]);
+    const a=-span*.36,y=1.385+(seed%4)*.097;
+    item(a,(y+.76)/2,-.23,.031,y-.76,.038,metal);
+    item(a,y,-.23,.39,.55,.044,ivory);
+    const ink=covers[(seed+1)%8];
+    item(a,y+.033,-.201,.355,.423,.022,ink);
+    g.sign('C109',...at(a,y+.131,-.186),.319,.085,yaw,ink);
+    g.sign(m.label[0],...at(a-.092,y-.037,-.186),.136,.128,yaw,black,ivory);
+    g.sign(m.label.slice(1),...at(a+.077,y-.037,-.186),.18,.127,yaw,ivory,black);
   }else{
-    item(span*.059,.857,.08,.24,.185,.025,ivory);
+    item(0,.857,.08,.24,.185,.025,ivory);
+    g.sign('見本',...at(0,.857,.096),.222,.115,yaw,black);
   }
   // Reuse the same block letters and 2-digit numbers in the sign atlas
   // rather than allocating a high-resolution texture tile for each table.

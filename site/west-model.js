@@ -2,6 +2,7 @@
 // overall plan in TBS Facility_all_page.pdf, pp. 1–2, 23–36 and 37–46.
 // Heights above 1F in metres. The roof profiles, bays and finishes are
 // reconstructed from plan outlines, the public panoramas and GSI aerial views.
+import {escalator as flight} from './escalator.js';
 const plaster='#eeeae0', concrete='#cfceca', limestone='#dedcd6', steel='#98a7b2',
   white='#fafaf4', ink='#354653', glass='#6b95a8', window='#487080', warm='#f6efdb',
   iron='#566775', titanium='#bcc9d0', blue='#244879', green='#007969', wood='#af7844',
@@ -65,36 +66,10 @@ function tools(g) {
     return {part,glazing,balustrade,bays};
   }
 
-  // Parallel moving stairs, with separate landings, stringers and paired handrails.
+  let level=1;
+  const layer=(n,kind)=>{level=n;g.layer(n,kind)};
   function escalator(x0,z0,x1,z1,y0,y1,w,count=2){
-    const dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz),vx=dz/len,vz=-dx/len;
-    const at=(t,v,dy)=>[x0+t*dx+v*vx,y0+(y1-y0)*t+dy,z0+t*dz+v*vz];
-    g.ramp(pt([x0,y0,z0]),pt([x1,y1,z1]),k*w*count);
-    const stepCount=Math.ceil((y1-y0)/.18);
-    const yaw=Math.atan2(dx,dz);
-    line(count,j=>{
-      const off=(j-(count-1)*.5)*w;
-      const edge=(a,b,c)=>at(a,off+b,c);
-      // Individual treads remain legible in an eye-level view.
-      line(stepCount,i=>{
-        const [x,y,z]=edge((i+.5)/stepCount,0,-.09);
-        box(x,y,z,w-.24,.21,len/stepCount+.02,i%2?'#6d7a83':'#88969c',yaw);
-      });
-      for(const end of [0,1]){
-        // Project the flat landing past the last step at the exact deck height.
-        const [x,,z]=edge(end?1+1/len:-1/len,0,0);
-        const y=(end?y1:y0)-.12;
-        box(x,y,z,w+.15,.24,2.1,titanium,yaw);
-      }
-      for(const sign of [-1,1]){
-        const d=sign*(w/2-.06);
-        beam(edge(0,d,-.47),edge(1,d,-.47),.4,titanium,.49);
-        panel(edge(0,d,-.12),edge(1,d,-.12),edge(1,d,.88),edge(0,d,.88),'glass:#80acb8');
-        beam(edge(0,d,.91),edge(1,d,.91),.13,ink);
-        for(let t=0;t<=1;t+=.125)beam(edge(t,d,.02),edge(t,d,.91),.055,white);
-      }
-      panel(edge(0,-w/2,-.65),edge(1,-w/2,-.65),edge(1,w/2,-.65),edge(0,w/2,-.65),pale);
-    });
+    flight(g,pt([x0,y0,z0]),pt([x1,y1,z1]),k*w*count,count,level);
   }
 
   function lift(x,z,y,h,yaw=0){
@@ -105,7 +80,7 @@ function tools(g) {
     a.part(1.57,y+1.22,2.28,.3,.48,.18,grille);
     a.part(0,y+h-.13,0,5.3,.34,4.7,white);
   }
-  return {box,post,beam,slab,deck,sign,panel,tri,anchor,facade,escalator,lift,layer:(...args)=>g.layer(...args)};
+  return {box,post,beam,slab,deck,sign,panel,tri,anchor,facade,escalator,lift,layer};
 }
 
 // 1F and 4F span the atrium at different widths. The gallery slabs are
@@ -170,8 +145,11 @@ function westAtrium(a){
     facade(33*s,92,-s*right).balustrade(0,7,s===-1?60:66);
     deck(x-6.7,120,x+6.7,144,7.02,.22,porcelain);
   }
-  deck(-33.1,50,33.1,62,7,.62,limestone);
-  deck(-33.1,125,33.1,145,7,.62,limestone);
+  // The diagonal flights need an oblique edge at their landings. Rectangular
+  // galleries otherwise conceal the last few treads on one side of each run.
+  a.slab([[-33.1,50],[33.1,50],[33.1,62],[21.2,62],[20.1,63.1],[17.9,60.9],[16.8,62],
+    [-16.8,62],[-17.9,60.9],[-20.1,63.1],[-21.2,62],[-33.1,62]],7,.62,limestone);
+  a.slab([[-33.1,122.9],[-29.4,126.6],[-27.8,125],[33.1,125],[33.1,145],[-33.1,145]],7,.62,limestone);
   facade(0,125,pi).balustrade(-7,7,51);
   facade(0,62,0).balustrade(0,7,16);
   facade(0,62,0).balustrade(-28,7,10);
@@ -317,14 +295,17 @@ function westHalls(a){
     atrium.part(0,11.56,0,100,10.3,.63,limestone);
     back.part(0,11.56,0,44,10.3,.63,limestone);
     layer(2);
-    for(const [f,len,count] of [[atrium,92,6],[back,40,3]]){
-      f.part(0,8.95,2.4,len,3.95,5,limestone);
+    // Leave room at the end of the west shop gallery for the 2F to 4F pair.
+    // The shorter last bay clears the operating run as well as its lower plate.
+    const west=s<0;
+    for(const [f,len,count,offset] of [[atrium,west?82:92,west?5:6,west?5:0],[back,40,3,0]]){
+      f.part(offset,8.95,2.4,len,3.95,5,limestone);
       for(let j=0;j<count;j++){
-        const t=len*((j+.5)/count-.5);
+        const t=offset+len*((j+.5)/count-.5);
         f.part(t,8.97,5.05,len/count-1.1,2.6,.29,glass);
         f.part(t,8.95,5.24,.13,2.6,.15,plaster);
       }
-      f.part(0,10.95,2.8,len,.45,5.7,white);
+      f.part(offset,10.95,2.8,len,.45,5.7,white);
     }
     layer(1);
     // Interior piers line up on a 24 m bay. The heavy roof web lives on

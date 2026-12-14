@@ -143,7 +143,7 @@ export function renderRecord(r){
     '<div class="profile-head">'+(r.avatar?thumbnail(r.avatar,r.name):'')+'<div><span>'+html(r.area.name)+' · '+html(r.label)+(r.wall?' · 壁位':'')+(r.adult?' · 18+':'')+'</span> '+heatLabel(r,true)+'<h3>'+html(r.name)+'</h3>'+
       (!r.enterprise?'<p>作者　'+html(r.author||'待核实')+'</p>':'')+'</div>'+heart(r.key)+'</div>'+
     '<div id="gallery"></div><div class="personal-image"></div>'+(r.enterprise&&r.flagship&&!r.avatar?'<div class="flagship-title">代表作品 · '+(link(r.flagship.url,r.flagship.title)||html(r.flagship.title))+'</div>':'')+profileStats(r)+
-    '<div class="seat-info">'+pair+'<small>'+where+'</small></div>'+chips(r)+contact(r)+
+    '<div class="seat-info">'+pair+'<small>'+where+'</small><button class="go-stall" data-booth-nav="'+html(r.key)+'">'+icon('navigate')+'3D 导航</button></div>'+chips(r)+contact(r)+
     (!r.enterprise?metrics(r):'')+
     (r.best?'<div class="best-work"><small>历史单作最高销量 · '+fmt(r.metrics.best)+' 份</small>'+link(r.best.url,(r.best.title||'查看该作品')+(r.best.adult?' · 18+':''))+'</div>':'')+
 

@@ -65,6 +65,7 @@ function createView(container){
       if(type==='shop'){
         item.mark.textContent=point.number;
         item.el.classList.toggle('cg-closed',point.closed);
+        item.el.dataset.food=point.event?.type||'';
       }else if(item.type!==type)item.mark.innerHTML=icon(type);
       item.type=type;item.point=point;
       item.el.dataset.type=type;
@@ -156,7 +157,7 @@ function createView(container){
     const compact=width<425,step=compact?23:28,anchors=[];
     const detailed=z>=detailZoom;
     const visible=items.filter(it=>{
-      it.el.hidden=it.type==='shop'?!detailed:detailed&&expandedAreas.has(it.point.id);
+      it.el.hidden=it.type==='shop'?!detailed&&!it.point.event:detailed&&expandedAreas.has(it.point.id);
       return !it.el.hidden;
     });
     const busy=[[width-46,0,width,120],[width-98,height-24,width,height],[0,height-24,84,height]];

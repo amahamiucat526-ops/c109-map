@@ -2,10 +2,11 @@
 // Big Sight Facility_all_page.pdf pp. 3–6, 17–22 and E_E1/E_E7/E_E8 floor plans.
 // The stepped roof folds follow the GSI aerial view. The lattice, finishes and
 // lighting are a visual reconstruction, not structural or building-services data.
+import {escalator} from './escalator.js';
 const pi=Math.PI;
 const concrete='#c0c8c9', plaster='#edf0ed', metal='#f4f6f1', post='#adb8bc';
 const section='#637885', frame='#536671', glass='#7296a5', smoke='glass:#9ac7d3';
-const red='#bf4441', amber='#fed078', graphite='#334855';
+const red='#bf4441', graphite='#334855';
 const signs=['','東 1','東 2','東 3','東 4','東 5','東 6'];
 const panels=['#ddded9','#e5e5df','#ced3d2','#e9e8e1'];
 
@@ -195,21 +196,7 @@ export function buildEast(kit){
     originalHall(i+4,bounds[i]+48,bounds[i+1]+48,-1);
   }
   function escalators(x,z,toward){
-    // Two side-by-side flights, 7 m rise, cast stringers and glass balustrades.
-    const span=13.4;
-    g.ramp([x,0,z],[x+span*toward,7,z],3.75);
-    g.layer(1);
-    g.beam([x,-.44,z],[x+span*toward,6.56,z],.81,section,3.9);
-    for(let n=0;n<35;n++){
-      g.box(x+(n+.5)*span*toward/35,n*.2+.1,z,.4,.28,3.75,post);
-      g.box(x+n*span*toward/35,n*.2+.245,z,.065,.045,3.71,amber);
-    }
-    for(const off of [-1.9,0,1.9]){
-      const y=z+off,end=x+span*toward;
-      g.quad([x,0,y],[end,7,y],[end,8,y],[x,1,y],smoke);
-      g.beam([x,.97,y],[end,7.97,y],.16,graphite);
-      for(const [u,v] of [[x,1],[end,8]])g.box(u,v-.56,y,.18,1.12,.19,post);
-    }
+    escalator(g,[x,0,z],[x+13.4*toward,7,z],3.75,2,1);
   }
 
   function galleria(){
@@ -231,7 +218,6 @@ export function buildEast(kit){
     // The last pair rises in the opposite lane to the preceding return flight.
     escalators(289,8,1);
     g.layer(2);
-    strip(302.3,305.3,3.25,12,7,.72,plaster);
     // Entrance plaza, narrow moving-walkway spine and cross-bridges over
     // alternating voids. The NW bridge meets the separate link at [10,-15].
     strip(-17,18,-17,21,7,.72,plaster);
@@ -290,7 +276,15 @@ export function buildEast(kit){
         g.box(x,11.3,17.85*s,7.9,.44,1.76,post);
       }
     }
-    strip(300,323,-12,12,7,.73,plaster);
+    // The east end of the gallery wraps around the last inclined run. The
+    // original rectangular floor intersected the final 2.4 m of moving steps.
+    strip(300,323,-12,-3.25,7,.73,plaster);
+    strip(321,323,-3.25,3.25,7,.73,plaster);
+    strip(302.4,323,3.25,12,7,.73,plaster);
+    for(const [a,b] of [[3.25,5.94],[10.06,12]]){
+      strip(300,302.4,a,b,7,.73,plaster);
+      rail(300,302.4,a===3.25?b:a,7);
+    }
     for(const s of [-1,1]){
       g.layer(2,'shell');
       g.box(153.5,15.28,17.85*s,339,7.5,.24,smoke);

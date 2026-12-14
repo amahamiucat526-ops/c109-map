@@ -1,6 +1,6 @@
 import {dial} from './rotation.js';
 import {loadPersonal} from './personal-art.js';
-import {shopPins} from './shop-layer.js';
+import {diningPins as shopPins} from './shop-layer.js';
 import {openPlaces,openShop} from './places.js';
 import {initPhotos,openPhotos,openDayTwo} from './photos.js';
 import { loadCatalog,lastMedia,ready,byLabel,byKey,byHall } from './guide.js';
@@ -147,8 +147,9 @@ function listAreas(){
   if(ui.q)visible.sort((a,b)=>Number(!!b.exact)-Number(!!a.exact));
   const grouped=new Map();
   const shops=ui.food?shopPins.filter(p=>visible.some(m=>m.area.id===p.area)&&(ui.floor==='all'||ui.floor===p.floor)):[];
+  shops.sort((a,b)=>Number(!!b.type)-Number(!!a.type));
   $('food-index').hidden=!shops.length;
-  $('food-index').innerHTML=shops.length?'<div><b>餐饮 · '+shops.length+' 家</b><small>'+(inModel()?'点店名到店前 · 灰色为当日休业':'灰色为当日休业 · 位置为楼层图估算')+'</small></div><nav>'+shops.map(p=>'<button '+(inModel()?'data-visit="'+shopPins.indexOf(p)+'"':'data-enter="'+p.id+'"')+' class="'+(p.closed?'closed':'')+'"><b>'+p.number+'</b>'+html(p.short)+' <small>'+p.floor+'F</small></button>').join('')+'</nav>':'';
+  $('food-index').innerHTML=shops.length?'<div><b>餐饮 · '+shops.length+' 处</b><button data-food-guide>摊位餐饮 ›</button><small>'+(inModel()?'橙色餐区 · 紫色食品 · 玫红赠品 · 灰色休业':'餐区为示意位置 · 灰色休业')+'</small></div><nav>'+shops.map(p=>'<button '+(inModel()?'data-visit="'+shopPins.indexOf(p)+'"':'data-enter="'+p.id+'"')+' class="'+(p.closed?'closed':p.type||'')+'"><b>'+p.number+'</b>'+html(p.short)+' <small>'+p.floor+'F</small></button>').join('')+'</nav>':'';
   for(const item of visible){
     const key=item.area.category;
     if(!grouped.has(key))grouped.set(key,[]);
@@ -259,6 +260,14 @@ for(const view of ['venues','routes','passages'])$('view-'+view).onclick=()=>{if
 document.addEventListener('click',e=>{
   const button=e.target.closest('button');if(!button)return;
   const d=button.dataset;
+  if('foodNav' in d||'boothNav' in d){
+    const goal='foodNav' in d?Number(d.foodNav)-shopPins.filter(p=>!p.type).length:byKey.get(d.boothNav);
+    if(goal===undefined||modelFailed)return;
+    for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+    play3D('navigate',goal);return;
+  }
+  if('foodGuide' in d)openPlaces('stalls','food');
+  if(d.foodBooth)openHit(byLabel.get(d.foodBooth));
   if(d.hottest)openArea(byId[d.hottest],null,'',false,'heat');
   if(d.area||d.enter)enterArea(d.area||d.enter);
   if('clear' in d)clear();
@@ -270,7 +279,7 @@ document.addEventListener('click',e=>{
     refresh();
   }
   if(d.gate){ui.gate=d.gate;refresh();map.reset(true)}
-  if(d.visit!==undefined){play3D('visit',+d.visit);return}
+  if(d.visit!==undefined){if($('places').open)$('places').close();play3D('visit',+d.visit);return}
   if((d.travel!==undefined||d.mode==='3d')&&ui.view==='routes'&&route?.station){play3D('trip',route);return}
   if(d.mode){
     ui.mode=d.mode;
@@ -321,6 +330,8 @@ function entryPoint(){
     ui.route=ROUTES.find(r=>r.id===ui.station);
     play3D('trip',routeVariant(ui.route,ui.gate,ui.station));return;
   }
+  if(hash==='stalls'){openPlaces('stalls','food');return}
+  if(hash==='guide3d'){play3D('guide',5);return}
   const spot=new Map([['expo3d',3],['cafe3d',6],['wall3d',1]]);
   if(spot.has(hash)){ui.food=false;play3D('stop',spot.get(hash));return}
   if(!ready)return;

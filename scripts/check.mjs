@@ -79,3 +79,39 @@ for(const p of shopPins){
   assert(FLOORS.some(f=>f.id===p.floor));
   assert(AREAS.some(a=>a.id===p.area&&a.category==='food'));
 }
+
+// Exercise the same builders as the browser. A measuring context is sufficient
+// to validate every transformation without a GPU on the Pages runner.
+import {Scene} from '../site/three-lib.js';
+import {makeKit,floorY} from '../site/architecture.js';
+import {buildEast} from '../site/east-model.js';
+import {buildWest} from '../site/west-model.js';
+import {buildTower} from '../site/tower-model.js';
+import {buildConcourse} from '../site/concourse.js';
+import {buildGrounds} from '../site/grounds.js';
+import {buildBooths} from '../site/booth-model.js';
+{
+  const kit=makeKit(new Scene());
+  const context={save(){},translate(){},fillRect(){},scale(){},measureText:()=>({width:100}),fillText(){},restore(){}};
+  globalThis.document={createElement:()=>({getContext:()=>context})};
+  try{
+    for(const build of [buildGrounds,buildConcourse,buildEast,buildWest,buildTower,buildBooths])build(kit);
+  }finally{delete globalThis.document}
+  const {layers,anchors}=kit.finish();
+  for(const id of [...Object.keys(plans).map(s=>s.toLowerCase()),'atrium','galleria','tower','entrance']){
+    assert(anchors.has(id),id);
+    assert(anchors.get(id).toArray().every(Number.isFinite),id);
+  }
+  for(const m of layers){
+    for(const attr of [...Object.values(m.geometry.attributes),m.instanceMatrix,m.instanceColor]){
+      if(attr)assert(attr.array.every(Number.isFinite),m.name);
+    }
+    assert(Number.isFinite(floorY[m.userData.floor]),m.name);
+  }
+  const byLevel=f=>layers.filter(m=>m.userData.kind==='booth'&&m.userData.floor===f&&m.isInstancedMesh);
+  const desks=byLevel(1).reduce((n,m)=>n+m.count,0);
+  assert.equal(desks,2*counts.circle,'one top and one fabric front per desk');
+  assert(byLevel(4).length>0);
+  for(const f of [6,7,8])assert(layers.some(m=>m.userData.wing==='tower'&&m.userData.floor===f));
+  console.log('Architecture checks passed for',anchors.size,'landmarks and',layers.length,'mesh batches.');
+}

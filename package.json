@@ -1,0 +1,15 @@
+{
+  "name": "c109-map",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "C109 三日目 · 会场地图与摊位导览",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node scripts/check.mjs && node scripts/check-guide.mjs && node scripts/check-field.mjs && node scripts/check-public.mjs",
+    "refresh": "node scripts/refresh.mjs",
+    "start": "node scripts/preview.mjs"
+  }
+}

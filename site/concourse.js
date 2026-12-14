@@ -26,17 +26,42 @@ function passage(kit,a,b,width,type){
   box(0,6.22,0,width+.1,.18,L,steel);
   for(const s of [-1,1]){
     const x=s*outer;
-    box(x,7.15,0,.22,.3,L,dark);
-    box(x,8.1,0,.14,.1,L,rail);
+    // Leave the 1F Restaurant Avenue escalator landing open on the North
+    // Concourse. Its centre is 7.11 m beyond the midpoint of this deck.
+    const north=type==='north'&&a[0]===865,portal=north&&s<0;
+    // The east link overlaps the opposite edge for its first 14.27 m.
+    // Continue the overhead beam, leaving the full walking width open.
+    const start=north&&s>0?14.27-L/2:-L/2;
+    const spans=portal?[[-L/2,4.88],[9.34,L/2]]:[[start,L/2]];
+    const inside=z=>z>=start&&(!portal||z<4.88||z>9.34);
     const n=Math.round(L/2.75);
-    for(let i=0;i<=n;i++)box(x,7.55,-L/2+L*i/n,.09,1.1,.1,rail);
+    for(const [a,b] of spans){
+      box(x,7.15,(a+b)/2,.22,.3,b-a,dark);
+      box(x,8.1,(a+b)/2,.14,.1,b-a,rail);
+    }
+    for(let i=0;i<=n;i++){
+      const z=-L/2+L*i/n;
+      if(inside(z))box(x,7.55,z,.09,1.1,.1,rail);
+    }
     if(!open){
       layer(2,'shell');
       const h=type==='south'?4.7:7;
-      box(x,7+h/2,0,.09,h,L,'glass:#6d9bb1');
+      for(const [a,b] of spans)box(x,7+h/2,(a+b)/2,.09,h,b-a,'glass:#6d9bb1');
+      if(portal){
+        for(const z of [4.88,9.34])box(x,7+h/2,z,.18,h,.14,white);
+        box(x,10.3,7.11,.32,.22,4.46,white);
+        box(x,8.66+h/2,7.11,.09,h-3.32,4.46,'glass:#6d9bb1');
+      }
+      if(north&&s>0)box(x,7+h/2,start,.18,h,.15,white);
       box(x,7+h-.3,0,.23,.55,L,white);
-      for(let i=0;i<=n;i++)box(x,7+h/2,-L/2+L*i/n,.15,h,.12,white);
-      for(let i=0;i<bays;i++)column(x-s*.35,7+h/2,L*((i+.5)/bays-.5),.27,h,white);
+      for(let i=0;i<=n;i++){
+        const z=-L/2+L*i/n;
+        if(inside(z))box(x,7+h/2,z,.15,h,.12,white);
+      }
+      for(let i=0;i<bays;i++){
+        const z=L*((i+.5)/bays-.5);
+        if(inside(z))column(x-s*.35,7+h/2,z,.27,h,white);
+      }
       layer(2);
     }
     if(type==='south'||type==='east'){
@@ -92,6 +117,7 @@ function hall(kit){
   }
   // Paired escalators from the ground transport plaza.
   for(const x of [-3.3,3.3]){
+    g.ramp([x,0,9.2],[x,7,-4.4],1.8);
     for(let k=0;k<39;k++)box(x,(k+.5)*7/39,9-k*.34,1.75,.19,.37,rail);
     for(const s of [-1,1]){
       beam([x+s*.96,.46,9.2],[x+s*.96,7.46,-4.4],.78,steel,.14);
@@ -124,7 +150,7 @@ function hall(kit){
     for(let n=0;n<7;n++){
       const x=3.24*s*(n+.5);
       for(const side of [21,26]){
-        box(x,8.55,side,3.1,3.1,.085,'glass:#55869c');
+        if(n>0&&n!==2)box(x,8.55,side,3.1,3.1,.085,'glass:#55869c');
         box(x+1.58,8.55,side,.09,3.15,.09,white);
       }
     }
@@ -145,6 +171,7 @@ function hall(kit){
       box(c,7.03,12.3*s,H,.046,.65,joint);
       for(let i=a+3;i<b;i+=9.4){
         column(i,10.8,12.6*s,.47,7.6,'#dedfd9');
+        if(s===-1&&i>35&&i<40)continue; // leave the stair approach open
         if(s===-1&&i>-105&&i<-60||s===1&&i<-118)continue;
         if(s===1&&i>-96&&i<-29)continue;
         box(i,9.28,23*s,9.25,4.56,5.4,'#a1aeb1');
@@ -196,6 +223,7 @@ export function buildConcourse(kit){
   // Roof access steps to West 4F from the Exhibition Plaza side.
   const [r,L]=segment(kit,'link',[1136,745],[1099,782]);
   r.layer(2);
+  r.ramp([0,7,L/2],[0,17,-L/2],5.5);
   for(let i=0;i<59;i++)r.box(0,17-(i+.5)*10/59,-L/2+(i+.5)*L/59,5.5,.2,L/59+.03,steel);
   for(const x of [-2.8,0,2.8])r.beam([x,18,-L/2],[x,8,L/2],.18,dark);
 }

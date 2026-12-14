@@ -1,10 +1,18 @@
+import {posters,posterURL} from './poster-art.js';
+import {exhibit} from './expo-model.js';
 import {LAYOUTS,halls} from './atlas.js';
 
 // The crops in interiors/ use local normalized coordinates. The original East
 // halls face the other way in east-model.js. E7's crop follows the diagonal
 // edge of the quay and has a different border than E1–3.
+const artByTable=new Map();
+for(const p of posters){
+  const id=p.hall+'/'+p.label;
+  if(!artByTable.has(id))artByTable.set(id,[]);
+  artByTable.get(id).push(p);
+}
 const pi=Math.PI;
-const frames={
+export const frames={
   east:[793,816,pi], west:[1058,590,0], south:[1124,442,0]
 };
 const maps={
@@ -15,7 +23,7 @@ const maps={
   s1:['south',-36,0,72,77],s2:['south',-36,-77,72,77],
   s3:['south',-36,0,72,77],s4:['south',-36,-77,72,77]
 };
-function placement(id,m){
+export function placement(id,m){
   const [wing,x0,z0,sx,sz]=maps[id];
   const k=wing==='east'?1:.95;
   let x=x0+m.x*sx,z=z0+m.y*sz;
@@ -30,9 +38,8 @@ function placement(id,m){
 const metal='#8a9da7',ivory='#f1eee7',black='#33454e',paper='#fff8e6';
 const cloth=['#819bb8','#c0ac96','#94b1ad','#687d9b','#ad9caa','#789aa0','#a59d88','#a2aec4'];
 const covers=['#8a9db1','#bc7d71','#475d77','#a09cbb','#bf9c5f','#eeeae1','#559889','#5b788c'];
-const fascia=['#456481','#45897c','#925467','#50698b','#a57d43','#617695','#658291','#386567'];
 
-function facing(id,m,prev,next){
+export function facing(id,m,prev,next){
   // aSide encodes the presentation side of back-to-back tables.
   let yaw=({top:-pi/2,bottom:pi/2,right:pi,left:0})[m.aSide];
   if(yaw!==undefined)return id[0]==='e'&&id!=='e7'?yaw+pi:yaw;
@@ -66,7 +73,22 @@ function desk(g,id,m,i,markers){
     item(u,.757+h/2,-.018,.35,h,.31,paper);
     item(u,.768+h,-.018,.354,.019,.31,covers[(seed+(t>0?2:5))%8]);
   }
-  if(seed%5<2){
+  const media=artByTable.get(id+'/'+m.label);
+  if(media){
+    const at=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
+    const width=Math.min(.81,span/(media[0].side==='ab'?1:2)-.046),height=width*1.5;
+    for(const work of media){
+      const u=work.side==='ab'?-.18:work.side==='a'?-span/4:span/4;
+      const [px,pz]=at(u,-.186);
+      const y=2.39-height/2;
+      item(u,1.62,-.23,.035,1.76,.039,metal);
+      item(u,2.414,-.218,width+.074,.035,.045,black);
+      item(u,y,-.217,width+.026,height+.026,.035,ivory);
+      g.poster(posterURL,work.uv,px,y,pz,width,height,yaw);
+      const [a,b]=at(u,.258);
+      g.sign((m.label+(work.side||''))+'  '+work.name,a,.722,b,width+.035,.14,yaw,'#293852');
+    }
+  }else if(seed%5<2){
     item(-span*.41,1.27,-.23,.031,1.09,.038,metal);
     item(-span*.41,1.62,-.23,.39,.55,.044,ivory);
     item(-span*.41,1.655,-.201,.355,.423,.022,covers[(seed+1)%8]);
@@ -79,42 +101,8 @@ function desk(g,id,m,i,markers){
   g.sign(m.label.slice(1),x+.263*s+.102*c,.55,z+.263*c-.102*s,.26,.183,yaw,ivory,black);
 }
 
-function company(g,id,m,i){
-  const {x,z,w,d}=placement(id,m);
-  const y=17, accent=fascia[(Number(m.label)+i*7)%8];
-  const sideways=d>w*1.44;
-  const yaw=sideways?(m.x<.5?pi/2:-pi/2):m.y<.5?0:pi;
-  const c=Math.cos(yaw),s=Math.sin(yaw);
-  const W=(sideways?d:w)*.965,D=(sideways?w:d)*.965;
-  const high=W*D>30, H=high?3.54:2.54;
-  function item(a,h,b,u,v,r,col){g.box(x+a*c+b*s,y+h,z-a*s+b*c,u,v,r,col,yaw)}
-  const back=-D*.46,front=.41*D;
-  g.layer(4,'booth');
-  item(0,.055,0,W,.105,D,'#9cabb4');
-  item(0,.129,0,W-.093,.05,D-.093,ivory);
-  item(0,H/2,back,W,H,.095,accent);
-  item(-.45*W,H*.44,-.17*D,.11,H*.88,.6*D,ivory);
-  item(.45*W,H*.44,-.17*D,.11,H*.88,.6*D,ivory);
-  item(0,H,front,W,.49,.17,accent);
-  for(const t of [-1,1]){
-    item(t*.45*W,H/2,front,.11,H,.11,metal);
-    item(t*.45*W,H-.049,0,.11,.11,D*.892,ivory);
-  }
-  const signHeight=Math.min(.39,W*.14);
-  g.sign(m.label,x+(front+.11)*s,y+H,z+(front+.11)*c,signHeight*3.6,signHeight,yaw,accent);
-  item(-.12*W,.595,front-.24,W*.66,.89,.5,ivory);
-  item(-.12*W,1.058,front-.24,W*.69,.099,.56,accent);
-  g.layer(4,'detail');
-  item(0,H*.57,back+.12,W*.655,H*.58,.09,'#e9ece7');
-  item(0,H*.57,back+.21,W*.61,H*.494,.085,metal);
-  item(0,H*.57,back+.31,W*.535,H*.428,.09,covers[(i+3)%8]);
-  if(high){
-    item(.35*W,1.32,.2*D,W*.14,2.4,.4,ivory);
-    for(let k=0;k<4;k++)item(.35*W,.7+.52*k,.2*D+.26,W*.15,.1,.52,accent);
-    item(0,H+.22,0,W*.97,.18,D*.93,accent);
-    item(0,H+.34,0,W*.81,.14,D*.76,ivory);
-    g.floorText(m.label,x,y+H+.43,z,Math.min(W*.62,D*2),Math.min(W*.19,D*.5),yaw,ivory,accent);
-  }
+function company(g,id,m){
+  exhibit(g,m,placement(id,m));
 }
 
 export function buildBooths(kit){

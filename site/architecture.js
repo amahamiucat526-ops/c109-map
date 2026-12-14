@@ -8,13 +8,30 @@ export const floorY=[-.3,0,7,12,17,27,35,41,47];
 const up=new T.Vector3(0,1,0);
 const temp=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),pos=new T.Vector3();
 
-export function makeKit(scene){
+export function makeKit(scene,nav,repaint=()=>{}){
   const batches=new Map(),colors=new Map(),atlas=new Map(),anchors=new Map(),layers=[];
   const unit=new T.BoxGeometry(1,1,1);
   const opaque=new T.MeshLambertMaterial({side:T.DoubleSide});
   const glazed=new T.MeshLambertMaterial({transparent:true,opacity:.48,side:T.DoubleSide,depthWrite:false});
   const material=[opaque,glazed];
+  const sheets=new Map();
   const pages=[];
+  function art(src){
+    if(sheets.has(src))return sheets.get(src);
+    const map=new T.CanvasTexture();
+    map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+    const mat=new T.MeshBasicMaterial({map,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    mat.visible=false;
+    const index=material.push(mat)-1;
+    sheets.set(src,index);
+    if(typeof Image!=='undefined'){
+      const photo=new Image();
+      photo.decoding='async';
+      photo.onload=()=>{map.image=photo;map.needsUpdate=true;mat.visible=true;repaint()};
+      photo.src=src;
+    }
+    return index;
+  }
   function page(){
     const el=document.createElement('canvas');
     el.width=2048;el.height=1024;
@@ -45,8 +62,8 @@ export function makeKit(scene){
     const point=([x,y,z])=>[origin.x+x*cs+z*sn,y,origin.z+z*cs-x*sn];
     let floor=1,kind='body';
     function layer(level,type='body'){floor=Number(level);kind=type}
-    function get(s,index=String(s).startsWith('glass:')?1:0){
-      const key=[wing,floor,kind,index].join('|');
+    function get(s,index=String(s).startsWith('glass:')?1:0,tile=''){
+      const key=[wing,floor,kind,index,tile].join('|');
       let b=batches.get(key);
       if(!b){
         b={wing,floor,kind,index,verts:[],rgb:[],uv:[],matrix:[],colors:[]};
@@ -56,12 +73,15 @@ export function makeKit(scene){
     }
     function instance(w,h,d,s){
       if(!(w>0&&h>0&&d>0))return;
-      const b=get(s);
+      const cell=kind==='detail'?32:kind==='booth'?54:0;
+      const sector=cell?Math.floor(pos.x/cell)*1000+Math.floor(pos.z/cell):'';
+      const b=get(s,undefined,sector);
       temp.compose(pos,q,v.set(w,h,d)).toArray(b.matrix,b.matrix.length);
       color(s).toArray(b.colors,b.colors.length);
     }
     function box(x,y,z,w,h,d,s,yaw=0){
       pos.set(origin.x+x*cs+z*sn,y,origin.z+z*cs-x*sn);
+      if(nav&&kind!=='roof'&&kind!=='detail')nav.box(pos.x,y,pos.z,w,h,d,turn+yaw,kind,wing);
       q.setFromAxisAngle(up,turn+yaw);
       instance(w,h,d,s);
     }
@@ -80,6 +100,7 @@ export function makeKit(scene){
     }
     function quad(a,b,c,d,s){tri(a,b,c,s);tri(a,c,d,s)}
     function slab(poly,y,h,s){
+      if(nav&&kind!=='roof'&&h>.07&&y>0)nav.surface(poly.map(([x,z])=>point([x,y,z])),y);
       const p=poly.map(([x,z])=>[x,y,z]),u=poly.map(([x,z])=>[x,y-h,z]);
       for(const [i,j,k] of T.ShapeUtils.triangulateShape(poly.map(([x,z])=>new T.Vector2(x,z)),[])){
         tri(p[k],p[j],p[i],s);if(h>0)tri(u[i],u[j],u[k],s);
@@ -87,6 +108,9 @@ export function makeKit(scene){
       if(h>0)p.forEach((a,i)=>{const j=(i+1)%p.length;quad(a,p[j],u[j],u[i],s)});
     }
     function column(x,y,z,r,h,s,n=10){
+      if(nav&&kind!=='roof'&&r>.18&&h>1){
+        const p=point([x,y,z]);nav.box(p[0],p[1],p[2],r*1.7,h,r*1.7,0,kind,wing);
+      }
       const at=(i,t)=>[x+Math.cos(2*Math.PI*i/n)*r,y+t,z+Math.sin(2*Math.PI*i/n)*r];
       for(let i=0;i<n;i++){
         const a=at(i,h/2),b=at(i+1,h/2);
@@ -95,7 +119,12 @@ export function makeKit(scene){
       }
     }
     function sign(text,x,y,z,w,h,angle=0,bg='#274564',fg='#ffffff',flat=false){
-      const {index,uv:[l,b,r,t]}=glyph(text,w,h,bg,fg);
+      const {index,uv}=glyph(text,w,h,bg,fg);
+      decal(index,uv,x,y,z,w,h,angle,flat);
+    }
+    function poster(src,uv,x,y,z,w,h,yaw=0){decal(art(src),uv,x,y,z,w,h,yaw,false)}
+    function ramp(a,b,width){nav?.ramp(point(a),point(b),width)}
+    function decal(index,[l,b,r,t],x,y,z,w,h,angle,flat){
       const batch=get('',index),cs=Math.cos(angle),sn=Math.sin(angle);
       const corner=(u,v)=>point([x+u*w*cs-(flat?v*h*sn:0),y+(flat?0:v*h),z-u*w*sn-(flat?v*h*cs:0)]);
       const A=corner(-.5,-.5),B=corner(.5,-.5),C=corner(.5,.5),D=corner(-.5,.5);
@@ -104,7 +133,7 @@ export function makeKit(scene){
     }
     function floorText(text,x,y,z,w,h,angle,bg,fg){sign(text,x,y,z,w,h,angle,bg,fg,true)}
     function anchor(id,x,y,z){anchors.set(id,new T.Vector3(...point([x,y,z])))}
-    return {layer,box,beam,column,slab,quad,tri,sign,floorText,anchor};
+    return {layer,box,beam,column,slab,quad,tri,sign,floorText,anchor,ramp,poster};
   }
   function finish(){
     const materials=new Map();

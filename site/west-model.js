@@ -69,6 +69,7 @@ function tools(g) {
   function escalator(x0,z0,x1,z1,y0,y1,w,count=2){
     const dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz),vx=dz/len,vz=-dx/len;
     const at=(t,v,dy)=>[x0+t*dx+v*vx,y0+(y1-y0)*t+dy,z0+t*dz+v*vz];
+    g.ramp(pt([x0,y0,z0]),pt([x1,y1,z1]),k*w*count);
     const stepCount=Math.ceil((y1-y0)/.18);
     const yaw=Math.atan2(dx,dz);
     line(count,j=>{
@@ -80,7 +81,9 @@ function tools(g) {
         box(x,y,z,w-.24,.21,len/stepCount+.02,i%2?'#6d7a83':'#88969c',yaw);
       });
       for(const end of [0,1]){
-        const [x,y,z]=edge(end?1+1/len:-1/len,0,-.12);
+        // Project the flat landing past the last step at the exact deck height.
+        const [x,,z]=edge(end?1+1/len:-1/len,0,0);
+        const y=(end?y1:y0)-.12;
         box(x,y,z,w+.15,.24,2.1,titanium,yaw);
       }
       for(const sign of [-1,1]){
@@ -200,8 +203,10 @@ function westAtrium(a){
   // 4F clerestory walls and diagonally screened skylight.
   layer(4,'shell');
   for(const s of [-1,1]){
-    facade(s*28,94,right).glazing(0,18,58,6,16,'glass:#87aeb9');
-    facade(0,94+s*29,0).glazing(0,18,56,6,16,'glass:#87aeb9');
+    // The clerestory faces span the public 4F landing. Keep the upper
+    // glass and mullion grid clear of the walking surface below.
+    facade(s*28,94,right).glazing(0,20,58,4,16,'glass:#87aeb9');
+    facade(0,94+s*29,0).glazing(0,20,56,4,16,'glass:#87aeb9');
     for(let j=-1;j<=1;j++){
       const p=[s*27.6,17,94+j*15];
       for(const dz of [-6,6])beam(p,[s*27.6,24,94+j*15+dz],.36,white);
@@ -563,9 +568,11 @@ function southConcourse(a){
   layer(1);
   deck(-47,79,47,112,0,.33,limestone);
   deck(47,-85,61,120,0,.35,concrete);
-  for(const x of [-44,-23,1,26]){
-    box(x,3.2,96,2.3,6.4,31,concrete);
-    box(x,2.36,111,2.57,4.7,2.2,steel);
+  for(const x of [-44,-23,1,21]){
+    // The end wall stops short of the diagonal escalator's lower approach.
+    const end=x===21?101:111;
+    box(x,3.2,(end+81)/2,2.3,6.4,end-80,concrete);
+    box(x,2.36,end,2.57,4.7,2.2,steel);
   }
   for(const z of [-73,-42,-11,20,51,82,112]){
     post(58,3.32,z,.53,6.65,plaster);

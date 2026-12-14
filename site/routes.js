@@ -118,6 +118,12 @@ function arrival(group, station, gate, detour) {
   const points = east ? toEast(station, detour) : toPlaza(station, viaPark);
   const markers = [];
   const steps = [firstStep(station, east, viaPark)];
+  if(!east&&station!==U11){
+    steps.push('从站前广场转入有顶步道，沿途经过华盛顿酒店和石与光广场。走上やぐら桥后，正前方的四座倒金字塔就是会议塔。');
+    markers.push(mark([61,78,'1'],'有顶步道','landmark','left'),mark([143,233,'2'],'やぐら桥','landmark','left'));
+  }
+  if(east&&station!==U11)steps.push('沿有明站高架旁的人行道南行，过路口后转向东馆外侧。沿途可看到东 4–6 馆外墙，继续前往东停车场。');
+  if(!east&&station===U11&&!viaPark)steps.push('从车站二层沿连桥斜向会议塔，抵达入口广场。不需要先下到地面。');
   let description, time, links;
   if (early) {
     time = '08:00–10:00 到场换手环 · 10:30 起入场';

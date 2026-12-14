@@ -197,6 +197,7 @@ export function buildEast(kit){
   function escalators(x,z,toward){
     // Two side-by-side flights, 7 m rise, cast stringers and glass balustrades.
     const span=13.4;
+    g.ramp([x,0,z],[x+span*toward,7,z],3.75);
     g.layer(1);
     g.beam([x,-.44,z],[x+span*toward,6.56,z],.81,section,3.9);
     for(let n=0;n<35;n++){
@@ -227,8 +228,10 @@ export function buildEast(kit){
       const facing=i%2?-1:1;
       escalators(34+i*48-facing*16.4,facing*8,facing);
     }
-    escalators(289,-8,1);
+    // The last pair rises in the opposite lane to the preceding return flight.
+    escalators(289,8,1);
     g.layer(2);
+    strip(302.3,305.3,3.25,12,7,.72,plaster);
     // Entrance plaza, narrow moving-walkway spine and cross-bridges over
     // alternating voids. The NW bridge meets the separate link at [10,-15].
     strip(-17,18,-17,21,7,.72,plaster);
@@ -279,13 +282,6 @@ export function buildEast(kit){
           g.box(xpos,9.18,18.45*s,w/10-.82,3.62,.19,b===0||b>7?glass:'#8aa5ae');
           g.box(xpos,8.7,18.25*s,.13,3.4,.14,metal);
           g.box(xpos,10.66,18.13*s,w/10-.75,.2,.66,metal);
-        }
-        const cafe=s>0?['BAY KITCHEN','源ちゃん','香港飲茶楼'][i]:['ROYAL','C&C','FAMILY MART'][i];
-        g.sign(cafe,x,10.05,18.09*s,11.7,1.5,s>0?pi:0,s<0?section:'#366d76');
-        for(const offset of [-5.15,-2.5,.15,2.8,5.45]){
-          g.box(x+offset,7.77,15.62*s,1.52,.14,.85,'#cca888');
-          g.box(x+offset,7.36,15.62*s,.22,.72,.22,frame);
-          for(const off of [-.85,.85])g.box(x+offset,7.29,(15.62+off)*s,.56,.58,.53,'#aab6ac');
         }
       }
       // Curved flanks and regularly spaced concrete posts at the shops.

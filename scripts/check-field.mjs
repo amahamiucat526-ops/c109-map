@@ -1,6 +1,7 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync,existsSync} from 'node:fs';
 import {byLabel,byHall,guide,loadCatalog,records} from '../site/guide.js';
+import {drawPicks,pickModes} from '../site/picks.js';
 import {galleryFor} from '../site/gallery.js';
 import {facetMatch,emptyFacets,countChoices} from '../site/subjects.js';
 const read=k=>JSON.parse(readFileSync('site/data/'+k+'.json'));
@@ -51,3 +52,10 @@ assert.equal(records.filter(r=>facetMatch(r,emptyFacets())).length,10186);
 const count=f=>records.filter(f).length;
 console.log({halls:Object.keys(byHall).length,ips:new Set(records.flatMap(r=>r.ips)).size,themes:new Set(records.flatMap(r=>r.themes)).size,tags:guide.tags.length,matched:result.length,programs:count(r=>r.times?.length),notices:records.flatMap(r=>r.notices||[]).length,images:count(r=>galleryFor(r).length),dlsite:count(r=>r.themeInfo.some(t=>t.url?.includes('dlsite.com')))});
 
+
+for(const [mode] of pickModes){
+  const first=drawPicks(mode),second=drawPicks(mode,first);
+  assert.equal(first.length,5);
+  assert.equal(second.length,5);
+  assert.equal(new Set([...first,...second].map(r=>r.key)).size,10);
+}

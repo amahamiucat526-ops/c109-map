@@ -1,0 +1,152 @@
+{
+  "e8": {
+    "diagram": "./cos/e8.svg",
+    "hours": "10:30–16:00",
+    "summary": "东 8 馆设室内和室外两处摄影空间。连接大厅通往东 7 馆。",
+    "features": [
+      {
+        "label": "东 8 馆内",
+        "detail": "1F 的室内 Cosplay 区，第三日 10:30–16:00 开放。拍人前请先征得对方同意。",
+        "x": 0.4775,
+        "y": 0.365
+      },
+      {
+        "label": "东 8 馆外",
+        "detail": "官方将馆外也列为 Cosplay 区，但没有单独画出边界。请按现场标线活动，恶劣天气时可能限用。",
+        "x": 0.0825,
+        "y": 0.2275
+      },
+      {
+        "label": "连接大厅",
+        "detail": "在东 7 馆和东 8 馆之间。可从这里辨认东馆中央通廊方向，附近有洗手间。请留出通行空间。",
+        "x": 0.39125,
+        "y": 0.63125
+      },
+      {
+        "label": "东 7 馆问讯处",
+        "detail": "问讯处在东 7 馆靠近连接大厅的一端。另一侧有筹备会售卖点，均位于社团展区一侧。",
+        "x": 0.2025,
+        "y": 0.755
+      }
+    ],
+    "sources": [
+      "https://www.comiket.co.jp/info-p/C109/images/C109Sight4Web.pdf#page=1",
+      "https://www.comiket.co.jp/info-a/C109/C109CtlgNotes.pdf#page=12",
+      "https://www.comiket.co.jp/info-p/index.html",
+      "https://harenohi.comiket.co.jp/index.php/beginnersguide/generals/guideonsite/"
+    ]
+  },
+  "east7-outside": {
+    "diagram": "./cos/east7-outside.svg",
+    "hours": "13:00–16:00",
+    "summary": "天线广场位于东 7 馆外，和通往东 8 馆的连接大厅分处两端。",
+    "features": [
+      {
+        "label": "馆外天线广场",
+        "detail": "官方星标在东 7 馆远离东 8 馆的室外一端。第三日仅 13:00–16:00 开放。图中圆点表示大致位置，实际边界以现场为准。",
+        "x": 0.18875,
+        "y": 0.695
+      },
+      {
+        "label": "东 7 馆外侧",
+        "detail": "以东 7 馆的斜边和底边为参照。图上的展馆边线用于辨认位置，活动当日开放的出口和通行方向请看现场标识。",
+        "x": 0.4075,
+        "y": 0.56375
+      },
+      {
+        "label": "东 7 馆问讯处",
+        "detail": "问讯处在靠近东 8 馆连接大厅的一端，和天线广场分处展馆两端。",
+        "x": 0.4925,
+        "y": 0.26875
+      },
+      {
+        "label": "馆内洗手间",
+        "detail": "官方平面图把洗手间标在东 7 馆内侧长边，靠近图下方的馆外一端。",
+        "x": 0.7825,
+        "y": 0.40375
+      }
+    ],
+    "sources": [
+      "https://www.comiket.co.jp/info-p/C109/images/C109Sight4Web.pdf#page=1",
+      "https://www.comiket.co.jp/info-a/C109/C109CtlgNotes.pdf#page=12",
+      "https://www.comiket.co.jp/info-p/index.html",
+      "https://harenohi.comiket.co.jp/index.php/beginnersguide/generals/guideonsite/"
+    ]
+  },
+  "rooftop": {
+    "diagram": "./cos/rooftop.svg",
+    "hours": "12:00–16:00",
+    "summary": "上午是西南地区提前入场等候区，中午起转为室外 Cosplay 区。",
+    "features": [
+      {
+        "label": "屋顶展示场",
+        "detail": "西展示栋 4F 的室外摄影区。西南地区提前入场者上午在这里等候，第三日计划 12:00–16:00 用于 Cosplay。",
+        "x": 0.765,
+        "y": 0.26
+      },
+      {
+        "label": "西 4 馆问讯处",
+        "detail": "西 4 馆内靠近屋顶展示场一侧设有企业区问讯处及筹备会售卖点。西 3、4 馆内是企业展区。",
+        "x": 0.365,
+        "y": 0.38875
+      },
+      {
+        "label": "来自 2F 的扶梯",
+        "detail": "场刊在西 3 馆旁标注来自 2F 的扶梯。通行方向可能临时调整，请按现场引导换层。",
+        "x": 0.3575,
+        "y": 0.74375
+      },
+      {
+        "label": "来自 1F 的扶梯",
+        "detail": "西馆中庭有通往 4F 的扶梯。到达层靠近中空区域，继续前往屋顶时不要在扶梯口停留。",
+        "x": 0.615,
+        "y": 0.49375
+      }
+    ],
+    "sources": [
+      "https://www.comiket.co.jp/info-p/C109/images/C109Sight4Web.pdf#page=1",
+      "https://www.comiket.co.jp/info-a/C109/C109CtlgNotes.pdf#page=15",
+      "https://www.comiket.co.jp/info-p/index.html",
+      "https://www.comiket.co.jp/info-a/C109/C109CtlgNotes.pdf#page=14",
+      "https://www.comiket.co.jp/info-a/C109/C109CtlgNotes.pdf#page=18",
+      "https://harenohi.comiket.co.jp/index.php/beginnersguide/generals/guideonsite/"
+    ]
+  },
+  "garden": {
+    "diagram": "./cos/garden.svg",
+    "hours": "10:30–16:00",
+    "summary": "会议栋北侧的室外庭园，开放时间以现场为准。",
+    "features": [
+      {
+        "label": "庭园摄影区",
+        "detail": "第三日面向一般参加者开放 10:30–16:00。",
+        "x": 0.33,
+        "y": 0.67125
+      },
+      {
+        "label": "接待大厅",
+        "detail": "会议栋入口内的接待大厅。",
+        "x": 0.42,
+        "y": 0.44
+      },
+      {
+        "label": "北侧出入口",
+        "detail": "右侧通往巴士及出租车站一带。",
+        "x": 0.375,
+        "y": 0.3125
+      },
+      {
+        "label": "北通道与扶梯",
+        "detail": "北通道一侧有通往入口大厅的扶梯和楼梯。",
+        "x": 0.16625,
+        "y": 0.5125
+      }
+    ],
+    "sources": [
+      "https://www.comiket.co.jp/info-p/C109/images/C109Sight4Web.pdf#page=1",
+      "https://www.comiket.co.jp/info-a/C109/C109CtlgNotes.pdf#page=16",
+      "https://www.comiket.co.jp/info-p/index.html",
+      "https://www.comiket.co.jp/info-a/C109/C109EntryTicket2.html"
+    ]
+  }
+}

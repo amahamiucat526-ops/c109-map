@@ -1,0 +1,165 @@
+import {currentImages,mergeImages} from './updates.js';
+import {classify,brandIPs} from './subjects.js';
+import {forecast} from './forecast.js';
+import {halls,LAYOUTS,sidesFor,objectId,rectangleFor,clean} from './atlas.js';
+import {passage} from './passages.js';
+
+export const records=[], byKey=new Map(),byHall={}, byLabel=new Map(),originCounts=new Map();
+export let lastMedia=null;
+export let guide,cosZones={},ready=false;
+export let photoZone,photoCrossDay={};
+export const localKey='C109.atlas.v3';
+function fromStorage(){
+  if(typeof window==='undefined')return {saved:{},items:{},notes:{},visited:{}};
+  try{const obj=JSON.parse(localStorage.getItem(localKey));if(obj?.saved&&obj.items&&obj.notes)return obj}catch{}
+  return {saved:{},items:{},notes:{},visited:{}};
+}
+export const user=fromStorage();
+user.visited??={};
+export const routePrefs={start:'entrance',mode:'balanced'};
+export const selected=()=>Object.keys(user.saved).map(id=>byKey.get(id)).filter(Boolean);
+export function persist(){
+  try{localStorage.setItem(localKey,JSON.stringify(user))}catch{document.getElementById('storage-note').textContent='浏览器不允许保存，请在关闭前导出。'}
+  window.dispatchEvent(new CustomEvent('atlas-change'));
+}
+export function toggleSaved(id){
+  if(!byKey.has(id))return;
+  if(user.saved[id]){delete user.saved[id];delete user.items[id];delete user.visited[id]}
+  else user.saved[id]=1;
+  persist();
+}
+export const colors=['#2c73da','#ad5aca','#e16643','#078787','#d94b86','#74912a','#5760cd','#b88315','#2c8ba7','#c45257','#7d4cbb','#008666','#986238','#5e7799','#d362a8','#267c65'];
+export const genreColor={111:'#5273d8',112:'#d35d99',114:'#907052',115:'#bb7828',211:'#9055c1',600:'#4d8191',611:'#008470',912:'#788399'};
+export const genreName=a=>guide?.genres[a.genre]||'企业展位';
+const zh=['蔚蓝档案','偶像大师','Fate / TYPE-MOON','赛马娘','东方 Project','舰队收藏','Love Live!','胜利女神 NIKKE','原神','学园偶像大师','hololive','高达','碧蓝航线','绝区零','崩坏：星穹铁道','明日方舟','超时空辉夜姬！','少女与战车','刀剑乱舞','彩虹社','宝可梦','克苏鲁神话 TRPG','光之美少女','偶像大师 灰姑娘女孩','鸣潮','VOCALOID','偶像大师 闪耀色彩','碧蓝幻想','初音未来','明日方舟：终末地','魔法少女小圆','魔法少女奈叶','少女前线'];
+export const ipName=ip=>zh[guide?.origins?.indexOf(ip)]||ip;
+export const colorForIP=ip=>{const idx=[...originCounts.keys()].indexOf(ip);return colors[idx]||'hsl('+Math.round(idx*137.5%360)+' 64% 42%)'};
+export const accent=r=>r.ips?.length?colorForIP(r.ips[0]):genreColor[r.genre]||'#c66c1e';
+export const profileURL=r=>'https://comicmarket-labo.com/c109/circle/'+r.uid+'/';
+export const fmt=n=>Number(n).toLocaleString('zh-CN');
+export const price=n=>typeof n==='number'?'¥'+fmt(n):'价格待核';
+export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / 100';
+export const fold=v=>clean(v).toLowerCase();
+export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
+export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
+const read=async fn=>{const res=await fetch('./data/'+fn+'.json');if(!res.ok)throw Error(fn);return res.json()};
+// Product descriptions are from the Day 3 announcements. Never add Day 2
+// releases or projected prices to the Day 3 shopping list.
+const photoTitles={
+  'あ08ab':['《千恋＊万花》丛雨 · Cosplay 写真集'],
+  'ユ47a':['トキワ · 主题写真集'],
+  'ユ47b':['《ストロベリー・ノワール》剧情写真集'],
+  'ユ51b':['西装主题写真集','长裙女仆主题写真集'],
+  'ユ52a':['「武装×FASHION」造型写真集']
+};
+function attachPhotoBooks(r){
+  r.photoBook=photoZone?.booths?.[r.label];
+  r.dayTwoPhoto=photoCrossDay[r.label];
+  if(!r.photoBook?.confirmed)return;
+  if(!r.tags.includes('写真集'))r.tags.push('写真集');
+  if(!r.products.some(o=>o.event==='C109'&&o.title.includes('写真集'))){
+    for(const title of photoTitles[r.label]||[]){
+      r.products.push({event:'C109',kind:'item',title,price:null,detail:r.photoBook.note,url:r.photoBook.url});
+    }
+  }
+  if(r.label==='あ08ab')r.verifiedIPs.push('千恋＊万花');
+}
+export async function loadCatalog(fetchPart=read) {
+  const live=fetchPart===read?currentImages():null;
+  const [circles,companies,more,flagships,previews,guideData,cos,menuFacts,owners,evidence,portfolios,subjects,zone,cross]=await Promise.all(
+    ['circles','corp','extra','flagships','previews','guide','cos','menu-facts','owners','queue','portfolios','subjects','photo-zone','cross-day'].map(fetchPart));
+  lastMedia=await live;
+  mergeImages(lastMedia,circles,companies,flagships,previews,portfolios);
+  photoZone=zone;photoCrossDay=cross||{};
+  guide=guideData;cosZones=cos;
+  const originTotals={};
+  for(const area of halls){
+    const enterprise=area.category==='corporate',hall=area.id;
+    byHall[hall]=[];
+    for(const marker of LAYOUTS[hall].markers){
+      for(const side of enterprise?['']:sidesFor(hall,marker)){
+        const label=marker.label+side,key=objectId(hall,marker,side);
+        const raw=enterprise?companies[label]:circles[label];
+        const extra=more[label]||{};
+        const facts=menuFacts[label]||{};
+        const bbox=rectangleFor(marker,side);
+        const r={...raw,owner:owners[label],key,label,side,marker,area,hall,enterprise,extra,bbox,
+          x:(bbox[0]+bbox[2])/2,y:(bbox[1]+bbox[3])/2,
+          name:raw?.name||marker.name||label,avatar:flagships[label]?.image,flagship:flagships[label],previews:previews[label]||[],
+          verifiedIPs:[...new Set([...(Array.isArray(extra.ip)?extra.ip:extra.ip?[extra.ip]:[]),...(facts.ips||[])])],
+          tags:[...new Set([...(raw?.tags||[]),...(facts.tags||[]),...(extra.tags||[])])],
+          products:[...(extra.offerings||[]),...(facts.offerings||[])]};
+        if(!enterprise)attachPhotoBooks(r);
+        const productNames=[...r.products.filter(p=>p.event==='C109').map(o=>o.title),...(r.items||[]).map(o=>o.name)];
+        const derived=[[/アクリルスタンド|アクスタ|亚克力立牌/,'亚克力立牌'],[/アクリルキーホルダー|アクキー|亚克力挂件/,'亚克力挂件'],[/タペストリー|挂画/,'挂画'],[/ステッカー|贴纸/,'贴纸'],[/クリアファイル|文件夹/,'文件夹'],[/缶バッジ|徽章/,'徽章'],[/ぬいぐるみ|毛绒/,'毛绒'],[/ポストカード|明信片/,'明信片'],[/抱き枕|抱枕/,'抱枕套'],[/セット|套装|\bset\b/i,'套装'],[/Tシャツ|パーカー|服饰/,'服饰布艺'],[/写真集/,'写真集']];
+        for(const [pat,tag] of derived)if(productNames.some(t=>pat.test(t))&&!r.tags.includes(tag))r.tags.push(tag);
+        if(r.products.some(o=>o.event==='C109'&&o.kind==='set')&&!r.tags.includes('套装'))r.tags.push('套装');
+        const canonical=ip=>guide.origins.find(i=>fold(i)===fold(ip))||ip;
+        if(enterprise)r.verifiedIPs=brandIPs(r,guide.origins,ipName,[...productNames,...(r.offerings||[])]);
+        r.verifiedIPs=r.verifiedIPs.map(canonical);
+        r.ips=[...new Set([...r.verifiedIPs,...(r.ips||[])])];
+        classify(r,genreName(r),[...productNames,...(r.offerings||[])],subjects[label]);
+        r.portfolio=(portfolios[label]||[]).filter(t=>!enterprise||!(/标志|标识|图标|分享图|logo/i.test(t.title)));
+        if(!enterprise)for(const ip of r.ips)originTotals[ip]=(originTotals[ip]||0)+1;
+        r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,raw?.x,genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
+          ...r.products.map(o=>o.title),...productNames,r.best?.title,...(r.offerings||[]),...(r.guests||[]).map(g=>g.name)].join('•'));
+        r.handle=raw?.x||'';
+        records.push(r);byKey.set(key,r);byLabel.set(label,r);byHall[hall].push(r);
+      }
+    }
+  }
+  guide.tags=[...new Set(records.flatMap(r=>r.tags))];
+  Object.entries(originTotals).sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>originCounts.set(k,n));
+  // All scores use the same population and include no guessed follower or queue counts.
+  const pool=records.filter(r=>r.metrics);
+  pool.forEach(r=>r.scoreRaw=0);
+  for(const [field,weight] of [['sales',.50],['favorites',.30],['best',.20]]){
+    pool.sort((a,b)=>a.metrics[field]-b.metrics[field]);
+    let prev=0;
+    for(let i=0;i<pool.length;i++){
+      if(i===0||pool[i].metrics[field]!==pool[i-1].metrics[field])prev=i;
+      pool[i].scoreRaw+=weight*prev*100/Math.max(1,pool.length-1);
+    }
+  }
+  for(const r of pool)r.score=Math.round(r.scoreRaw);
+  for(const r of records){
+    r.queue=forecast(r,evidence[r.label]);
+    r.risk=r.queue.level>=2;
+  }
+  ready=true;return records;
+}
+export const rankOrder=(a,b)=>b.scoreRaw-a.scoreRaw||b.metrics.sales-a.metrics.sales||a.key.localeCompare(b.key);
+const distances=new Map();
+export function hallDistance(a,b){
+  if(a===b)return 0;
+  const key=a+'>'+b;
+  if(!distances.has(key)){
+    const path=passage(a,b);
+    let d=0;
+    for(let i=1;i<path.points.length;i++){
+      const [x,y,h]=path.points[i],p=path.points[i-1];
+      d+=Math.hypot(x-p[0],y-p[1])+Math.abs(h-p[2])*1.7;
+    }
+    distances.set(key,d);
+  }
+  return distances.get(key);
+}
+export const walkingCost=(a,b)=>a.hall===b.hall?(Math.abs(a.x-b.x)+Math.abs(a.y-b.y))*18:
+     hallDistance(a.hall,b.hall)+16;
+export function planTrip(list,start='entrance',mode='balanced'){
+  const todo=list.filter(r=>!user.visited[r.key]);
+  let current={hall:start,x:.5,y:.5};
+  const result=[];
+  const urgency=mode==='walk'?0:mode==='popular'?180:42;
+  while(todo.length){
+    let lowest=Infinity,index=0;
+    todo.forEach((r,i)=>{
+      const priority=+user.saved[r.key]===2;
+      const value=walkingCost(current,r)-(priority?240:0)-urgency*Math.max(((r.score||0)/100)**3,[0,0,.68,1][r.queue.level]);
+      if(value<lowest){index=i;lowest=value}
+    });
+    current=todo.splice(index,1)[0];result.push(current);
+  }
+  return result;
+}
+export const budget=()=>Object.values(user.items).flatMap(o=>Object.values(o)).reduce((a,b)=>({sum:a.sum+(b.price||0),pending:a.pending+(typeof b.price!=='number'),n:a.n+1}),{sum:0,pending:0,n:0});

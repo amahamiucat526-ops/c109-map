@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f8fafc">
+  <title>C109 三日目 · 会场地图与摊位导览</title>
+  <meta name="description" content="查看 C109 第三日各馆主题、逐馆摊位图、摄影和餐饮区域，以及车站和入场路线。">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <meta property="og:title" content="C109 三日目 · 会场地图与摊位导览">
+  <meta property="og:description" content="在东京 Big Sight 找到社团、企业、摄影区和餐厅，按热度规划参展路线。">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./guide.css">
+  <link rel="stylesheet" href="./field.css">
+  <link rel="stylesheet" href="./visit.css">
+  <link rel="stylesheet" href="./geo.css">
+  <link rel="stylesheet" href="./photos.css">
+  <link rel="stylesheet" href="./flagships.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 42 38" fill="currentColor">
+          <path d="M21 1 41 10.5 21 20 1 10.5z"/>
+          <path d="M1 15 21 24.5V37L5.5 29.5z" opacity=".84"/>
+          <path d="M41 15 21 24.5V37L36.5 29.5z" opacity=".57"/>
+        </svg>
+      </span>
+      <div class="brand-title">C109 <span>三日目</span></div>
+      <div class="date"><time datetime="2026-12-31">2026.12.31 周四</time><span>东京 Big Sight</span></div>
+    </div>
+    <nav aria-label="主视图" class="nav-switch">
+      <button id="view-venues" aria-pressed="true"><span data-icon="map"></span>会场地图</button>
+      <button id="view-passages" aria-pressed="false"><span data-icon="nodes"></span>馆间通路</button>
+      <button id="view-routes" aria-pressed="false"><span data-icon="route"></span>入场与车站</button>
+    </nav>
+    <div class="quick">
+      <button id="open-explore" title="浏览和排行"><span data-icon="rank"></span>排行</button>
+      <button id="open-bag" title="收藏与路线"><span data-icon="heart"></span>收藏<span id="fav-count">0</span></button>
+    <button id="open-sources" class="icon-link" title="地图资料" aria-label="地图资料"><span data-icon="info"></span><span>地图资料</span></button>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="index" aria-label="区域与路线">
+      <section id="hall-index">
+        <div class="index-head">
+          <div class="heading"><h1>场馆与主题</h1><span id="area-total"></span></div>
+          <label class="search"><span data-icon="search"></span><input type="search" id="area-search" placeholder="搜摊位、社团、作者、IP 或企业" aria-label="搜索场馆、主题、摊位或企业" autocomplete="off"></label>
+        </div>
+        <div class="home-tools">
+          <button disabled data-open-queues><span data-icon="queue"></span><span>排队指南<small id="queue-total"></small></span><span data-icon="arrow"></span></button>
+          <button disabled data-open-filters><span data-icon="filter"></span><span>组合筛选<small id="facet-total"></small></span><span data-icon="arrow"></span></button>
+          <button disabled data-photos><span data-icon="camera"></span><span>写真集<small>两日分开展示</small></span><span data-icon="arrow"></span></button>
+          <button data-places><span data-icon="food"></span><span>周边餐饮<small>车站 · 店铺 · 实景</small></span><span data-icon="arrow"></span></button>
+        </div>
+        <div id="catalog-state" role="status">正在读取摊位资料…</div>
+        <div id="quick-results" hidden></div>
+        <div id="area-list" aria-label="场馆索引"></div>
+      </section>
+      <section id="passage-index" hidden>
+        <div class="index-head">
+          <div class="heading"><h2>馆间通路</h2><button id="swap"><span data-icon="swap"></span>交换</button></div>
+          <label class="stop">从<select id="walk-from" aria-label="通路起点"></select></label>
+          <label class="stop">到<select id="walk-to" aria-label="通路终点"></select></label>
+        </div>
+        <div id="walk-description"></div>
+      </section>
+      <section id="route-index" hidden>
+        <div class="index-head">
+          <div class="heading"><h2>入场与车站</h2></div>
+          <div id="route-groups" aria-label="选择票种或路线"></div>
+          <label id="route-variant"><span class="sr">选择路线</span><select id="route-choice"></select></label>
+        </div>
+        <div id="route-description"></div>
+      </section>
+    </aside>
+    <section class="map" aria-label="互动会场模型">
+      <div class="map-toolbar">
+        <div class="floors segmented" id="floor-tabs" aria-label="切换楼层"></div>
+        <div id="route-label" hidden></div>
+        <div class="segmented views" aria-label="地图视图">
+          <button data-mode="3d" aria-pressed="true"><span data-icon="box"></span>3D</button>
+          <button data-mode="2d" aria-pressed="false"><span data-icon="layers"></span>2D</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="venue-canvas" aria-label="点选区域可查看摊位图或场景，也可以从场馆索引进入。"></canvas>
+        <div id="empty-map" hidden>没有匹配的区域<button data-clear>显示全场</button></div>
+        <output id="map-tooltip" hidden></output>
+        <div class="zoom-controls">
+          <button id="map-zoom-in" title="放大" aria-label="放大会场地图"><span data-icon="plus"></span></button>
+          <button id="map-zoom-out" title="缩小" aria-label="缩小会场地图"><span data-icon="minus"></span></button>
+          <button id="map-reset" title="重置视角" aria-label="重置视角"><span data-icon="reset"></span></button>
+        </div>
+        <div id="map-hint" class="map-hint"></div>
+      </div>
+      <div id="legend" class="legend" aria-label="按功能筛选"></div>
+    </section>
+  </main>
+  <dialog id="interior" aria-labelledby="room-name">
+    <div class="room-layout">
+      <header class="room-head">
+        <span id="room-code"></span>
+        <div class="room-title"><h2 id="room-name"></h2><p id="room-topic"></p></div>
+        <div class="room-tabs segmented" id="room-tabs" hidden>
+          <button data-view="plan">平面图</button><button data-view="photo">实景</button>
+        </div>
+        <button aria-label="关闭馆内图" class="close" data-close><span data-icon="close"></span></button>
+      </header>
+      <div class="room-body">
+        <div class="plan-wrap">
+          <div id="layerbar" hidden></div>
+          <div id="heat-scale" hidden aria-label="按历史热度分段"><button data-range="" aria-pressed="true">全部</button><button data-range="fire" data-band="fire">90+ 超热</button><button data-range="gold" data-band="gold">70–89</button><button data-range="aqua" data-band="aqua">40–69</button><button data-range="low" data-band="low">0–39</button><button data-range="unknown" data-band="unknown">暂无</button></div>
+          <div id="plan-stage" tabindex="0" aria-label="拖动查看，双击或双指缩放。点选图中的摊位或设施查看编号。">
+            <div id="plan-content"><img id="plan-image" draggable="false" alt=""><svg id="regions" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10000 10000" preserveAspectRatio="none"></svg><div id="badges"></div><div id="plan-pin" hidden></div></div>
+            <div id="heat-map" hidden></div>
+            <div id="queue-map" hidden></div>
+            <div id="plan-message" role="status"></div>
+          </div>
+          <div class="zoom-controls">
+            <button id="interior-zoom-in" aria-label="放大馆内图"><span data-icon="plus"></span></button>
+            <button id="interior-zoom-out" aria-label="缩小馆内图"><span data-icon="minus"></span></button>
+            <button id="interior-reset" aria-label="重置馆内图"><span data-icon="reset"></span></button>
+          </div>
+          <div class="map-hint" id="plan-hint"></div>
+        </div>
+        <aside id="room-info">
+          <div id="stall-info" hidden></div>
+          <div id="heat-side" hidden></div>
+          <div id="queue-side" hidden></div>
+          <div id="room-summary"></div>
+          <section id="locate">
+            <h3 id="locate-title"></h3>
+            <form id="locate-form">
+              <label class="search"><span data-icon="search"></span><input id="booth-search" type="search" aria-label="查找馆内摊位" autocomplete="off"></label>
+              <button type="submit">定位</button>
+            </form>
+            <div id="selected-booth" aria-live="polite"></div>
+            <div id="legend-detail"></div><div id="matches"></div>
+          </section>
+          <div id="room-sources" class="reference-links"></div>
+        </aside>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="catalog" aria-labelledby="browse-title">
+    <div class="catalog-wrap">
+      <div class="source-head"><h2 id="browse-title"></h2>
+        <button class="close" data-close aria-label="关闭清单"><span data-icon="close"></span></button>
+      </div>
+      <div id="filters"></div>
+      <div id="results"></div>
+      <div id="storage-note"></div>
+    </div>
+  </dialog>
+  <dialog id="zoom-card" aria-label="商品、品书与活动详情">
+    <div class="source-head"><h2 id="zoom-title"></h2><button class="close" data-close aria-label="关闭详情"><span data-icon="close"></span></button></div>
+    <div id="zoom-body"></div>
+  </dialog>
+  <dialog id="photobooks"></dialog>
+  <dialog id="places" aria-labelledby="place-title">
+    <div class="place-layout">
+      <header class="source-head"><h2 id="place-title">会场周边</h2><div id="place-tabs" class="segmented"></div><button class="close" data-close aria-label="关闭周边地图"><span data-icon="close"></span></button></header>
+      <div id="place-main"><div id="place-geo"></div><section id="place-side"></section></div>
+    </div>
+  </dialog>
+  <dialog id="sources" aria-labelledby="source-title">
+    <div class="source-head"><h2 id="source-title">地图资料</h2>
+      <button class="close" data-close aria-label="关闭资料"><span data-icon="close"></span></button>
+    </div>
+    <p>非官方同人活动导览。2026 年 12 月 31 日，东京 Big Sight。总览仅标出三日目使用的场馆及周边地标，馆间距离与入场路线为示意。当天以现场指引为准。</p>
+    <p>社团编号中，ab 表示整桌，a、b 表示分桌。分桌按通道朝向推算左右位置，125 张外围分桌只标到整桌。实际位置请核对现场桌贴。</p>
+    <details class="explain"><summary>IP、商品与人气的数据来源</summary><p>资料核对日为 2026 年 12 月 14 日。第三日社团名和作者来自コミケラボ，作者字段有 467 处空白。现有 1,075 个社团能关联到具体 IP，其他只显示所属题材。作品关联、社团宣传图识别的分类只供检索，具体商品以本届公告为准。销售和收藏均为电子平台历史记录，不能代表到场人数。</p><p>热度按有记录的社团比较。累计销量占 50%，平台收藏占 30%，最高单作销量占 20%，各项分别计算百分位。未收录数据的社团不计入榜单。排队图单独区分展商规则、往届记录和推测，具体条件见排队指南。题材参考 DLsite 分类，按参展分区、公开作品标签、标题与 IP 关联归类。详情图优先显示本届宣传图和商品，作者作品和头像来自 Pixiv、BOOTH、Bluesky、DLsite 等公开页面。代表角色或商品图仅供识别，具体贩卖内容请看本届公告。图片可能因网络或原作者设置而不可用。</p></details>
+    <p id="last-check"></p>
+    <div id="data-export"></div>
+    <div id="source-list" class="reference-links"></div>
+  </dialog>
+</body>
+</html>

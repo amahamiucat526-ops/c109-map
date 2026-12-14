@@ -3,7 +3,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import {byLabel,byHall,guide,loadCatalog,records} from '../site/guide.js';
 import {galleryFor} from '../site/gallery.js';
 import {facetMatch,emptyFacets,countChoices} from '../site/subjects.js';
-import {forecast,estimate,slots} from '../site/forecast.js';
+import {slots} from '../site/forecast.js';
 const read=k=>JSON.parse(readFileSync('site/data/'+k+'.json'));
 await loadCatalog(read);
 const queue=read('queue'),subjects=read('subjects'),media=read('portfolios');
@@ -23,12 +23,26 @@ for(const r of records){
       assert(r.works.some(([type,url,adult])=>type==='p'&&url===p.url&&!adult),r.key);
     }
   }
+  for(const sheet of r.sheets||[]){
+    assert(['C108','C107'].includes(sheet.event)&&sheet.image.startsWith('https://'));
+    assert(!r.enterprise&&!r.adult&&sheet.url.startsWith('https://'));
+    assert(!r.portfolio.some(p=>p.url===sheet.url));
+    assert(galleryFor(r).some(p=>p.sheet===sheet));
+    for(const item of sheet.items){
+      assert(r.products.some(p=>p.fromSheet&&p.event===sheet.event&&p.title===item.title&&p.price===item.price));
+    }
+    if(r.label==='め49ab'&&sheet.event==='C108'){
+      assert.deepEqual(sheet.items.map(o=>o.price),[2000,8000,3000,3000]);
+      assert.equal(sheet.items[0].contents.length,5);
+    }
+  }
+  assert(!r.products.some(p=>p.fromSheet&&p.event==='C109'));
   const q=r.queue;
-  assert(q.level>=0&&q.level<=3);
-  if(q.level===3)assert(q.past.some(f=>f.signal==='long'&&['C107','C108'].includes(f.event)),r.key);
+  assert(q.now.every(f=>f.event==='C109'));
+  assert(q.past.every(f=>f.event!=='C109'));
   for(const f of [...q.now,...q.past])assert(f.url.startsWith('https://')&&f.source&&f.text&&f.event);
-  assert.equal(forecast(r,[...q.now,...q.past.filter(f=>['C107','C108'].includes(f.event))]).level,q.level);
-  if(!r.enterprise&&!q.observed&&q.level>=2)assert(q.signals.length>=2,r.label);
+  if(r.enterprise)assert(!q.listed&&!q.past.length);
+  if(!r.enterprise&&(q.now.length||q.past.length))assert(q.listed,r.label);
 }
 for(const k in slots)assert(byLabel.get(k).queue.now.length,k);
 const facts={ips:['ブルーアーカイブ','アイドルマスター'],themes:['校园','偶像'],tags:['漫画','画集']};
@@ -39,16 +53,10 @@ const subset={ips:['ブルーアーカイブ'],themes:['校园'],tags:['画集']
 assert(facetMatch(subset,facts));assert(!facetMatch(subset,facts,'',true));
 for(const k of Object.keys(facts))assert(!facetMatch({...subset,[k]:[]},facts));
 assert.equal(records.filter(r=>facetMatch(r,emptyFacets())).length,10186);
-assert.equal(estimate('80','8','10'),'按观察速度约 8–10 分钟');
-assert.equal(estimate('80','8',''),'按观察速度约 10 分钟');
-assert(!estimate('80','0','8').includes('约'));
-assert.equal(estimate('','8','9'),'');
 assert.equal(byLabel.get('1322').queue.schedule[1][0],'13:15');
-assert.equal(byLabel.get('2621').queue.level,0);
-assert.equal(byLabel.get('ア05ab').queue.level,3);
-assert.equal(byLabel.get('ヌ50b').queue.level,2);
-assert.equal(forecast({products:[],score:100},[{type:'soldout',event:'C108'}]).level,1);
-assert.equal(forecast({products:[],wall:true,score:100,metrics:{latest:20190301,titles:1}}).level,0);
+assert(!byLabel.get('2621').queue.listed);
+assert(byLabel.get('ア05ab').queue.past.some(f=>f.event==='C108'&&f.type==='line'));
+assert(byLabel.get('ヌ50b').queue.past.some(f=>f.event==='C108'&&f.type==='soldout'));
 const count=f=>records.filter(f).length;
-console.log({halls:Object.keys(byHall).length,ips:new Set(records.flatMap(r=>r.ips)).size,themes:new Set(records.flatMap(r=>r.themes)).size,tags:guide.tags.length,matched:result.length,lists:count(r=>r.queue.listed),high:count(r=>r.queue.level===3),middle:count(r=>r.queue.level===2),queueSources:Object.keys(queue).length,facts:Object.values(queue).flat().length,now:records.flatMap(r=>r.queue.now).length,images:count(r=>galleryFor(r).length),dlsite:count(r=>r.themeInfo.some(t=>t.url?.includes('dlsite.com')))});
+console.log({halls:Object.keys(byHall).length,ips:new Set(records.flatMap(r=>r.ips)).size,themes:new Set(records.flatMap(r=>r.themes)).size,tags:guide.tags.length,matched:result.length,lists:count(r=>r.queue.listed),pastLines:count(r=>r.queue.past.some(f=>f.type==='line')),pastSales:count(r=>r.queue.past.some(f=>f.type==='soldout')),queueSources:Object.keys(queue).length,facts:Object.values(queue).flat().length,now:records.flatMap(r=>r.queue.now).length,images:count(r=>galleryFor(r).length),dlsite:count(r=>r.themeInfo.some(t=>t.url?.includes('dlsite.com')))});
 

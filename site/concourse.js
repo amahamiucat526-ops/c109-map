@@ -1,0 +1,201 @@
+import {pitch as m} from './architecture.js';
+const tile='#e3d4bd',joint='#566966',white='#f2f3ef',steel='#93a5af',dark='#3a5260',blue='#254b85',glazing='#86adbf';
+const ground='#dae1df',rail='#697f88',wood='#bba284';
+const origin=(kit,name,a,b)=>kit.frame(name,a,b);
+// Master plan pp. 1–2. Frames use the centre of each pair of landings.
+function segment(kit,name,a,b){
+  const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz)*m;
+  const g=kit.frame(name,(a[0]+b[0])/2,(a[1]+b[1])/2,Math.atan2(dx,dz));
+  return [g,length];
+}
+function passage(kit,a,b,width,type){
+  const [g,L]=segment(kit,'link',a,b),outer=width/2,open=type==='deck';
+  const {box,beam,column,layer}=g;
+  layer(1);
+  const bays=Math.max(2,Math.ceil(L/18));
+  for(let i=0;i<bays;i++){
+    const z=L*((i+.5)/bays-.5);
+    for(const s of [-1,1]){
+      column(s*width*.32,3,z,.72,6,'#c6ced0',10);
+      box(s*width*.32,.16,z,2.6,.68,2.6,steel);
+    }
+    box(0,5.85,z,width,.85,1.35,steel);
+  }
+  layer(2);
+  box(0,6.62,0,width,.76,L,open?'#dbd9d2':type==='south'?'#e4e4df':tile);
+  box(0,6.22,0,width+.1,.18,L,steel);
+  for(const s of [-1,1]){
+    const x=s*outer;
+    box(x,7.15,0,.22,.3,L,dark);
+    box(x,8.1,0,.14,.1,L,rail);
+    const n=Math.round(L/2.75);
+    for(let i=0;i<=n;i++)box(x,7.55,-L/2+L*i/n,.09,1.1,.1,rail);
+    if(!open){
+      layer(2,'shell');
+      const h=type==='south'?4.7:7;
+      box(x,7+h/2,0,.09,h,L,'glass:#6d9bb1');
+      box(x,7+h-.3,0,.23,.55,L,white);
+      for(let i=0;i<=n;i++)box(x,7+h/2,-L/2+L*i/n,.15,h,.12,white);
+      for(let i=0;i<bays;i++)column(x-s*.35,7+h/2,L*((i+.5)/bays-.5),.27,h,white);
+      layer(2);
+    }
+    if(type==='south'||type==='east'){
+      const x=s*1.12,len=L-10;
+      box(x,7.04,0,2,.12,len,'#495656');
+      for(const t of [-1,1]){
+        box(x+t*.95,7.53,0,.13,1,len,'#a2b1b2');box(x+t*.95,8.06,0,.17,.11,len,'#24343e');
+        for(const e of [-1,1])beam([x+t*.95,8.07,e*len/2],[x+t*.95,7.15,e*(len/2+1)],.16,dark);
+      }
+      for(let i=0;i<Math.floor(len);i++)box(x,7.12,i-len/2+.6,1.6,.018,.038,steel);
+      for(const end of [-1,1])box(x,7.14,(len/2-.2)*end,1.8,.025,.18,'#ffd352');
+    }
+  }
+  if(open)return;
+  const h=type==='south'?11.7:14;
+  layer(2,'roof');
+  box(0,h,0,width+.65,.46,L,'#e4ebee');
+  for(const s of [-1,1]){
+    box(s*outer,h-.24,0,.42,.9,L,steel);
+    box(s*outer*.55,h-.27,0,.35,.12,L,'#fffcef');
+    for(let i=0;i<=bays;i++){
+      const z=L*(i/bays-.5);
+      beam([0,h-.35,z],[s*(outer-.25),h-1.5,z],.23,white);
+      box(s*outer*.55,h+.26,z,width*.45,.09,.21,steel);
+    }
+  }
+  for(let i=-outer+.4;i<outer;i+=2.3)box(i,h+.245,0,.09,.065,L,steel);
+}
+function hall(kit){
+  const g=origin(kit,'core',1059,816),{layer,box,column,beam,sign,quad}=g;
+  layer(1);
+  // 1F lobby, a central aisle, east block and enclosed service cores.
+  box(0,-.18,0,186,.36,120,ground);
+  for(const s of [-1,1])for(let k=-65;k<=30;k+=10)column(s*5,3.5,k,.41,7,white);
+  for(let i=0;i<8;i++){
+    const a=i<4?1:-1,z=(i%4-1.5)*9;
+    box(82,2.6,z,18,5.2,8.8,'#ccd4d7');
+    box(72.9,1.27,z, .23,2.55,2.6,dark);
+    box(46,1.6,z+4.3,52,3.2,.2,white);
+    if(i%2)box(31,1.6,z, .18,3.2,8.6,white);
+    box(9.7,2.8,z, .31,5.6,8.8,'#b5c4c7');
+    box(10,1.35,z, .35,2.7,3.8,glazing);
+    box(44,1.15,z,9,.2,2.8,wood);
+    for(let j=-3;j<=3;j+=1.5)box(44+j,.45,z+a*2.1,.6,.9,.62,dark);
+  }
+  for(let x=-40;x<=40;x+=20)for(let z=48;z<116;z+=28){
+    column(x,3.4,z,.65,6.8,white);
+    box(x,6,z,1.4,1.2,15,steel);
+  }
+  for(const x of [-30,-15,0,15,30]){
+    box(x,.12,80,2.6,.24,64,white);
+    for(let i=-27;i<=27;i+=6)box(x+7.5,.02,80+i,.22,.035,2.8,white);
+  }
+  // Paired escalators from the ground transport plaza.
+  for(const x of [-3.3,3.3]){
+    for(let k=0;k<39;k++)box(x,(k+.5)*7/39,9-k*.34,1.75,.19,.37,rail);
+    for(const s of [-1,1]){
+      beam([x+s*.96,.46,9.2],[x+s*.96,7.46,-4.4],.78,steel,.14);
+      beam([x+s*.96,1,9.2],[x+s*.96,8.01,-4.4],.13,dark);
+    }
+  }
+  layer(2);
+  // Deck around the central escalator well, tiled entrance plaza and event square.
+  box(0,6.45,73,98,1.1,94,'#dad8d2');
+  box(0,6.5,-43,56,1,43,tile);
+  box(0,6.48,-13,54,1.04,17,tile);box(0,6.48,17.55,54,1.04,17.1,tile);
+  for(const s of [-1,1]){
+    box(15.85*s,6.5,2.25,22.3,1,13.5,tile);
+    box(4.72*s,7.58,2.25,.1,1.1,13.5,rail);
+    box(s*23.72,7.024,73,.8,.045,94,joint);
+    box(0,7.02,73+s*22,98,.04,.85,joint);
+    for(let z=29;z<=118;z+=5)box(s*48.6,7.6,z,.11,1.2,.14,dark);
+    box(s*48.6,8.15,73,.13,.14,91,dark);
+    for(let d=0;d<8;d++)box(9*s,7.026,83+d*3,8-d,.03,2.8,'#82959e');
+  }
+  for(let x=-45;x<=45;x+=5)box(x,7.009,73,.042,.017,94,'#a3aaab');
+  for(let z=29;z<119;z+=5)box(0,7.009,z,98,.017,.042,'#a3aaab');
+  box(34,6.47,-39,62,1.06,62,tile,Math.PI/4);
+  for(let i=0;i<16;i++){
+    const y=7+.05*i;
+    box(35,y,-34,Math.max(.15,14-i*.65),.11,Math.max(.15,14-i*.65),i%2?steel:white,Math.PI/4);
+  }
+  // Central glass entrance between the piers.
+  for(const s of [-1,1]){
+    for(let n=0;n<7;n++){
+      const x=3.24*s*(n+.5);
+      for(const side of [21,26]){
+        box(x,8.55,side,3.1,3.1,.085,'glass:#55869c');
+        box(x+1.58,8.55,side,.09,3.15,.09,white);
+      }
+    }
+  }
+  box(0,10.27,23,47,.46,6.6,dark);
+  sign('東京ビッグサイト',0,10.36,26.35,12,1.15,0,blue);
+  sign('TOKYO BIG SIGHT',0,11.6,26.38,17,1.22,0,blue);
+  // Main 2F hall. Polished stone bands, perforated fascia, counter and arcade.
+  for(const [a,b] of [[-147,-25],[25,101]]){
+    const H=b-a,c=(a+b)/2;
+    box(c,6.45,0,H,1.1,54,tile);
+    for(let i=a+3;i<b;i+=7.4)box(i,7.018,0,.47,.03,27,joint);
+    for(let i=a+8;i<b-7;i+=22){
+      box(i,7.05,0,7.6,.055,7.6,joint,Math.PI/4);
+      box(i,7.09,0,6,.05,6,tile,Math.PI/4);box(i,7.12,0,1.9,.04,1.9,joint);
+    }
+    for(const s of [-1,1]){
+      box(c,7.03,12.3*s,H,.046,.65,joint);
+      for(let i=a+3;i<b;i+=9.4){
+        column(i,10.8,12.6*s,.47,7.6,'#dedfd9');
+        if(s===-1&&i>-105&&i<-60||s===1&&i<-118)continue;
+        if(s===1&&i>-96&&i<-29)continue;
+        box(i,9.28,23*s,9.25,4.56,5.4,'#a1aeb1');
+        box(i,8.75,20*s,8.5,3.5,.24,'#4a6872');
+        for(let j=-3;j<=3;j+=1.5)box(i+j,8.8,19.8*s,.09,3.6,.09,steel);
+        box(i,11,19.72*s,8.9,.75,.45,Math.abs(i)%3<1?blue:'#eee6d9');
+      }
+      layer(2,'shell');
+      box(c,13.45,s*18,H,2.3,11,steel);
+      box(c,12.35,s*12.55,H,.31,.4,white);
+      for(let x=a+.8;x<b;x+=2.4)box(x,13.7,s*12.45,.55,.46,.18,dark);
+      layer(2,'roof');
+      // Pitched skylight with a continuous triangular steel truss each bay.
+      quad([a,15,s*13],[b,15,s*13],[b,20,0],[a,20,0],'glass:#a9c9d8');
+      box(c,15,s*19.6,H,.45,13,'#ebefee');
+      for(let k=0;k<7;k++)box(c,20.15-5*k/7,s*13*k/7,H,.19,.19,steel);
+      for(let x=a;x<=b;x+=3.2){
+        beam([x,14.96,13*s],[x,20.13,0],.27,white);
+        if((x-a)%9.6<3.1){
+          beam([x,14.2,s*12.7],[x,17.7,0],.26,white);
+          for(let j=0;j<5;j++){
+            const u=j/5,t=(j+1)/5;
+            beam([x,17.7-3.5*u,13*s*u],[x,20-5*t,s*13*t],.12,white);
+          }
+        }
+      }
+      layer(2);
+    }
+    for(const x of [a+10,c,b-12]){
+      if(x>0&&x<50)continue;
+      for(const d of [0,1])sign(d?'← 東展示棟   EAST':'西・南展示棟 →',x+(d?.25:-.25),11.7,0,8.5,1.35,d?Math.PI/2:-Math.PI/2,blue);
+    }
+  }
+  // Entrance Hall information kiosk.
+  box(-35,7.57,0,5,1.14,11,white);box(-35,8.21,0,5.4,.14,11.5,dark);
+  sign('総合案内　 INFORMATION',-35,8.89,0,7,1,-Math.PI/2,blue);
+  g.anchor('entrance',-50,8.6,0);
+}
+export function buildConcourse(kit){
+  hall(kit);
+  passage(kit,[782,833],[870,883],22,'east');
+  passage(kit,[865,888],[918,835],28,'north');
+  passage(kit,[973,789],[1021,740],15,'north');
+  passage(kit,[1168,797],[1175,772],13,'deck');
+  passage(kit,[1175,772],[1175,564],12,'south');
+  passage(kit,[1059,940],[1059,1038],21,'deck');
+  passage(kit,[1105,892],[1248,892],11,'deck');
+  passage(kit,[1105,920],[1198,1013],14,'deck');
+  // Roof access steps to West 4F from the Exhibition Plaza side.
+  const [r,L]=segment(kit,'link',[1136,745],[1099,782]);
+  r.layer(2);
+  for(let i=0;i<59;i++)r.box(0,17-(i+.5)*10/59,-L/2+(i+.5)*L/59,5.5,.2,L/59+.03,steel);
+  for(const x of [-2.8,0,2.8])r.beam([x,18,-L/2],[x,8,L/2],.18,dark);
+}

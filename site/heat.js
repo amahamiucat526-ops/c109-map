@@ -23,22 +23,24 @@ export function heatLayer(list,mode,target=''){
   schedule();
 }
 export function heatFocus(key){selected=key;schedule()}
-export function heatBounds(){schedule()}
+// Use the same plan-to-stage projection as the SVG instead of its
+// axis-aligned bounding rectangle, which changes when the plan is turned.
+let toStage;
+export function heatBounds(project){toStage=project;schedule()}
 function schedule(){
   if(frame||!ranked.length)return;
   frame=requestAnimationFrame(()=>{
     frame=0;
-    const stage=$('plan-stage').getBoundingClientRect(),plan=$('plan-content').getBoundingClientRect();
+    const stage=$('plan-stage').getBoundingClientRect();
     const {width:w,height:h}=stage;
-    const dx=plan.left-stage.left,dy=plan.top-stage.top,ww=plan.width,hh=plan.height;
-    if(!ranked.length||!w||!h)return;
+    if(!toStage||!ranked.length||!w||!h)return;
     const used=[],small=w<600;
     const pin=$('plan-pin');
     const bounds=pin.hidden?null:pin.getBoundingClientRect();
     const box=stage;
     const max=full?Math.max(7,Math.min(74,Math.floor(w*h/(small?7200:9800)))):small?4:9;
     let tags='',lines='';
-    const project=r=>({r,x:dx+r.x*ww,y:dy+r.y*hh});
+    const project=r=>({r,...toStage(r)});
     const points=ranked.map(project).filter(p=>p.x>=1&&p.y>=0&&p.x<w&&p.y<h);
     const target=points.find(p=>p.r.key===selected);
     for(const {r,x,y} of points){

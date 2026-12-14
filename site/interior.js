@@ -1,3 +1,4 @@
+import {dial} from './rotation.js';
 import {searchBooths} from './search.js';
 import {imageScale} from './artwork.js';
 import {heatBounds,heatLabel} from './heat.js';
@@ -16,24 +17,72 @@ const booth=()=>circle()||enterprise();
 const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
 const dims=()=>[stage.clientWidth,stage.clientHeight];
 const canMeasure=()=>stage.clientWidth>56&&stage.clientHeight>56&&image.naturalWidth>0&&image.naturalHeight>0;
+// Pixel dimensions refer to the plan before rotation. Keep its centre in
+// screen space so that zooming at the pointer works at any heading.
+let heading=0,cs=1,sn=0;
+const controls=dial('plan-angle',turn);
+function setHeading(value){
+  heading=((value%360)+360)%360;
+  const rad=heading*Math.PI/180;
+  cs=Math.cos(rad);sn=Math.sin(rad);
+  content.style.transformOrigin='50% 50%';
+  content.style.transform='rotate('+heading+'deg)';
+  content.style.setProperty('--plan-counterturn',-heading+'deg');
+  // The selected badge rotates back around the exact point of its pointer.
+  pin.style.transformOrigin='0 0';
+  pin.style.transform='rotate(var(--plan-counterturn)) translate(-50%,calc(-100% - var(--shift,16px)))';
+  controls.set(heading);
+}
+function project({x,y}){
+  const u=(x-.5)*baseW*z,v=(y-.5)*baseH*z;
+  return {x:dx+baseW*z/2+cs*u-sn*v,y:dy+baseH*z/2+sn*u+cs*v};
+}
+function fromScreen(x,y){
+  const u=x-dx-baseW*z/2,v=y-dy-baseH*z/2;
+  return [.5+(cs*u+sn*v)/(baseW*z),.5+(cs*v-sn*u)/(baseH*z)];
+}
+function centre(x,y){
+  const [w,h]=dims(),pt=project({x,y});
+  dx+=w/2-pt.x;dy+=h/2-pt.y;
+}
+function footprint(w,h){
+  return [Math.abs(cs)*w+Math.abs(sn)*h,Math.abs(cs)*h+Math.abs(sn)*w];
+}
+function pinShift(box){
+  const height=box?footprint((box[2]-box[0])*baseW*z,(box[3]-box[1])*baseH*z)[1]:14;
+  pin.style.setProperty('--shift',(height/2+9)+'px');
+}
 function redraw(){
   if(!ready||!canMeasure()||!(baseW>0&&baseH>0))return;
   const [w,h]=dims(),ww=baseW*z,hh=baseH*z;
-  const badgeBox=chosen&&rectangleFor(chosen,side);
-  if(badgeBox)pin.style.setProperty('--shift',((badgeBox[3]-badgeBox[1])*hh/2+9)+'px');
-  dx=clamp(dx,Math.min((w-ww)/2,48-ww),Math.max((w-ww)/2,w-48));
-  dy=clamp(dy,Math.min((h-hh)/2,48-hh),Math.max((h-hh)/2,h-48));
+  if(chosen)pinShift(rectangleFor(chosen,side));
+  const [rw,rh]=footprint(ww,hh);
+  const clampAxis=(left,length,rotated,space)=>{
+    const pad=Math.min(48,space/2,rotated/2);
+    return clamp(left+length/2,pad-rotated/2,space-pad+rotated/2)-length/2;
+  };
+  dx=clampAxis(dx,ww,rw,w);
+  dy=clampAxis(dy,hh,rh,h);
   regions.classList.toggle('detail',z>1.6);
   content.style.width=ww+'px';content.style.height=hh+'px';
   content.style.left=dx+'px';content.style.top=dy+'px';
-  heatBounds();imageScale(z);
+  heatBounds(project);imageScale(z);
 }
 function fit(){
   if(!ready||!canMeasure())return;
-  const [w,h]=dims(),s=Math.min((w-20)/image.naturalWidth,(h-20)/image.naturalHeight);
-  baseW=image.naturalWidth*s;baseH=image.naturalHeight*s;
+  const [w,h]=dims(),[rw,rh]=footprint(image.naturalWidth,image.naturalHeight);
+  const scale=Math.min((w-20)/rw,(h-20)/rh);
+  baseW=image.naturalWidth*scale;baseH=image.naturalHeight*scale;
   dx=(w-baseW)/2;dy=(h-baseH)/2;z=1;
   redraw();
+}
+function resetPlan(){setHeading(0);fit()}
+function turn(degrees){
+  if(!ready||!canMeasure()||!baseW){setHeading(degrees);return}
+  const [w,h]=dims();
+  const anchor=fromScreen(w/2,h/2),ratio=z;
+  setHeading(degrees);fit();
+  z=ratio;centre(...anchor);redraw();
 }
 function zoom(f,x=stage.clientWidth/2,y=stage.clientHeight/2){
   if(!ready||!canMeasure()||!baseW)return;
@@ -46,9 +95,8 @@ function pictureZoom(){
   const first=$('art-side').querySelector('[data-record]');
   const spot=byKey.get(first?.dataset.record);
   if(!spot)return;
-  const [w,h]=dims();
   z=clamp(65/Math.max((spot.bbox[2]-spot.bbox[0])*baseW,(spot.bbox[3]-spot.bbox[1])*baseH),4,14);
-  dx=w/2-baseW*spot.x*z;dy=h/2-baseH*spot.y*z;redraw();
+  centre(spot.x,spot.y);redraw();
 }
 window.addEventListener('picture-zoom',pictureZoom);
 function photoNote(record){
@@ -69,7 +117,7 @@ function aim(m,part='',move=true){
     const size=box?Math.max((box[2]-box[0])*baseW,(box[3]-box[1])*baseH):0;
     const unit=enterprise()?Math.max(44,Math.min(w,h)*.16):Math.min(w,h)*.095;
     z=size?clamp(unit/size,1.2,11):1.75;
-    dx=w/2-baseW*x*z;dy=h/2-baseH*y*z;
+    centre(x,y);
     redraw();
   }
   regions.querySelectorAll('.selected').forEach(n=>n.classList.remove('selected'));
@@ -82,7 +130,7 @@ function aim(m,part='',move=true){
   const matchKey=objectId(area.id,m,side);
   const chosenScore=byKey.get(matchKey);
   if(chosenScore?.score!=null)pin.insertAdjacentHTML('beforeend',heatLabel(chosenScore));
-  pin.style.setProperty('--shift',box?((box[3]-box[1])*baseH*z/2+9)+'px':'16px');
+  pinShift(box);
   pin.classList.toggle('point',!box);
   const target=chosenScore;
   setFocus(target);
@@ -136,7 +184,7 @@ function hitboxes(){
 }
 function view(usePhoto=false,preselect=null,part=''){
   clearRecord();photo=usePhoto;ready=false;chosen=activeNode=null;side='';
-  pointers.clear();pointer=null;
+  pointers.clear();pointer=null;setHeading(0);controls.hide(photo&&!layout.features);
   $('selected-booth').hidden=true;
   $('plan-message').textContent='载入中…';
   content.style.visibility='hidden';
@@ -193,7 +241,7 @@ $('locate-form').onsubmit=e=>{e.preventDefault();if(results.length){input.blur()
 input.oninput=showResults;
 $('interior-zoom-in').onclick=()=>zoom(1.5);
 $('interior-zoom-out').onclick=()=>zoom(1/1.5);
-$('interior-reset').onclick=fit;
+$('interior-reset').onclick=resetPlan;
 document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>view(btn.dataset.view==='photo'));
 function pos(e){const rect=stage.getBoundingClientRect();return [e.clientX-rect.left,e.clientY-rect.top]}
 function pinch(){
@@ -235,7 +283,7 @@ stage.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0
 stage.onkeydown=e=>{
   if(e.key==='+'||e.key==='=')zoom(1.35);
   else if(e.key==='-')zoom(.75);
-  else if(e.key==='0')fit();
+  else if(e.key==='0')resetPlan();
   else if(e.key.startsWith('Arrow')){
     dx+=({ArrowLeft:50,ArrowRight:-50})[e.key]||0;
     dy+=({ArrowUp:50,ArrowDown:-50})[e.key]||0;
@@ -246,7 +294,7 @@ let prevW=0,prevH=0;
 new ResizeObserver(()=>{if(ready&&dialog.open&&canMeasure()){
    if(!(baseW>0)){fit();return}
    if(prevW===stage.clientWidth&&prevH===stage.clientHeight)return;
-   const ratio=z,rx=((prevW||stage.clientWidth)/2-dx)/(baseW*z),ry=((prevH||stage.clientHeight)/2-dy)/(baseH*z);
+   const ratio=z,anchor=fromScreen((prevW||stage.clientWidth)/2,(prevH||stage.clientHeight)/2);
    prevW=stage.clientWidth;prevH=stage.clientHeight;
-   fit();if(ratio>1){z=ratio;dx=stage.clientWidth/2-baseW*z*rx;dy=stage.clientHeight/2-baseH*z*ry;redraw()}
+   fit();if(ratio>1){z=ratio;centre(...anchor);redraw()}
   }}).observe(stage);

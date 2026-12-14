@@ -96,7 +96,7 @@ function pointElevation(value, fallback) {
   return typeof value === 'number' ? value : FLOOR_ELEVATION[value] ?? fallback;
 }
 
-export function createVenueMap(canvas, { onSelect, onHover } = {}) {
+export function createVenueMap(canvas, { onSelect, onHover, onBearing } = {}) {
   const ctx = canvas.getContext('2d');
   let models = [], pins = [];
   let visible = [];
@@ -111,7 +111,7 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
   let scale = 1;
   let magnification = 1;
   let azimuth = DEFAULT_AZIMUTH;
-  let elevation = DEFAULT_ELEVATION;
+  let elevation = DEFAULT_ELEVATION,bearing=0;
   let offset = [0, 0];
   let hitAreas = [];
   let labelHits = [];
@@ -124,7 +124,10 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
   const pointers = new Map();
 
   function transform(x, y, z) {
-    if (mode === '2d') return [x, z, y];
+    if (mode === '2d'){
+      const c=Math.cos(bearing),s=Math.sin(bearing);
+      return [x*c-z*s,x*s+z*c,y];
+    }
     const sine = Math.sin(azimuth);
     const cosine = Math.cos(azimuth);
     const across = x * cosine - z * sine;
@@ -539,7 +542,7 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
     ctx.translate(x,y);
     ctx.beginPath();ctx.arc(0,0,compact?14:17,0,2*Math.PI);
     ctx.fillStyle='#ffffffec';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#cdd9e6';ctx.stroke();
-    const angle=mode==='2d'?0:Math.atan2(Math.sin(azimuth),Math.cos(azimuth)*Math.sin(elevation));
+    const angle=mode==='2d'?bearing:Math.atan2(Math.sin(azimuth),Math.cos(azimuth)*Math.sin(elevation));
     ctx.rotate(angle);
     path(ctx,[[0,-11],[4,2],[0,0],[-4,2]]);ctx.fillStyle='#db4151';ctx.fill();
     path(ctx,[[0,11],[-4,-2],[0,0],[4,-2]]);ctx.fillStyle='#375476';ctx.fill();
@@ -607,7 +610,21 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
     invalidate();
   }
 
-  function reset() {
+  function setBearing(degrees){
+    if(mode!=='2d')return;
+    // Keep a zoomed focal point stable even when the fitted extents change.
+    const c=Math.cos(bearing),s=Math.sin(bearing);
+    const X=origin[0]-offset[0]/scale,Y=origin[1]-offset[1]/scale;
+    bearing=degrees*Math.PI/180;
+    layout();
+    if(magnification>1||offset.some(v=>v!==0)){
+      const [x,y]=transform(X*c+Y*s,0,Y*c-X*s);
+      offset=[(origin[0]-x)*scale,(origin[1]-y)*scale];
+    }
+    onBearing?.(degrees);invalidate();
+  }
+  function reset(keepBearing=false) {
+    if(keepBearing!==true){bearing=0;onBearing?.(0)}
     azimuth = DEFAULT_AZIMUTH;
     elevation = DEFAULT_ELEVATION;
     magnification = 1;
@@ -720,6 +737,8 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
       magnify(1 / 1.2);
     } else if (key === '0' || key === 'Home') {
       reset();
+    } else if (mode==='2d'&&(key==='['||key===']')){
+      setBearing(bearing*180/Math.PI+(key==='['?-15:15));
     } else if (key.startsWith('Arrow')) {
       const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       const direction = directions[key];
@@ -800,7 +819,7 @@ export function createVenueMap(canvas, { onSelect, onHover } = {}) {
       if (focusId) focus(focusId);
       invalidate();
     },
-    zoom: magnify,
+    zoom: magnify,setBearing,
     reset,
     rotate,
     destroy() {

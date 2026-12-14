@@ -2,7 +2,7 @@ import {$,html,icon} from './ui.js';
 import {galleryFor} from './gallery.js';
 import {byKey,fmt} from './guide.js';
 
-const titles={personal:'我的摊图',cut:'社团摊图',current:'本届宣传',work:'作者作品',profile:'作者头像'};
+const titles={archive:'往届品书','old-product':'往届商品',personal:'我的摊图',cut:'社团摊图',current:'本届宣传',work:'作者作品',profile:'作者头像'};
 const covers=new WeakMap();
 function cover(r){
   if(r.myPicture)return {image:r.myPicture,kind:'personal'};

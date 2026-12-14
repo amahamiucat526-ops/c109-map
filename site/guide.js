@@ -1,7 +1,8 @@
+import {sheets,covers} from './sale-data.js';
 import {social,weekly,announcements,visitNotes,appearances,brandPhotos} from './social-data.js';
 import {currentImages,mergeImages} from './updates.js';
 import {classify,brandIPs} from './subjects.js';
-import {forecast} from './forecast.js';
+import {queueRecord} from './forecast.js';
 import {halls,LAYOUTS,sidesFor,objectId,rectangleFor,clean} from './atlas.js';
 import {passage} from './passages.js';
 
@@ -95,6 +96,13 @@ export async function loadCatalog(fetchPart=read) {
           products:[...(extra.offerings||[]),...(facts.offerings||[])]};
         if(!enterprise){
           attachPhotoBooks(r);
+          r.sheets=r.adult?[]:sheets[label]||[];
+          // Preserve every existing shopping-list index. Only C109 entries can be bought.
+          if(!r.adult)r.products=r.products.map(o=>{
+            if(o.event==='C109'||o.image)return o;
+            const id=o.url?.match(/^https:\/\/www\.melonbooks\.co\.jp\/detail\/detail\.php\?product_id=(\d+)$/)?.[1];
+            return covers[id]?{...o,image:covers[id]}:o;
+          });
           r.cuts=announcements[label]||[];
           r.audience=social[label];
           r.weekly=weekly[label]?.user===String(r.pixiv)?weekly[label]:null;
@@ -116,9 +124,16 @@ export async function loadCatalog(fetchPart=read) {
         r.ips=[...new Set([...r.verifiedIPs,...(r.ips||[])])];
         classify(r,genreName(r),[...productNames,...(r.offerings||[])],subjects[label]);
         r.portfolio=(portfolios[label]||[]).filter(t=>!enterprise||!(/标志|标识|图标|分享图|logo/i.test(t.title)));
+        if(r.sheets?.length){
+          const old=new Set(r.sheets.flatMap(s=>[s.url,...(s.replaces||[])]));
+          r.portfolio=r.portfolio.filter(t=>!old.has(t.url));
+          for(const s of r.sheets)for(const item of s.items){
+            r.products.push({...item,event:s.event,fromSheet:true,url:item.url||s.url});
+          }
+        }
         if(!enterprise)for(const ip of r.ips)originTotals[ip]=(originTotals[ip]||0)+1;
         r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,raw?.x,r.audience?.handle,genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
-          ...r.products.map(o=>o.title),...productNames,r.best?.title,...(r.offerings||[]),...(r.guests||[]).map(g=>g.name)].join('•'));
+          ...r.products.flatMap(o=>[o.title,...(o.contents||[])]),...productNames,r.best?.title,...(r.offerings||[]),...(r.guests||[]).map(g=>g.name)].join('•'));
         r.handle=raw?.x||r.audience?.handle||'';
         records.push(r);byKey.set(key,r);byLabel.set(label,r);byHall[hall].push(r);
       }
@@ -139,8 +154,7 @@ export async function loadCatalog(fetchPart=read) {
   }
   for(const r of pool)r.score=Math.round(r.scoreRaw);
   for(const r of records){
-    r.queue=forecast(r,[...(evidence[r.label]||[]),...(visitNotes[r.label]||[])]);
-    r.risk=r.queue.level>=2;
+    r.queue=queueRecord(r,[...(evidence[r.label]||[]),...(visitNotes[r.label]||[])]);
   }
   ready=true;return records;
 }
@@ -171,7 +185,7 @@ export function planTrip(list,start='entrance',mode='balanced'){
     let lowest=Infinity,index=0;
     todo.forEach((r,i)=>{
       const priority=+user.saved[r.key]===2;
-      const value=walkingCost(current,r)-(priority?240:0)-urgency*Math.max(((r.score||0)/100)**3,[0,0,.68,1][r.queue.level]);
+      const value=walkingCost(current,r)-(priority?240:0)-urgency*((r.score||0)/100)**3;
       if(value<lowest){index=i;lowest=value}
     });
     current=todo.splice(index,1)[0];result.push(current);

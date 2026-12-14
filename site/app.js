@@ -187,7 +187,7 @@ loadCatalog().then(()=>{
   const stamps=Object.values(lastMedia?.sources||{}).map(v=>new Date(v.checked).getTime());
   $('last-check').textContent=stamps.length===5?'品书与作品图 · 各馆最近均已核对至 '+new Date(Math.min(...stamps)).toLocaleString('zh-CN',{timeZone:'Asia/Tokyo',hour12:false})+'（东京时间）。图片能否显示取决于原站。':'目前使用 12 月 14 日的本地图片索引。';
   document.querySelectorAll('.home-tools button').forEach(b=>b.disabled=false);
-  $('queue-total').textContent=records.filter(r=>r.queue.level===3).length+' 个重点';
+  $('queue-total').textContent=records.filter(r=>r.queue.listed).length+' 摊有记录';
   $('facet-total').textContent='IP · 题材 · 商品';
   if(ui.view==='venues')refresh();
   if($('interior').open&&ui.selected&&!isCity(byId[ui.selected]))openArea(byId[ui.selected]);
@@ -216,14 +216,14 @@ function entryPoint(){
   else if(hash==='fans')openCatalog('queues',{qHall:'',qMode:'fans'});
   else if(hash.startsWith('line=')){
     const r=byLabel.get(new URLSearchParams(hash).get('line'));
-    if(r){if($('catalog').open)$('catalog').close();openHit(r,'queue')}
+    if(r){if($('catalog').open)$('catalog').close();openHit(r,r.queue.listed?'queue':'')}
   }
   else if(hash==='search'||hash.startsWith('search='))openSearch(new URLSearchParams(hash).get('search')||'');
   else if(hash==='filters')openCatalog('tags');
   else if(hash==='queues')openCatalog('queues',{qHall:'',qMode:''});
   else if(hash.startsWith('booth=')){
     const r=byLabel.get(new URLSearchParams(hash).get('booth'));
-    if(r){if($('catalog').open)$('catalog').close();openHit(r,r.queue.listed?'queue':'')}
+    if(r){if($('catalog').open)$('catalog').close();openHit(r,'')}
   }
 }
 window.addEventListener('hashchange',entryPoint);

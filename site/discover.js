@@ -31,7 +31,7 @@ const state={section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:''
 let shown=70;
 function head(){
   const plan=state.section==='plan';
-  $('browse-title').textContent=plan?'收藏与路线':state.section==='queues'?'排队指南':state.section==='tags'?'搜索与筛选':'逛展索引';
+  $('browse-title').textContent=plan?'收藏与路线':state.section==='queues'?'社团排队记录':state.section==='tags'?'搜索与筛选':'逛展索引';
   const choices=[['hall','分馆排行'],['ip','IP 榜'],['social','平台榜'],['tags','搜索'],['queues','排队'],['plan','路线']];
   const tabs='<div class="explore-tabs">'+choices.map(([v,t])=>'<button data-section="'+v+'"'+on(state.section===v)+'>'+t+'</button>').join('')+'</div>';
   const hallOptions=halls.map(a=>[a.id,a.name]);
@@ -96,7 +96,7 @@ function renderPlan(){
     results.innerHTML=text+'<div class="empty-guide">'+icon('heart')+'<h3>先收藏想逛的摊位</h3><p>点开社团或企业展位，按爱心加入路线。</p><button class="primary" data-section="tags">按商品找摊位</button></div>';return;
   }
   let prev=state.start;
-  results.innerHTML=text+'<details class="explain"><summary>路线依据与注意事项</summary><p>先考虑标记为必去的摊位，按馆间通道、换层和馆内图上距离逐站选择。热门优先模式会提前考虑往届出现长队的摊位，再结合热度与可能排队的线索。发券及活动时间需另行核对。路线是顺序建议，没有实时队列或步行分钟数。限行以当天现场为准。</p></details>'+
+  results.innerHTML=text+'<details class="explain"><summary>路线依据与注意事项</summary><p>先考虑标记为必去的摊位，按馆间通道、换层和馆内图上距离逐站选择。热门优先模式会优先考虑线上历史热度较高的社团。发券及活动时间需另行核对。路线是顺序建议，没有实时队列或步行分钟数。限行以当天现场为准。</p></details>'+
     trip.map((r,i)=>{
       const transfer=prev!==r.hall?passage(prev,r.hall):null;
       const segment=transfer?'<details class="leg"><summary>'+icon('nodes')+html(transfer.label)+'</summary><ol>'+transfer.steps.map(t=>'<li>'+html(t)+'</li>').join('')+'</ol><button data-jump-path="'+prev+','+r.hall+'">查看这段通路 '+icon('arrow')+'</button></details>':'';
@@ -172,13 +172,12 @@ export function initDiscover(openRecord,showPath){
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
     if(d.example){openSearch(d.example);return}
-    if(d.flow||d.flowLabel){openRecord(d.flow?byKey.get(d.flow):byLabel.get(d.flowLabel),'queue');return}
     if(d.platform){openCatalog('social',{platform:d.platform,socialHall:dlg.open?state.socialHall:''});return}
     if('fanMode' in d){openCatalog('queues',{qMode:state.qMode==='fans'?'':'fans'});return}
     if(d.record||d.queueKey||d.highlight){
       const selected=byKey.get(d.record||d.queueKey);
       const browsing=dlg.open&&state.section==='tags';
-      const queueJump=dlg.open&&d.queueKey;
+      const queueJump=dlg.open&&d.queueKey&&selected?.queue.listed;
       if(dlg.open){lastScroll=results.scrollTop;lastShown=shown;origin=state.section;dlg.close()}
       const scope=browsing?snapshot():null;
       if(d.highlight){

@@ -17,7 +17,7 @@ export function addFilter(k,t){
 function baseRecords(){
   const term=scope.query.trim();
   return (term?searchBooths(term):records).filter(r=>(!scope.browseHall||r.hall===scope.browseHall)&&
-    (!scope.withImage||r.myPicture||r.cuts?.length||r.audience?.avatar&&!r.adult||r.avatar||r.previews?.length||r.menus?.length||r.portfolio.length||r.image||r.owner?.photo||r.guests?.some(g=>g.image||g.look)||r.items?.some(o=>o.image)||r.products.some(o=>o.event==='C109'&&o.image))&&
+    (!scope.withImage||r.myPicture||r.sheets?.length||r.cuts?.length||r.audience?.avatar&&!r.adult||r.avatar||r.previews?.length||r.menus?.length||r.portfolio.length||r.image||r.owner?.photo||r.guests?.some(g=>g.image||g.look)||r.items?.some(o=>o.image)||r.products.some(o=>o.image))&&
     (!scope.withMenu||r.hasMenu||r.items?.length||r.prices?.length||r.products.some(p=>p.event==='C109')));
 }
 export function matches(){

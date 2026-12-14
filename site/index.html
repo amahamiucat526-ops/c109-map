@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="./photos.css">
   <link rel="stylesheet" href="./flagships.css">
   <link rel="stylesheet" href="./guidebook.css">
+  <link rel="stylesheet" href="./sale.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -54,7 +55,7 @@
           <label class="search"><span data-icon="search"></span><input type="search" id="area-search" placeholder="模糊搜索摊号、作者、IP、企业、Coser" aria-label="搜索场馆、主题、摊位或企业" autocomplete="off"></label>
         </div>
         <div class="home-tools">
-          <button disabled data-open-queues><span data-icon="queue"></span><span>社团排队指南<small id="queue-total"></small></span><span data-icon="arrow"></span></button>
+          <button disabled data-open-queues><span data-icon="queue"></span><span>社团排队记录<small id="queue-total"></small></span><span data-icon="arrow"></span></button>
           <button disabled data-open-filters><span data-icon="filter"></span><span>组合筛选<small id="facet-total"></small></span><span data-icon="arrow"></span></button>
           <button disabled data-photos><span data-icon="camera"></span><span>写真集<small>两日分开展示</small></span><span data-icon="arrow"></span></button>
           <button data-places><span data-icon="food"></span><span>周边餐饮<small>车站 · 店铺 · 实景</small></span><span data-icon="arrow"></span></button>
@@ -177,7 +178,7 @@
     </div>
     <p>非官方同人活动导览。2026 年 12 月 31 日，东京 Big Sight。总览仅标出三日目使用的场馆及周边地标，馆间距离与入场路线为示意。当天以现场指引为准。</p>
     <p>社团编号中，ab 表示整桌，a、b 表示分桌。分桌按通道朝向推算左右位置，125 张外围分桌只标到整桌。实际位置请核对现场桌贴。</p>
-    <details class="explain"><summary>IP、商品与人气的数据来源</summary><p>资料核对日为 2026 年 12 月 14 日。第三日社团名和作者来自コミケラボ，作者字段有 467 处空白。现有 1,075 个社团能关联到具体 IP，其他只显示所属题材。作品关联、社团宣传图识别的分类只供检索，具体商品以本届公告为准。销售和收藏均为电子平台历史记录，不能代表到场人数。</p><p>热度按有记录的社团比较。累计销量占 50%，平台收藏占 30%，最高单作销量占 20%，各项分别计算百分位。未收录数据的社团不计入榜单。社团排队指南单独标注往届记录、推测和 X 超过 50 万粉丝的提醒。馆内排队图按活动用途或历史线索画出队形，不能据此确定现场站位、长度或实际人数。题材参考 DLsite 分类，按参展分区、公开作品标签、标题与 IP 关联归类。详情图优先显示本届宣传图和商品，作者作品和头像来自 Pixiv、X、BOOTH、Bluesky、DLsite 等公开页面。代表角色或商品图仅供识别，具体贩卖内容请看本届公告。图片可能因网络或原作者设置而不可用。</p><p>平台榜采用 2026 年 12 月 14 日通过 FxTwitter 查询的 X 账号公开粉丝快照，可能有缓存，仅覆盖已核对账号。Pixiv 采用 12 月 7 日至 13 日综合周榜原始作品名次。Coser 资料单独区分同角色、同 IP 和本届安排。本机添加的图片仅存于该设备的浏览器，不参与公开发布或收藏导出。</p></details>
+    <details class="explain"><summary>IP、商品与人气的数据来源</summary><p>资料核对日为 2026 年 12 月 14 日。第三日社团名和作者来自コミケラボ，作者字段有 467 处空白。现有 1,075 个社团能关联到具体 IP，其他只显示所属题材。作品关联、社团宣传图识别的分类只供检索，具体商品以本届公告为准。销售和收藏均为电子平台历史记录，不能代表到场人数。</p><p>热度按有记录的社团比较。累计销量占 50%，平台收藏占 30%，最高单作销量占 20%，各项分别计算百分位。未收录数据的社团不计入榜单。社团排队记录标明当时的届次，地图标记为本届摊位。过往队尾位置不适用于本届。往届品书区分会场价和通販价。题材参考 DLsite 分类，按参展分区、公开作品标签、标题与 IP 关联归类。详情图优先显示本届宣传图和商品，作者作品和头像来自 Pixiv、X、BOOTH、Bluesky、DLsite 等公开页面。代表角色或商品图仅供识别，具体贩卖内容请看本届公告。图片可能因网络或原作者设置而不可用。</p><p>平台榜采用 2026 年 12 月 14 日通过 FxTwitter 查询的 X 账号公开粉丝快照，可能有缓存，仅覆盖已核对账号。Pixiv 采用 12 月 7 日至 13 日综合周榜原始作品名次。Coser 资料单独区分同角色、同 IP 和本届安排。本机添加的图片仅存于该设备的浏览器，不参与公开发布或收藏导出。</p></details>
     <p id="last-check"></p>
     <div id="data-export"></div>
     <div id="source-list" class="reference-links"></div>

@@ -77,7 +77,7 @@ function colorize(){
   if(mode==='flagship')showPreviews();
   watchTiles();
   if(pictures){$('plan-hint').textContent='点摊位看大图 · 金色边框为本届社团图 · 空白处尚缺图';return}
-  if(queued){$('plan-hint').textContent='点摊位看排队方向与分流示意 · 队尾位置及人数以现场为准';return}
+  if(queued){$('plan-hint').textContent='标记指向本届摊位 · 点选查看往届排队和售罄记录';return}
   if(filtered){$('plan-hint').textContent=visible.length+' 个匹配摊位 · 点选高亮位置查看详情';return}
   if(showTrail){$('plan-hint').textContent='数字为全程访问顺序 · 虚线仅按摊位空隙推算，现场可能限行';return}
   if(mode==='plain')$('plan-hint').textContent='原图 · 点选摊位查看资料';
@@ -87,7 +87,7 @@ function colorize(){
 function controls(){
   const rows=byHall[current.id],company=current.category==='corporate';
   const buttons=company?[['flagship','作品与商品'],['plain','原图']]:[['ip','IP / 题材'],['pictures','摊图'],['heat','热度'],['plain','原图']];
-  buttons.splice(-1,0,['queue','排队']);
+  if(!company)buttons.splice(-1,0,['queue','记录']);
   const ips=new Map(),genres=new Map();
   for(const r of rows){
     if(company)break;
@@ -137,7 +137,7 @@ export function setupLayer(a,route=false,view='',scope=null){
   heatLayer(null,'');$('heat-side').hidden=true;$('interior').classList.remove('heat-view','queue-view','pictures-view');$('art-side').hidden=true;$('queue-side').hidden=true;
   showTrail=route;
   current=a;focusIP='';rects=[];
-  mode=view==='pictures'?'pictures':view==='heat'?'heat':view==='queue'?'queue':a.category==='corporate'?'flagship':'ip';
+  mode=view==='pictures'?'pictures':view==='heat'?'heat':view==='queue'&&a.category==='circle'?'queue':a.category==='corporate'?'flagship':'ip';
   $('badges').innerHTML='';$('legend-detail').innerHTML='';
   const visible=ready&&a.id!=='d2cos'&&byHall[a.id];
   $('layerbar').hidden=!visible;

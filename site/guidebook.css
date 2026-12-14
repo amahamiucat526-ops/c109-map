@@ -37,26 +37,14 @@ img.french-thumb{position:absolute;max-width:none;width:235%;height:235%;left:-1
 [data-kind=fans]{--q:#7640ba}
 .fan-shortcut,.fans-text{font-style:normal;color:#6831af;font-weight:700}
 .fan-shortcut{font-size:12px;gap:6px;line-height:1.5;background:#eee4ff;border-radius:8px;padding:6px 10px;margin-top:4px;z-index:1}
-.fan-shortcut svg,.public-stats svg,.platform-intro svg,.flow-box footer svg{width:14px;height:14px;vertical-align:middle}
+.fan-shortcut svg,.public-stats svg,.platform-intro svg{width:14px;height:14px;vertical-align:middle}
 .fan-shortcut[aria-pressed=true]{background:#6d39b7;color:white}
 .key-row{flex-wrap:wrap}
 .field-notes a{color:var(--blue)}
-#queue-map .line-pin{display:flex;flex-direction:column;gap:1px;padding:4px 2px;font-size:11px}
-#queue-map .mini-queue{width:56px;height:18px}
-#queue-map .flow-map{position:absolute;display:block;border-radius:13px;box-shadow:0 5px 18px #102d5533,0 0 0 1px #fff;background:#fff;border:1.5px solid var(--q);padding:9px;pointer-events:auto;z-index:4}
-.flow-map>span,.flow-box header,.flow-box footer,.flow-box header b,.public-stats>div,.platform-intro{display:flex;align-items:center;gap:6px}
-.flow-map>span{font-size:11px;font-weight:650;color:#465e79;margin-bottom:5px}
-.flow-map b{color:var(--q);font-size:13px}
-.flow-map small{margin-left:auto;color:#637895;font-size:10px;font-weight:normal}
-#queue-map .formation,#stall-info .flow-box svg.formation{display:block;width:100%;height:auto}
-.flow-box{margin:12px 0;border-radius:13px;border:1px solid #ccdeef;padding:12px;background:linear-gradient(150deg,#eef6ff,#fff 80%)}
-.flow-box header,.flow-box footer,.platform-intro{justify-content:space-between}
-.flow-box header{font-size:13px;color:#243f67}
-.flow-box small,.flow-box p,.platform-intro p{font-size:12px;line-height:1.6;color:var(--muted)}
-.flow-box small{display:block;font-size:11px}
-.flow-box .formation{margin:9px 0}
-.flow-box footer{margin-top:7px}
-.flow-box footer button,.public-stats button{color:var(--blue);font-size:12px;gap:4px}
+.public-stats>div,.platform-intro{display:flex;align-items:center;gap:6px}
+.platform-intro{justify-content:space-between}
+.platform-intro p{font-size:12px;line-height:1.6;color:var(--muted)}
+.public-stats button{color:var(--blue);font-size:12px;gap:4px}
 .platform-tabs button[aria-pressed=true]{background:#184fc2;color:white}
 .platform-intro{padding:14px;background:#f3f7fc;flex-wrap:wrap;border-radius:12px;font-size:14px}
 .platform-intro a,.public-stats a{color:var(--blue)}
@@ -88,7 +76,7 @@ img.french-thumb{position:absolute;max-width:none;width:235%;height:235%;left:-1
 }
 
 .public-stats a,.platform-intro a{display:inline-flex;align-items:center;gap:3px}
-.flow-box header b svg,#stall-info .public-stats svg:not(.save svg){display:inline-block}
+#stall-info .public-stats svg:not(.save svg){display:inline-block}
 
 .quick #open-search{color:#1558bd}
 .search-guide{font-size:11.5px;color:var(--muted);line-height:1.6}
@@ -103,4 +91,17 @@ img.french-thumb{position:absolute;max-width:none;width:235%;height:235%;left:-1
 .personal-image output:not(:empty){color:#b32d3e;flex-basis:100%}
 
 .queue-view #plan-pin.queue-selected{display:none}
-#queue-map .line-pin span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.field-guide{margin:16px auto 8px;display:flow-root}
+.field-guide h3{font-size:15px;margin:0}
+.field-guide p{font-size:13px;line-height:1.65;color:#425876;margin:7px 0}
+.field-guide footer{display:flex;gap:5px 14px;flex-wrap:wrap;font-size:12px}
+.field-guide footer a{color:var(--blue)}
+.field-guide figure{float:right;width:36%;margin:0 0 5px 14px;color:#627993;font-size:11px;line-height:1.5}
+.field-guide figure img{width:100%;display:block;border-radius:8px;margin-bottom:5px}
+.line-case{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;gap:6px;margin:10px 0}
+.line-case div{display:grid;gap:2px;padding:8px 0;background:#edf3fd;color:#1f559e;border-radius:9px;font-size:13px}
+.line-case div:nth-child(2){border:1px dashed #c0cadb;background:#f8fafc;color:#51647c}
+.line-case div:last-child{background:#e3f7ef;color:#086956}
+.line-case span{font-size:11px}
+@media(max-width:620px){.field-guide figure{width:44%}.line-case{clear:both;padding-top:4px}}

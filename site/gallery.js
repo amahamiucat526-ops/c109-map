@@ -1,12 +1,13 @@
+import {sheetBody,sheetTitle} from './sale-view.js';
 import {html,icon} from './ui.js';
 import {byHall,profileURL} from './guide.js';
 
 export function galleryFor(r){
   const photos=[];
   if(r.myPicture)photos.push({image:r.myPicture,title:'我的摊图 · 本机保存',kind:'personal'});
-  function add(image,title,url,kind=''){
+  function add(image,title,url,kind='',sheet=null){
     if(!image||!/^(\.\/(samples|corp|cos)\/|https:\/\/)/.test(image)||photos.some(p=>p.image===image))return;
-    photos.push({image,title,url,kind});
+    photos.push({image,title,url,kind,sheet});
   }
   for(const p of r.cuts||[])add(p.image,p.title,p.url,p.kind);
   if(r.flagship)add(r.avatar,(r.flagship.kind==='logo'?'':r.flagship.kind==='character'?'角色 · ':'代表商品 · ')+r.flagship.title+'（参考）',r.flagship.url,'brand');
@@ -19,6 +20,12 @@ export function galleryFor(r){
   for(const g of r.guests||[]){
     if(g.look)add(g.look.image,g.name+' · '+g.look.character+' · '+g.look.event,g.look.url,'coser');
     add(g.image,g.name+' · 第三日嘉宾',g.url||g.profile);
+  }
+  const archive=r.sheets||[];
+  for(const sheet of archive)add(sheet.image,sheetTitle(sheet),sheet.url,'archive',sheet);
+  for(const item of r.products||[])if(!r.enterprise&&!item.fromSheet&&['C108','C107'].includes(item.event)&&item.image){
+    const amount=Number.isFinite(item.price)?'会场 ¥'+item.price.toLocaleString('zh-CN'):Number.isFinite(item.shopPrice)?'通販 ¥'+item.shopPrice.toLocaleString('zh-CN'):'价格待核';
+    add(item.image,item.event+' · '+amount+' · '+item.title,item.url,'old-product');
   }
   for(const p of r.previews||[])add(p.image,p.title,p.url,p.type==='profile'?'profile':'work');
   for(const p of r.portfolio)add(p.image,r.enterprise?p.title:'Pixiv · 作者作品（参考）',p.url,r.enterprise?'brand':'work');
@@ -42,14 +49,21 @@ export function mountGallery(host,r){
   function draw(index){
     if(!photos.length){host.ontouchstart=host.ontouchend=null;host.innerHTML=seatCard(r);return}
     const p=photos[index];
+    const set=p.sheet?.items.find(o=>o.kind==='set'&&Number.isFinite(o.price));
+    const stamp=set?'<b class="price-stamp">'+p.sheet.event+' · 套装 ¥'+set.price.toLocaleString('zh-CN')+'</b>':'';
     const url=/^https:\/\//.test(p.url)?p.url:'';
-    host.innerHTML='<div class="hero-frame '+p.kind+(r.label==='A21ab'&&p.kind==='cut'?' frenchletter':'')+'"><button class="hero-main" data-picture="'+html(p.image)+'" data-title="'+html(p.title)+'" data-ref="'+html(url)+'"><img src="'+html(p.image)+'" referrerpolicy="no-referrer" fetchpriority="high" alt="'+html(p.title)+'"><span>'+icon('expand')+'</span></button>'+
+    host.innerHTML='<div class="hero-frame '+p.kind+(r.label==='A21ab'&&p.kind==='cut'?' frenchletter':'')+'"><button class="hero-main" data-picture="'+html(p.image)+'" data-title="'+html(p.title)+'" data-ref="'+html(url)+'"><img src="'+html(p.image)+'" referrerpolicy="no-referrer" fetchpriority="high" alt="'+html(p.title)+'"><span>'+icon('expand')+'</span></button>'+stamp+
       (photos.length>1?'<button data-slide="-1" aria-label="上一张">'+icon('back')+'</button><button data-slide="1" aria-label="下一张">'+icon('arrow')+'</button>':'')+'</div>'+
-      '<div class="hero-caption">'+(url?'<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(p.title)+' ↗</a>':'<span>'+html(p.title)+'</span>')+
-      '<b>'+(index+1)+' / '+photos.length+'</b></div>';
+      '<div class="hero-caption">'+(p.sheet||p.kind==='old-product'?'<span>'+html(p.title)+'</span>':url?'<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(p.title)+' ↗</a>':'<span>'+html(p.title)+'</span>')+
+      '<b>'+(index+1)+' / '+photos.length+'</b></div>'+(p.sheet?sheetBody(p.sheet):'');
     const img=host.querySelector('img');
     function failed(){
       if(!host.contains(img))return;
+      if(p.sheet){
+        img.hidden=true;
+        host.querySelector('.hero-main').insertAdjacentHTML('afterbegin','<small>预览暂不可用，价格明细见下方</small>');
+        return;
+      }
       photos.splice(index,1);draw(index%Math.max(1,photos.length));
     }
     img.onerror=failed;

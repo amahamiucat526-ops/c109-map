@@ -36,7 +36,7 @@ dialog{box-shadow:0 18px 90px #071e462b}
 #filters{position:relative;z-index:2;min-height:0;max-height:60dvh}
 .explore-tabs button{min-width:0}
 .explore-tabs [data-section="queues"][aria-pressed=true]{color:var(--fire)}
-.facet-query,.facet-top,.facet-meta,.facet-picked,.facet-panel>div,.map-matches,.key-row,.q-intro>div,.q-row,.q-side h3,.q-source>div,.forecast-head,.q-bottom,.q-timeline,.hero-caption,.theme-basis a{display:flex;align-items:center}
+.facet-query,.facet-top,.facet-meta,.facet-picked,.facet-panel>div,.map-matches,.key-row,.q-intro>div,.q-row,.q-side h3,.q-source>div,.record-head,.q-bottom,.q-timeline,.hero-caption,.theme-basis a{display:flex;align-items:center}
 .facet-query{gap:9px}
 .facet-query .search{flex:1}
 .facet-query select{width:32%}
@@ -70,8 +70,7 @@ dialog{box-shadow:0 18px 90px #071e462b}
 .plan-actions{flex-wrap:wrap;gap:8px}
 .plan-q{color:#bc453b}
 /* Queue map. Leaders point to the booth. */
-[data-kind=high]{--q:#ce3341}
-[data-kind=mid]{--q:#b75b06}
+[data-kind=history]{--q:#13796b}
 [data-kind=rule],[data-kind=note]{--q:#2262c8}
 [data-kind=none]{--q:#576e89}
 #queue-map,.q-lines{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -85,7 +84,7 @@ dialog{box-shadow:0 18px 90px #071e462b}
 .q-dot.current{width:17px;height:17px;box-shadow:0 0 0 9px color-mix(in srgb,var(--q) 24%,transparent),0 0 0 18px color-mix(in srgb,var(--q) 12%,transparent);z-index:1}
 .q-dot.current:after{content:"";position:absolute;inset:-16px;border-radius:50%;border:1.8px dashed var(--q)}
 .q-pin{border:1.5px solid color-mix(in srgb,var(--q) 70%,white);box-shadow:0 2px 8px #19346129,0 0 0 1px white;color:var(--q);font-size:12px;background:white;gap:5px;border-radius:10px;font-weight:750;line-height:1.22}
-.q-pin:is(:hover,.current,[data-kind=high]){background:var(--q);color:white;border-color:white;z-index:2}
+.q-pin:is(:hover,.current){background:var(--q);color:white;border-color:white;z-index:2}
 .q-pin.current{box-shadow:0 3px 10px #162f5440,0 0 0 2px var(--q)}
 .q-pin svg{width:16px;height:16px}
 .q-pin small{display:block;font-size:10.5px;font-weight:500}
@@ -112,18 +111,18 @@ dialog{box-shadow:0 18px 90px #071e462b}
 .q-side .q-row{gap:9px;font-size:13px}
 .q-side .q-code{min-width:68px}
 .q-other{font-size:12px;color:var(--blue)}
-.forecast{background:color-mix(in srgb,var(--q) 6%,white);border:1px solid color-mix(in srgb,var(--q) 16%,white);border-radius:14px;padding:12px 13px;margin:10px 0;font-size:12px;color:#334966}
-.forecast-head{gap:6px;color:var(--q)}
-.forecast-head b{font-size:14px}
-.forecast-head span{margin-left:auto;font-size:11px}
-.forecast p{margin:5px 0 0;line-height:1.65}
+.queue-record{background:color-mix(in srgb,var(--q) 6%,white);border:1px solid color-mix(in srgb,var(--q) 16%,white);border-radius:14px;padding:12px 13px;margin:10px 0;font-size:12px;color:#334966}
+.record-head{gap:6px;color:var(--q)}
+.record-head b{font-size:14px}
+.record-head span{margin-left:auto;font-size:11px}
+.queue-record p{margin:5px 0 0;line-height:1.65}
 .q-source{margin:10px 0 3px}
 .q-source>div{font-size:11px}
 .q-source a,.theme-basis a,.theme-basis button,.q-bottom button{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--blue)}
 .q-source p{margin:1px 0 0}
 .q-bottom{border-top:1px solid #728ab426;margin-top:8px;padding-top:8px}
-.forecast>small{display:block;color:var(--muted);margin-top:7px;font-size:11px}
-.forecast summary,.theme-basis summary{font-size:12px;cursor:pointer;color:var(--blue);margin-top:8px}
+.queue-record>small{display:block;color:var(--muted);margin-top:7px;font-size:11px}
+.queue-record summary,.theme-basis summary{font-size:12px;cursor:pointer;color:var(--blue);margin-top:8px}
 .q-timeline{margin-top:9px;align-items:flex-start;gap:5px;flex-wrap:wrap}
 .q-timeline span{border-top:2px solid var(--q);display:grid;flex:1;font-size:11px;padding:5px 2px;min-width:55px}
 .q-timeline b{color:var(--q);font-size:14px}
@@ -194,7 +193,7 @@ dialog{box-shadow:0 18px 90px #071e462b}
   .hero-frame{height:clamp(125px,21dvh,195px)}
   .hero-frame.work{max-height:21dvh;width:100%}
   .seat-card{height:100px}
-  .forecast{padding:10px 12px;margin:8px 0}
+  .queue-record{padding:10px 12px;margin:8px 0}
   .q-intro{padding:12px}
   .profile-head h3{margin:1px 0 2px;font-size:18px}
   .profile-head p,.profile-head span{font-size:11.5px}
@@ -217,7 +216,7 @@ dialog{box-shadow:0 18px 90px #071e462b}
   .hero-frame{max-height:125px}
 }
 
-.filter-extras,.matched-topics,.wait-form>div{display:flex;align-items:center;gap:14px}
+.filter-extras,.matched-topics{display:flex;align-items:center;gap:14px}
 .filter-extras{flex-wrap:wrap;gap:5px 15px}
 .filter-extras .menu-only{white-space:nowrap}
 .matched-topics{gap:4px;flex-wrap:wrap}
@@ -225,15 +224,6 @@ dialog{box-shadow:0 18px 90px #071e462b}
 .matched-topics .ips{background:#e8f0ff;color:#144eb4}
 .matched-topics .themes{background:#e7f6f3;color:#12675d}
 .matched-topics .tags{background:#f4effb;color:#6944a3}
-.wait-form>div{gap:5px;margin:7px 0}
-.wait-form label{flex:1;min-width:0;font-size:11px}
-.wait-form input{width:100%;background:#fff;border-radius:6px;border:1px solid #c6d5e8;padding:7px 6px;display:block;margin-top:4px;font-size:14px}
-.wait-form small{display:block;line-height:1.6;font-size:11px}
-.wait-form output{display:block;color:#136859;font-size:14px;font-weight:700}
-.wait-form output:not(:empty){margin:6px 0}
-#queue-map .q-dot:not(.current)[data-kind=mid]{background:#ff9739;border:1.7px solid white;box-shadow:0 0 0 3px #ff982a40,0 1px 4px #793b1980}
-#queue-map .q-dot[data-kind=high]:not(.current){width:15px;height:15px;box-shadow:0 0 0 5px #db334637,0 0 0 10px #db334617}
-#queue-map .q-pin[data-kind=mid]:not(.current):not(:hover){color:#97430c;border-color:#de8c42}
 #queue-map .q-pin.current{border-radius:14px;font-size:13px}
 #queue-map .q-pin.current small{letter-spacing:.5px}
 .hero-frame:has(.hero-main img){background-color:#f1f5fa}
@@ -261,7 +251,6 @@ dialog{box-shadow:0 18px 90px #071e462b}
  #results .q-intro img{right:1%;max-width:44%}
 }
 
-#queue-map .q-dot[data-kind=high]{z-index:1}
 #queue-map .q-dot.current{z-index:2}
 #queue-map .q-pin.current{z-index:3}
 @media(min-height:675px){

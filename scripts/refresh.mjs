@@ -94,10 +94,17 @@ async function update(name) {
     try {
       const url = 'https://comicmarket-labo.com/data/gallery/' + name + '.json';
       const response = await fetch(url, {
-        headers: {Accept: 'application/json'},
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'C109Map/1.0 (+https://github.com/amahamiucat526-ops/c109-map)'
+        },
         redirect: 'error',
         signal: AbortSignal.timeout(20000),
       });
+      if ([401,403,404,429].includes(response.status)) {
+        console.warn(name, 'HTTP', response.status, 'using the saved catalogue without retrying');
+        return null;
+      }
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const result = parseGroup(name, (await response.json()).rows);
       console.log(name, result.count, 'booths,', result.menus, 'menus,', result.works, 'works');

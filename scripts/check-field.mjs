@@ -1,7 +1,8 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync,existsSync} from 'node:fs';
-import {byLabel,byHall,guide,loadCatalog,records} from '../site/guide.js';
-import {drawPicks,pickModes} from '../site/picks.js';
+import {byLabel,byHall,guide,loadCatalog,records,rankOrder} from '../site/guide.js';
+import {drawPicks,pickModes,pickCandidates} from '../site/picks.js';
+import {bestPlace,config,defaults,measure,presets,rangeText,recalculate,validConfig} from '../site/scoring.js';
 import {xAccounts,xHandle,profilePath,identity,brandAccounts} from '../site/x-avatars.js';
 import {portraits} from '../site/x-portraits.js';
 import {galleryFor} from '../site/gallery.js';
@@ -90,3 +91,77 @@ for(const [mode] of pickModes){
   assert.equal(second.length,5);
   assert.equal(new Set([...first,...second].map(r=>r.key)).size,10);
 }
+
+// Independently reproduce the original percentiles, including ties and the sales tiebreak.
+const market=records.filter(r=>r.metrics);
+const original=new Map(market.map(r=>[r,0]));
+for(const [field,weight] of [['sales',.5],['favorites',.3],['best',.2]]){
+  const values=market.map(r=>r.metrics[field]).sort((a,b)=>a-b);
+  for(const r of market){
+    const percentile=weight*values.indexOf(r.metrics[field])*100/(values.length-1);
+    original.set(r,original.get(r)+percentile);
+  }
+}
+const scored=()=>records.filter(r=>r.score!=null).sort(rankOrder);
+assert.equal(market.length,2615);
+market.sort((a,b)=>original.get(b)-original.get(a)||b.metrics.sales-a.metrics.sales||a.key.localeCompare(b.key));
+assert.deepEqual(scored().map(r=>r.key),market.map(r=>r.key));
+for(const [r,raw] of original){
+  assert.equal(r.scoreRaw,raw,r.label);
+  assert.equal(r.score,Math.round(raw),r.label);
+}
+
+// Recalculate in memory only, without saving browser preferences.
+const preset=name=>({...defaults(),weights:presets[name]});
+const zero={...defaults(),weights:defaults().weights.fill(0)};
+assert(!validConfig(zero));
+assert.throws(()=>recalculate(records,zero));
+assert.deepEqual(config,defaults());
+for(const [name,size] of [['综合',3023],['粉丝榜',604],['漫画年榜',49],['新刊榜',314]]){
+  recalculate(records,preset(name));
+  const list=scored();
+  assert.equal(list.length,size,name);
+  assert(list.every(r=>!r.enterprise&&r.score>=0&&r.score<=100));
+  if(name==='粉丝榜'){
+    assert.equal(new Set(list.map(r=>r.audience.handle.toLowerCase())).size,604);
+    assert(list.every((r,i)=>!i||list[i-1].audience.followers>=r.audience.followers));
+  }
+}
+const multi=byLabel.get('ア02ab');
+assert.equal(bestPlace(multi,'annual').period,'2022');
+assert.equal(bestPlace(multi,'annual','2024').low,3);
+assert.equal(bestPlace(multi,'event').period,'C106');
+recalculate(records,{...preset('新刊榜'),event:'C108'});
+assert.equal(scored().length,145);
+assert.equal(multi.score,95);
+const banded=byLabel.get('ア04ab');
+recalculate(records,{...preset('漫画年榜'),annual:'2023'});
+assert.equal(scored().length,13);
+assert.equal(rangeText(bestPlace(banded,'annual','2023')),'11–20');
+assert.equal(banded.scoreRaw,71); // The midpoint of 11–20 on a top-50 list.
+assert.equal(measure(byLabel.get('ア03ab'),{...config,annual:'2025'}),null);
+
+// Missing inputs are excluded from the denominator, not counted as zero.
+const mixed={...defaults(),weights:[10,0,0,30,60,0]};
+const sample=measure({standing:{sales:[1,5],followers:[4,5]}},mixed,true);
+assert.deepEqual(sample.parts.map(p=>p.percent),[25,75]);
+assert.equal(sample.raw,65);
+assert.equal(measure({standing:{}},mixed),null);
+
+// Exact endpoints, no scores, and pools smaller than two full batches.
+recalculate(records,preset('粉丝榜'));
+assert.equal(pickCandidates('all',{min:0,max:100}).length,604);
+assert.deepEqual(drawPicks('company',[],{min:0,max:100}),[]);
+for(const [min,max] of [[0,0],[100,100],[1,1],[90,100]]){
+  const range={min,max};
+  const eligible=records.filter(r=>r.score!=null&&r.score>=min&&r.score<=max);
+  const first=drawPicks('circle',[],range),second=drawPicks('circle',first,range);
+  assert(eligible.length>0);
+  for(const batch of [first,second]){
+    assert.equal(batch.length,Math.min(5,eligible.length));
+    assert.equal(new Set(batch).size,batch.length);
+    assert(batch.every(r=>eligible.includes(r)));
+  }
+  assert.equal(new Set([...first,...second]).size,Math.min(10,eligible.length));
+}
+recalculate(records,defaults());

@@ -2,6 +2,7 @@
 // Big Sight Facility_all_page.pdf pp. 3–6, 17–22 and E_E1/E_E7/E_E8 floor plans.
 // The stepped roof folds follow the GSI aerial view. The lattice, finishes and
 // lighting are a visual reconstruction, not structural or building-services data.
+import {bridges,landing,spine} from './east-plan.js';
 import {escalator} from './escalator.js';
 const pi=Math.PI;
 const concrete='#c0c8c9', plaster='#edf0ed', metal='#f4f6f1', post='#adb8bc';
@@ -148,7 +149,9 @@ export function buildEast(kit){
     for(const z of [near,far]){
       const q=z===near?s:-s;
       g.box(c,13.4,z,w,14,.78,closed?'#abb6bb':'#c6cecb');
-      g.box(c,11.85,z+q*1.22,w-.5,.42,2.45,graphite);
+      // The fascia ends at the sign pier instead of passing through the lettering.
+      const half=(w-.5-7.4)/2;
+      for(const d of [-1,1])g.box(c+d*(3.7+half/2),11.85,z+q*1.22,half,.42,2.45,graphite);
       g.box(c,9.05,z+q*.88,w-.5,4.95,1.83,post);
       g.box(c,9,z+q*1.85,7.4,11.7,.58,section);
       if(!closed){
@@ -157,7 +160,7 @@ export function buildEast(kit){
           g.box(x,8.15,z+q*1.93,.51,1.22,.16,frame);
           for(const shift of [-.46,.46])g.box(x+shift,10.26,z+q*1.93,.56,.61,.19,graphite);
         }
-        g.sign(signs[id],c,12.3,z+q*2.18,6.25,3.7,q>0?0:pi,'#f5f5ed',graphite);
+        g.sign(signs[id],c,12.3,z+q*2.2,6.25,3.7,q>0?0:pi,'#f5f5ed',graphite);
       }
       for(const x of [x0+1.25,x1-1.25])g.box(x,12.3,z+1.25*q,2.45,10.6,2.45,post);
     }
@@ -212,52 +215,113 @@ export function buildEast(kit){
       for(let x=7;x<327;x+=12)g.column(x,3.36,5.2*s,.39,6.72,post);
     }
     for(let x=0;x<328;x+=6)g.box(x,.013,0,.07,.02,23.1,post);
-    for(let i=0;i<6;i++){
-      const facing=i%2?-1:1;
-      escalators(34+i*48-facing*16.4,facing*8,facing);
-    }
+    for(const {head,s} of bridges)escalators(head-13.4*s,s*8,s);
     // The last pair rises in the opposite lane to the preceding return flight.
     escalators(289,8,1);
     g.layer(2);
-    // Entrance plaza, narrow moving-walkway spine and cross-bridges over
-    // alternating voids. The NW bridge meets the separate link at [10,-15].
-    strip(-17,18,-17,21,7,.72,plaster);
-    strip(18,321,-3.25,3.25,7,.72,plaster);
-    for(let x=16;x<318;x+=4)
-      for(const z of [-.97,.97])g.box(x,7.013,z,.3,.024,.22,post);
+    // Open arrival plaza. The diagonal bridge used to finish in the
+    // back of FamilyMart. Fill its outside corner and join both parapets.
+    const {lip,left:mouth,backX,backZ,right:corner}=landing;
+    strip(-17,18,-lip,21,7,.72,plaster);
+    const wedge=[[corner,-lip],[backX,backZ],[18,backZ],[18,-lip]];
+    g.slab(wedge,7,.72,plaster);
+    strip(18,48,-22,-18,7,.72,plaster);
+    strip(18,321,-spine,spine,7,.72,plaster);
+    // Close the exterior edge above the diagonal seam, without adding
+    // any cross-wall between the link and the pedestrian route.
+    g.layer(2,'shell');
+    g.box((backX+18)/2,9.25,backZ,18-backX,4.5,.16,smoke);
+    g.box(18,9.25,(backZ-22)/2,.16,4.5,-22-backZ,smoke);
+    for(const [x,z] of [[backX,backZ],[18,backZ],[18,-22]])g.box(x,9.2,z,.18,4.4,.18,metal);
+    g.box(33,9.25,-22,30,4.5,.2,post);
+    for(let x=18;x<=48;x+=3)g.box(x,9.2,-21.88,.13,4.4,.15,metal);
+    g.box((mouth+corner)/2,11.55,-lip,corner-mouth,.44,.55,metal);
+    g.box((-16+mouth)/2,9.25,-lip,16+mouth,4.5,.22,post);
+    g.box(-8,9.25,lip,16,4.5,.22,smoke);
+    for(let x=-16;x<=0;x+=4)g.box(x,9.25,lip,.17,4.5,.32,metal);
+    g.layer(2,'roof');
+    // The link ceiling is higher than the soffit over the corner.
+    for(const [y,h,c] of [[11.48,.37,metal],[11.85,1.8,post],[13.65,.32,metal]])
+      edge([corner,-lip],[backX,backZ],y,h,.26,c);
+    g.slab(wedge,11.84,.47,concrete);
+    strip(18,48,-22,-17.84,11.85,.48,concrete);
+    g.layer(2);
+    // Diamond stone inlays are flush at each open junction. Mark the
+    // pedestrian lane with paired dark tiles as in the venue photograph.
+    for(const {x} of bridges){
+      g.box(x,7.004,0,9.3,.012,12,'#d8cbb7');
+      for(const s of [-1,1])g.box(x,7.014,0,12.8,.01,.56,plaster,s*pi/4);
+      g.box(x,7.022,0,1.17,.01,1.17,frame,pi/4);
+      g.box(x,7.03,0,.88,.009,.88,'#8c9694',pi/4);
+    }
+    for(let x=18;x<299;x+=2){
+      if(bridges.some(b=>x>b.left&&x<b.right))continue;
+      for(const z of [-1.25,1.25])g.box(x,7.012,z,.17,.024,.17,post);
+    }
+    function endRail(x,s,a=spine,b=12){
+      const z=(a+b)*s/2;
+      g.box(x,7.54,z,.082,1.07,b-a,smoke);
+      g.box(x,8.09,z,.1,.1,b-a,frame);
+      for(let t=a;t<b;t+=2.8)g.box(x,7.54,t*s,.06,1.08,.06,section);
+    }
+    function belt(start,end,s){
+      // A complete moving walk between adjacent landings. Even the
+      // curved handrail returns stop short of the crossing.
+      const z=2.73*s;
+      strip(start,end,s*1.965,s*3.495,7.065,.08,'#788389');
+      for(let n=start+.6;n<end-.4;n+=.8)g.box(n,7.069,z,.021,.012,1.37,frame);
+      for(const t of [-1,1]){
+        const edgeZ=z+t*.764;
+        g.box((start+end)/2,7.17,edgeZ,end-start,.31,.12,frame);
+        g.box((start+end)/2,7.622,edgeZ,end-start,.65,.059,'glass:#b9d1d5');
+        g.box((start+end)/2,7.976,edgeZ,end-start,.073,.088,'#3b4e51');
+        for(const [a,dir] of [[start,-1],[end,1]]){
+          const arc=k=>[a+dir*.35*Math.sin(k*pi/8),7.625+.35*Math.cos(k*pi/8),edgeZ];
+          for(let k=0;k<8;k++)g.beam(arc(k),arc(k+1),.08,'#3b4e51');
+        }
+      }
+      for(const a of [start,end]){
+        g.box(a,7.037,z,.71,.08,1.4,post);
+        g.box(a,7.084,z,.097,.015,1.375,'#f1bd4f');
+      }
+    }
+    function bench(x,z){
+      g.box(x,7.405,z,4.7,.132,.72,'#ba9168');
+      for(const a of [-1.86,1.86])g.box(x+a,7.19,z,.25,.38,.69,section);
+    }
     for(const s of [-1,1]){
       strip(0,303,12*s,18*s,7,.74,plaster);
-      for(let j=0;j<3;j++){
-        const start=17+j*96;
-        const end=start+85;
-        // Glass-sided horizontal travelators, with break points at the crossings.
-        strip(start,end,s*1.46,s*2.86,7.1,.1,'#798990');
-        rail(start,end,1.49*s,7.1);
-        rail(start,end,2.84*s,7.1);
-        for(let n=start+1;n<end;n+=2)g.box(n,7.12,2.16*s,.035,.08,1.24,post);
+      // Guard the exposed edges only. All six transverse routes, including
+      // the arrival landing, are clear on both sides of the central path.
+      endRail(18,s);
+      let last=18;
+      for(const [i,{x,left,right,s:flight}] of bridges.entries()){
+        strip(left,right,spine*s,12*s,7,.72,'#dbdfdc');
+        rail(last,left,s*12,7);
+        const start=i===1?left-25:last+.6;
+        if(i)belt(start,left-.6,s);
+        rail(last,i?start:left,s*(spine-.055),7);
+        if(i)rail(left-.6,left,s*(spine-.055),7);
+        for(const [k,d] of [[left,-1],[right,1]]){
+          if(s===flight&&d===-flight){
+            endRail(k,s,spine,6.11);
+            endRail(k,s,9.89,12);
+          }else endRail(k,s);
+        }
+        if(s===flight){
+          const id=s>0?1+Math.floor(i/2):4+Math.floor(i/2);
+          const base=x+s*3.88;
+          g.box(base,9.2,12.87*s,1.40,4.4,.71,graphite);
+          g.box(base,11.48,12.87*s,1.4,.19,.71,red);
+          g.sign(signs[id],base,10.25,12.455*s,1.38,1.08,s>0?pi:0,graphite);
+          for(const d of [-1,1])g.sign(signs[id],base+.71*d,10.38,12.87*s,.69,.72,pi/2*d,graphite);
+        }
+        for(const t of [9,21,32])if(x+t<300)bench(x+t,12.89*s);
+        last=right;
       }
-      for(let i=0;i<6;i++){
-        const x=34+i*48;
-        strip(x-3,x+3,3.25*s,12*s,7,.72,'#dbdfdc');
-        rail(x+3,Math.min(x+45,300),s*12,7);
-        for(const t of [-1,1]){
-          const k=x+t*3;
-          if(s===(i%2?-1:1)&&t===-s)continue;
-          g.box(k,7.54,7.6*s,.08,1.07,8.8,smoke);
-          g.box(k,8.09,7.6*s,.12,.12,8.8,frame);
-        }
-        // Dark red-lined wayfinding pylons and long low benches.
-        const id=s>0?1+Math.floor(i/2):4+Math.floor(i/2);
-        if(i%2===(s>0?0:1)){
-          g.box(x,9.2,12.87*s,1.52,4.4,.71,graphite);
-          g.box(x,11.48,12.87*s,1.52,.19,.71,red);
-          g.sign(signs[id],x,10.25,12.49*s,1.48,1.08,s>0?pi:0,graphite);
-        }
-        for(const t of [9,21,32]){
-          g.box(x+t,7.35,12.89*s,4.7,.37,.85,'#bd9879');
-          for(const a of [-1.86,1.86])g.box(x+t+a,7.12,12.89*s,.25,.24,.69,section);
-        }
-      }
+      rail(last,300,12*s,7);
+      rail(last,300,(spine-.055)*s,7);
+      for(const x of [282,289,296])bench(x,3.1*s);
       for(let i=0;i<3;i++){
         const x0=bounds[i]+(s<0?48:0),x1=bounds[i+1]+(s<0?48:0);
         const x=(x0+x1)/2,w=x1-x0;
@@ -273,18 +337,22 @@ export function buildEast(kit){
       }
       // Curved flanks and regularly spaced concrete posts at the shops.
       for(let x=1;x<=298;x+=8){
+        if(s===-1&&(x<corner+1||Math.abs(x-29)<6.5))continue;
         g.column(x,9.1,17.72*s,.35,4.2,post,8);
         g.box(x,11.3,17.85*s,7.9,.44,1.76,post);
       }
     }
     // The east end of the gallery wraps around the last inclined run. The
     // original rectangular floor intersected the final 2.4 m of moving steps.
-    strip(300,323,-12,-3.25,7,.73,plaster);
-    strip(321,323,-3.25,3.25,7,.73,plaster);
-    strip(302.4,323,3.25,12,7,.73,plaster);
-    for(const [a,b] of [[3.25,5.94],[10.06,12]]){
+    endRail(300,-1);
+    endRail(300,1,spine,5.94);
+    endRail(300,1,10.06,12);
+    strip(300,323,-12,-spine,7,.73,plaster);
+    strip(321,323,-spine,spine,7,.73,plaster);
+    strip(302.4,323,spine,12,7,.73,plaster);
+    for(const [a,b] of [[spine,5.94],[10.06,12]]){
       strip(300,302.4,a,b,7,.73,plaster);
-      rail(300,302.4,a===3.25?b:a,7);
+      rail(300,302.4,a===spine?b:a,7);
     }
     for(const s of [-1,1]){
       g.layer(2,'shell');

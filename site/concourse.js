@@ -1,3 +1,4 @@
+import {eastLink,landing} from './east-plan.js';
 import {u11Bridge} from './approach.js';
 import {pitch as m} from './architecture.js';
 import {escalator} from './escalator.js';
@@ -30,7 +31,9 @@ function passage(kit,a,b,width,type,bridge){
     box(0,5.85,z,width,.85,1.35,steel);
   }
   layer(2);
-  box(0,6.62,0,width,.76,L,open?'#dbd9d2':type==='south'?'#e4e4df':tile);
+  const east=type==='east';
+  // Keep the level landing on top where the two floor plates overlap.
+  box(0,east?6.608:6.62,0,width,.76,L,open?'#dbd9d2':type==='south'?'#e4e4df':tile);
   box(0,6.22,0,width+.1,.18,L,steel);
   for(const s of [-1,1]){
     const x=s*outer;
@@ -39,7 +42,7 @@ function passage(kit,a,b,width,type,bridge){
     const north=type==='north'&&a[0]===865;
     // The east link and diagonal U11 bridge start inside adjoining decks.
     // Stop each handrail at the adjoining parapet or ramp.
-    const overlap=north&&s>0?14.27:bridge&&s<0?overlapX*Math.SQRT2+outer:0;
+    const overlap=east&&s>0?landing.overlap:north&&s>0?14.27:bridge&&s<0?overlapX*Math.SQRT2+outer:0;
     const start=overlap-L/2;
     let opening=north&&s<0?[4.88,9.34]:null;
     if(bridge&&s<0){
@@ -79,7 +82,16 @@ function passage(kit,a,b,width,type,bridge){
       }
       layer(2);
     }
-    if(type==='south'||type==='east'){
+    if(east){
+      // The photographed connecting bridge has a clear centre and
+      // diagonal steel frames along the glazed edges (img-index-58.jpg).
+      layer(2,'shell');
+      const count=Math.ceil((L/2-start)/4.6);
+      const edge=i=>[s*(outer-.56),i%2?13.85:7.22,start+(L/2-start)*i/count];
+      for(let i=0;i<count;i++)beam(edge(i),edge(i+1),.42,'#466773',.32);
+      layer(2);
+    }
+    if(type==='south'){
       const x=s*1.12,len=L-10;
       box(x,7.04,0,2,.12,len,'#495656');
       for(const t of [-1,1]){
@@ -88,6 +100,15 @@ function passage(kit,a,b,width,type,bridge){
       }
       for(let i=0;i<Math.floor(len);i++)box(x,7.12,i-len/2+.6,1.6,.018,.038,steel);
       for(const end of [-1,1])box(x,7.14,(len/2-.2)*end,1.8,.025,.18,'#ffd352');
+    }
+  }
+  if(east){
+    for(let z=-L/2+landing.overlap+1;z<L/2-2;z+=6){
+      box(0,6.993,z,width-.4,.01,.088,'#899491');
+      for(const s of [-1,1]){
+        box(7.6*s,6.996,z,.5,.016,.18,steel);
+        box(7.6*s,7.006,z,.41,.009,.12,'#fff5ca');
+      }
     }
   }
   if(open)return;
@@ -231,7 +252,7 @@ function hall(kit){
 }
 export function buildConcourse(kit){
   hall(kit);
-  passage(kit,[782,833],[870,883],22,'east');
+  passage(kit,eastLink.from,eastLink.to,eastLink.width,'east');
   passage(kit,[865,888],[918,835],28,'north');
   passage(kit,[973,789],[1021,740],15,'north');
   passage(kit,[1168,797],[1175,772],13,'deck');

@@ -334,7 +334,7 @@ function entryPoint(){
   if(hash.startsWith('food=')){openShop(shopPins.findIndex(p=>p.number===hash.slice(5)));return}
   if(hash==='stalls'){openPlaces('stalls','food');return}
   if(hash==='guide3d'){play3D('guide',5);return}
-  const spot=new Map([['expo3d',3],['cafe3d',6],['wall3d',1]]);
+  const spot=new Map([['expo3d',3],['cafe3d',6],['wall3d',1],['galleria3d',8],['bridge3d',18],['east2sign3d',19]]);
   if(spot.has(hash)){ui.food=false;play3D('stop',spot.get(hash));return}
   if(!ready)return;
   if(hash==='random')openCatalog('random');

@@ -29,7 +29,8 @@ const frames=[
   [east(189,-16.5),pi,7,1.43],
   // Leave the 3F landing clear along the entire storefront.
   [east(314.9,0),pi/2,16.2,6.9],
-  [east(11,-15.9),pi,11.8,4.9],
+  // East 4 side of the concourse, clear of the diagonal bridge mouth.
+  [east(29,-16.45),pi,11.8,4.9],
   [core(49,-14.4),0,15.6,4.85],
   [[1149.5,530],pi/2,8.1,3.9],
   [[1131,540.25],0,10.9,1.1],

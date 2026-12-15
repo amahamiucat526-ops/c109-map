@@ -2,7 +2,8 @@ import * as T from './three-lib.js';
 import {exhibitionFront} from './expo-model.js';
 import {frames,facing,placement} from './booth-model.js';
 import {LAYOUTS,halls} from './atlas.js';
-import {sitePoint} from './architecture.js';
+import {sitePoint,pitch} from './architecture.js';
+import {bridges} from './east-plan.js';
 
 // Winter crowd. All pieces share a single indexed mesh per outfit and LOD.
 // Coordinates are in metres, +Z is forward, Y=0 is the sole of the shoe.
@@ -365,13 +366,14 @@ export function visitors(scene,nav){
     }
   }
   for(const row of [[1058,664,1058,708,0,31,104],[1020,685,1096,685,0,13,62],
-    [1059,941,1059,849,7,20,98],[906,816,1160,816,7,18,205],[787,816,482,816,7,2.1,126],
+    [1059,941,1059,849,7,20,98],[906,816,1160,816,7,18,205],[787,816,482,816,7,2.8,96],
     [790,816,466,816,0,8,142],[871,880,787,834,7,9,76],[1171,764,1171,562,7,4,79],
     [888,909,928,869,0,4.6,23],[1059,1035,1059,939,7,13,73],
     [1025,1360,1025,1219,0,6,98],[951,1416,951,1291,0,8,78],[951,1381,1009,1381,0,4,36],
     [830,1341,830,1025,0,4,110],[1197,1012,1108,923,7,8,53],[1198,1012,1227,1010,7,6,14],[1099,1145,1099,1035,0,4,21],[807,1024,299,1024,0,4,128],
     [1124,517,1124,368,17,61,487],[974,642,1102,638,17,57,328],[993,645,993,735,17,43,281],
     [1020,683,1020,706,17,7,21],[365,869,397,942,0,36,183],[632,777,632,704,0,50,133]])lane(...row);
+  for(const {x} of bridges)lane(793-x/pitch,816-14/pitch,793-x/pitch,816+14/pitch,7,4.75,7);
   for(const a of fixed){
     const k=Math.floor(a.p.x/32)*1000+Math.floor(a.p.z/32);
     (zones[k]??=[]).push(a);

@@ -1,3 +1,4 @@
+import {diningPins} from './shop-layer.js';
 import {eventFood,eventStops} from './event-food.js';
 import {records,selected,fold} from './guide.js';
 import {frames,placement,facing} from './booth-model.js';
@@ -35,7 +36,7 @@ export function makeDirections(nav,spots,foot,begin){
   const tabs=[...$('dest-tabs').children],solve=navigatorFor(nav);
   const places=[...spots,...more].map(([name,f,x,z,h,tx,tz,ty],i)=>({
     name,sub:f,p:sitePoint(x,z,h==null?f==='1F'?0:17:h-1.66),
-    face:tx==null?null:sitePoint(tx,tz,ty),category:i>=18&&i<spots.length?2:i>=15&&i<=17?3:1,
+    face:tx==null?null:sitePoint(tx,tz,ty),category:i>=spots.length-diningPins.length&&i<spots.length?2:i>=15&&i<=17?3:1,
     linked:!['7F','8F'].includes(f)&&name!=='南馆便当',radius:5
   }));
   for(const [i,d] of eventFood.entries()){

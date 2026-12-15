@@ -1,3 +1,4 @@
+import {eastLink} from './east-plan.js';
 import {makeDirections} from './directions.js';
 import * as T from './three-lib.js';
 import {traceRoute} from './approach.js';
@@ -9,6 +10,28 @@ const focus=el=>{if(!document.querySelector('dialog[open]'))el.focus({preventScr
 const turn=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
 const keys={e:'u',q:'d',w:'f',s:'b',a:'l',d:'r',arrowup:'f',arrowdown:'b',arrowleft:'l',arrowright:'r',shift:'fast'};
 const head=1.66;
+
+// Use the feet in each building's local metres. The east frame faces the
+// opposite way to the site plan. Do not guess a storey from eye height.
+const east=sitePoint(793,816),west=sitePoint(1058,590);
+const link=sitePoint(...eastLink.from),axis=sitePoint(...eastLink.to).sub(link);
+const linkLength=axis.length();
+axis.normalize();
+function locationName(p){
+  const x=east.x-p.x,z=east.z-p.z;
+  if(Math.abs(p.y-7)<.25){
+    if(x>=-16&&x<=323&&Math.abs(z)<=18)return '2F · 东馆中央通道';
+    const u=p.x-link.x,v=p.z-link.z,along=u*axis.x+v*axis.z;
+    if(along>=0&&along<=linkLength&&Math.abs(u*axis.z-v*axis.x)<=eastLink.width/2)return '2F · 东连廊';
+  }
+  if(Math.abs(p.y)<.25){
+    if(x>=0&&x<=281&&z>=27.5&&z<=116.5)return '1F · 东 '+(x<92.5?1:x<188.5?2:3)+' 馆';
+    if(x>=-16&&x<=323&&Math.abs(z)<=12)return '1F · 东馆中央通道';
+    if(x>=365&&x<=Math.min(490,426-(z+13)*64/102)&&z<=-13&&z>=-141)return '1F · 东 7 馆';
+    if(Math.abs(p.x-west.x)<=46&&p.z-west.z>=51&&p.z-west.z<=151)return '1F · 西馆中庭';
+  }
+  return '自由漫游';
+}
 
 // An elevated stripe of chevrons is a guide layer, not part of the site geometry.
 function arrows(track,color,nav){
@@ -49,6 +72,16 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
   let track,routeMesh,distance=0,playing=false,rate=1,offset=0;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const controls=$('walk-controls'),panel=$('trip-panel'),range=$('trip-distance');
+  const spotName=$('spot-name'),position=$('model-position');
+  let pinned=null;
+  function locate(){
+    if(track)return;
+    if(pinned&&foot.distanceToSquared(pinned)<4&&Math.abs(pinned.y-foot.y)<.35)return;
+    pinned=null;
+    const name=flight?'自由漫游':locationName(foot);
+    if(spotName.textContent!==name)spotName.textContent=name;
+    if(position.textContent!=='3D')position.textContent='3D';
+  }
   let incline=0,manual=false,offCourse=false;
   const directions=makeDirections(nav,spots,foot,begin),arrow=$('turn-arrow');
   $('navigate').onclick=()=>{
@@ -61,7 +94,7 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
     playing=false;$('trip-play').textContent='继续';request();
   }
   function cancel(){
-    clear();
+    clear();pinned=null;
     if(routeMesh){
       scene.remove(routeMesh);for(const obj of routeMesh.children){obj.geometry.dispose();obj.material.dispose()}
       routeMesh=null;track=null;playing=false;
@@ -74,6 +107,7 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
     drag=null;stickId=null;joy.style.transform='';stick.classList.remove('moving');
   }
   function view(){
+    locate();
     camera.position.set(foot.x,height+head+bob,foot.z);
     camera.rotation.set(clamp(tilt+incline,-1.5,1.5),dir,0,'YXZ');
     const y=camera.position.y;
@@ -96,11 +130,12 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
   function setSpot(n){
     $('tour-menu').hidden=true;cancel();index=(n+spots.length)%spots.length;enter();
     const [name,f,x,z,h,tx,tz,ty]=spots[index];
-    $('spot-name').textContent=f+' · '+name;
-    $('model-position').textContent=String(index+1).padStart(2,'0')+' / '+spots.length;
+    spotName.textContent=f+' · '+name;
+    position.textContent=String(index+1).padStart(2,'0')+' / '+spots.length;
     foot.copy(sitePoint(x,z,h-head));height=foot.y;bob=0;setFlight(false);
     // Preserve the specified eye height at high overlooks.
     if(Math.abs(h-head-foot.y)>.95){foot.y=h-head;setFlight(true)}
+    pinned=foot.clone();
     height=foot.y;
     const t=sitePoint(tx,tz,ty).sub(foot);
     goalDir=dir=Math.atan2(-t.x,-t.z);
@@ -123,6 +158,7 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
   }
   function begin(path,auto){
     cancel();enter();setFlight(false);controls.hidden=true;panel.hidden=false;
+    position.textContent='导航';
     panel.classList.add('walk-guide');track=path;routeMesh=arrows(track,'#0679e6',nav);scene.add(routeMesh);
     offset=0;range.max=track.length;
     $('trip-from').textContent=track.dest.name;
@@ -172,7 +208,7 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
     cancel();enter();setFlight(false);controls.hidden=true;panel.hidden=false;
     $('trip-close').textContent='返回路线';track=traceRoute(r);routeMesh=arrows(track,r.color,nav);scene.add(routeMesh);
     offset=0;range.max=Math.ceil(track.length);
-    $('model-position').textContent=r.gate==='east'?'东区':'西／南区';
+    position.textContent=r.gate==='east'?'东区':'西／南区';
     $('trip-from').textContent=track.points[0].name;
     $('trip-panel').style.setProperty('--path',r.color);
     seek(0,true);playing=!reduce;$('trip-play').textContent=playing?'暂停':'出发';
@@ -198,25 +234,25 @@ export function makeWalk({scene,canvas,camera,nav,request,on,spots,back}){
   };
   range.oninput=()=>{pause();manual=offCourse=false;offset=0;seek(+range.value,true)};
   $('trip-close').onclick=()=>{
-    const inside=track.dest;
+    const inside=track.dest,arrived=!offCourse&&distance>=range.max-.5;
     cancel();
     if(!inside)back();
     else{
-      $('spot-name').textContent=distance>=range.max-.5?inside.name:'自由漫游';
-      $('model-position').textContent='3D';focus(canvas);request();
+      if(arrived){spotName.textContent=inside.name;pinned=foot.clone()}
+      else locate();
+      position.textContent='3D';focus(canvas);request();
     }
   };
   function takeOver(exit=false){
     if(!track)return;
     if(track.dest&&!exit){manual=true;pause();return}
     const y=foot.y;cancel();foot.y=y;
-    $('spot-name').textContent='自由漫游';
-    $('model-position').textContent='3D';request();
+    locate();request();
   }
   $('walk-fly').onclick=()=>{takeOver(true);setFlight(!flight);focus(canvas);request()};
   $('spot-prev').onclick=()=>setSpot(index-1);
   $('spot-next').onclick=()=>setSpot(index+1);
-  $('spot-name').onclick=()=>{$('tour-menu').hidden=!$('tour-menu').hidden};
+  spotName.onclick=()=>{$('tour-menu').hidden=!$('tour-menu').hidden};
   spots.forEach(([label,floor],n)=>{
     const b=document.createElement('button');
     b.textContent=floor+' · '+label;b.onclick=()=>{setSpot(n);$('tour-menu').hidden=true};

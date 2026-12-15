@@ -56,12 +56,19 @@ export function profilePath(data,h){
   return imagePath.test(path)?path:'';
 }
 async function lookup(h){
-  const response=await fetch('https://api.fxtwitter.com/2/profile/'+h,{
-    referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(5500)
-  });
-  if(response.status===403||response.status===401)return '';
-  if(!response.ok)throw Error('X profile unavailable');
-  return profilePath(await response.json(),h);
+  // One of the two public profile routes can intermittently return 404
+  // for an active account. Never retry a private or mismatched profile.
+  for(const route of ['','2/profile/']){
+    try{
+      const response=await fetch('https://api.fxtwitter.com/'+route+h,{
+        referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(3650)
+      });
+      if(response.status===403||response.status===401)return '';
+      if(response.status===429)break;
+      if(response.ok)return profilePath(await response.json(),h);
+    }catch{ /* Timeout or transient connection failure. */ }
+  }
+  throw Error('X profile unavailable');
 }
 function photo(url){
   return new Promise(resolve=>{
@@ -101,6 +108,8 @@ async function attach(button){
   const h=button.dataset.xFace;
   if(!valid.test(h))return;
   const key=h.toLowerCase();
+  button.title='正在加载 '+label(h);
+  button.setAttribute('aria-label',button.title);
   button.disabled=true;button.setAttribute('aria-busy','true');
   if(!resolved.has(key))resolved.set(key,load(h).catch(()=>null));
   const request=resolved.get(key),result=await request;

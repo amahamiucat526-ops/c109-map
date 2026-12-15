@@ -29,11 +29,11 @@
   <link rel="stylesheet" href="./weights.css?v=1215k1">
   <link rel="stylesheet" href="./food-map.css?v=1215d1">
   <link rel="stylesheet" href="./boards.css?v=1215d1">
-  <link rel="stylesheet" href="./feedback.css?v=1215f1">
-  <link rel="stylesheet" href="./print.css?v=1216a1">
+  <link rel="stylesheet" href="./feedback.css?v=1216h1">
+  <link rel="stylesheet" href="./print.css?v=1216h1">
   <script type="importmap">
     {"imports": {
-      "./insights.js": "./insights.js?v=1215f1",
+      "./insights.js": "./insights.js?v=1216h1",
       "./food-map.js": "./food-map.js?v=1215d1",
       "./indoor-food.js": "./indoor-food.js?v=1215d1",
       "./x-counts.js": "./x-counts.js?v=1215d1",
@@ -85,7 +85,7 @@
       "./sale-data.js": "./sale-data.js?v=1215p1",
       "./location.js": "./location.js?v=1215p1",
       "./shop-layer.js": "./shop-layer.js?v=1215d1",
-      "./discover.js": "./discover.js?v=1216a1",
+      "./discover.js": "./discover.js?v=1216h1",
       "./print.js": "./print.js?v=1216a1",
       "./print-pages.js": "./print-pages.js?v=1216a1",
       "./print-map.js": "./print-map.js?v=1216a1",
@@ -105,7 +105,7 @@
     }}
   </script>
   <script type="module" src="./app.js?v=1215k1"></script>
-  <script type="module" src="./feedback.js?v=1215f1"></script>
+  <script type="module" src="./feedback.js?v=1216h1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -128,7 +128,10 @@
       <button id="open-search" disabled title="模糊搜索 · Ctrl / ⌘ K" aria-label="模糊搜索"><span data-icon="search"></span><span>搜索</span></button>
       <button id="open-explore" title="浏览和排行"><span data-icon="rank"></span>排行</button>
       <button id="open-bag" title="收藏与路线"><span data-icon="heart"></span>收藏<span id="fav-count">0</span></button>
-      <button id="open-feedback" title="反馈与隐私设置" aria-haspopup="dialog" aria-controls="feedback">
+      <button type="button" id="home-pdf" aria-label="下载 PDF" title="下载 PDF" aria-haspopup="dialog" aria-controls="print-panel" disabled>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>下载</span>
+      </button>
+      <button id="open-feedback" title="意见反馈" aria-haspopup="dialog" aria-controls="feedback">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-6 4v-4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><path d="M7 8.5h10M7 12.5h6"/></svg>
         反馈
       </button>
@@ -312,14 +315,10 @@
   <dialog id="photobooks"></dialog>
   <dialog id="feedback" aria-labelledby="feedback-title">
     <div class="source-head">
-      <h2 id="feedback-title">反馈与隐私</h2>
-      <button type="button" class="close" data-close aria-label="关闭反馈与隐私"><span data-icon="close"></span></button>
+      <h2 id="feedback-title">意见反馈</h2>
+      <button type="button" class="close" data-close aria-label="关闭意见反馈"><span data-icon="close"></span></button>
     </div>
-    <div class="feedback-tabs" role="group" aria-label="切换反馈与统计">
-      <button type="button" aria-pressed="true" aria-controls="feedback-entry">意见反馈</button>
-      <button type="button" aria-pressed="false" aria-controls="feedback-settings">统计设置</button>
-    </div>
-    <p id="feedback-unavailable" role="status" hidden>反馈与统计服务暂未接通，请稍后再试。你仍可使用地图和本地收藏。</p>
+    <p id="feedback-unavailable" role="status" hidden>请在正式地图页面提交反馈。你仍可使用地图和本地收藏。</p>
     <div id="feedback-entry">
       <form id="feedback-form">
         <fieldset>
@@ -348,21 +347,6 @@
         <button type="button" class="feedback-primary" data-close>完成</button>
       </div>
     </div>
-    <section id="feedback-settings" aria-label="当前浏览器的统计设置" hidden>
-      <div class="feedback-pref">
-        <label for="stat-visits">匿名访问统计</label>
-        <input type="checkbox" role="switch" id="stat-visits" aria-describedby="stat-visits-info">
-        <p id="stat-visits-info">默认开启。本站用随机浏览器编号统计访客数和打开次数。关闭后会删除这个编号的访问记录。</p>
-      </div>
-      <div class="feedback-pref">
-        <label for="stat-sharing">参与收藏统计</label>
-        <input type="checkbox" role="switch" id="stat-sharing" aria-describedby="stat-sharing-info">
-        <p id="stat-sharing-info">默认关闭。开启后会上传此浏览器收藏的全部摊位编号，并同步后续变化。站长可以按随机编号查看你的收藏列表。关闭后会撤回已上传的列表。</p>
-      </div>
-      <p class="feedback-scope">统计数据保留 90 天。笔记、商品和路线不会上传。关闭统计不会改变本地收藏，也不影响提交反馈。</p>
-      <p id="feedback-sync" role="status"></p>
-      <button type="button" class="feedback-primary" data-close>完成</button>
-    </section>
   </dialog>
   <dialog id="places" aria-labelledby="place-title">
     <div class="place-layout">
@@ -376,7 +360,8 @@
     </div>
     <p>非官方同人活动导览。2026 年 12 月 31 日，东京 Big Sight。2D 总图默认正北朝上，车站用 Google 地图地点坐标定位，按东京当地比例换算米数。建筑、道路与店铺位置参考国土地理院地图、航拍图和场馆分层图绘制。</p><p>3D 参考公开平面图、立面图与场馆照片，以米为单位重建。结构高度、店铺内装、门窗及摊位陈列局部估算。剖面可查看各层，贴地行走会跟随主要扶梯和楼板，飞行可穿过墙体。人群、餐饮陈列与展台造型为模拟。408 张社团展板中，274 张使用作品、公告或既刊图，58 张使用作者头像或主页图，76 张为文字导览。作品图仅供认摊，具体场贩看本届公告。车站步行预览从出站处开始，距离按模型路径估算。模型不代表当天开放情况。入场线表示方向，实际通行以当日现场指引为准。</p>
     <p>社团编号中，ab 表示整桌，a、b 表示分桌。分桌按通道朝向推算左右位置，125 张外围分桌只标到整桌。实际位置请核对现场桌贴。</p>
-    <p>本站默认按随机浏览器编号统计访问，收藏统计须主动开启。<button type="button" data-privacy aria-haspopup="dialog" aria-controls="feedback">管理统计设置</button></p>
+    <p>新浏览器默认参与匿名访问和收藏排行。每个摊位分别计数，取消收藏后扣除。统计保留 90 天，笔记、选购商品、路线和 PDF 仅保存在本机。本站尊重浏览器的「请勿追踪」和全局隐私控制信号。</p>
+    <p id="legacy-share" hidden>你曾同意按浏览器编号向站长分享收藏清单。<button type="button">撤回共享清单</button></p>
     <details class="explain"><summary>IP、商品与人气的数据来源</summary><p>资料核对日为 2026 年 12 月 14 日。第三日社团名和作者来自コミケラボ，作者字段有 467 处空白。现有 1,075 个社团能关联到具体 IP，其他只显示所属题材。作品关联、社团宣传图识别的分类只供检索，具体商品以本届公告为准。销售和收藏均为电子平台历史记录，不能代表到场人数。</p><p>默认热度按累计销量 50%、平台收藏 30%、单作最高销量 20% 的百分位加权，再换算为 0–1000 分，拉开高分段的差距。可在排行内调整权重，加入 X 粉丝数、Melonbooks 2022–2025 年成年商业漫画年榜和 C105–C108 同人新刊人气排序。权重保存在此浏览器。未收录数据的社团不计入榜单。往届品书区分会场价和通販价。题材参考 DLsite 分类，按参展分区、公开作品标签、标题与 IP 关联归类。详情图优先显示本届宣传图和商品，作者作品和头像来自 Pixiv、X、BOOTH、Bluesky、DLsite 等公开页面。X 头像按摊位登记的公开账号匹配，可能是作者、社团或展位关联账号。打开详情时优先使用已核对的头像地址，缺少时通过 FxTwitter 查询，查不到时尝试 AvatarsAPI。可点头像放大，点账号查看 X 主页。代表角色或商品图仅供识别，具体贩卖内容请看本届公告。图片可能因网络或原作者设置而不可用。</p><p>平台榜采用 2026 年 12 月 14 至 15 日通过 FxTwitter 查询的 X 账号公开粉丝快照，可能有缓存，仅覆盖已核对账号。Pixiv 采用 12 月 7 日至 13 日综合周榜原始作品名次。Coser 资料单独区分同角色、同 IP 和本届安排。本机添加的图片仅存于该设备的浏览器，不参与公开发布或收藏导出。</p></details>
     <p id="last-check"></p>
     <div id="data-export"></div>

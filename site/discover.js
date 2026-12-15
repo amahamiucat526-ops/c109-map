@@ -114,7 +114,7 @@ function head(){
   if($('tag-keyword'))$('tag-keyword').oninput=e=>{state.query=e.target.value;shown=70;updateFacets();render();results.scrollTop=0};
   if($('image-only'))$('image-only').onchange=e=>{state.withImage=e.target.checked;updateFacets();render();results.scrollTop=0};
   if($('menu-only'))$('menu-only').onchange=e=>{state.withMenu=e.target.checked;updateFacets();render();results.scrollTop=0};
-  $('storage-note').innerHTML=plan?'<span>清单保存在此浏览器。</span><button type="button" data-privacy aria-haspopup="dialog" aria-controls="feedback">收藏统计设置</button><button data-export>导出</button><button data-import>导入</button><input hidden type="file" id="read-list" accept=".json,application/json">':'';
+  $('storage-note').innerHTML=plan?'<span>清单保存在此浏览器。</span><button data-export>导出</button><button data-import>导入</button><input hidden type="file" id="read-list" accept=".json,application/json">':'';
   if(plan)$('read-list').onchange=importList;
 }
 function render(){
@@ -221,12 +221,12 @@ export function updateCount(){
   if(dlg.open&&state.section==='plan')renderPlan();
 }
 export function initDiscover(openRecord,showPath){
-  $('print-plan').onclick=async()=>{
-    const button=$('print-plan');
+  $('home-pdf').disabled=false;
+  $('home-pdf').onclick=$('print-plan').onclick=async({currentTarget:button})=>{
     button.disabled=true;
     try{
       const {openPrint}=await import('./print.js');
-      if(dlg.open&&state.section==='plan')openPrint();
+      if(button.id==='home-pdf'?!document.querySelector('dialog[open]'):dlg.open&&state.section==='plan')openPrint();
     }catch(error){
       console.error(error);
       alert('暂时无法加载打印预览，请刷新页面后重试。');

@@ -1,11 +1,6 @@
 .quick #open-feedback{color:var(--blue)}
 body:has(.building) #open-feedback{color:var(--mint)}
 .quick #open-feedback:hover{color:#1443aa}
-#storage-note button[data-privacy],#sources button[data-privacy]{
-  padding:6px 9px;border-radius:8px;color:#1b53c5;background:#ecf3ff;
-  font-size:13px;min-height:32px;white-space:nowrap;
-}
-#storage-note button[data-privacy]:hover,#sources button[data-privacy]:hover{background:#dae9ff}
 #storage-note:not(:empty){padding-block:7px}
 
 #feedback{
@@ -14,24 +9,14 @@ body:has(.building) #open-feedback{color:var(--mint)}
   --feedback-accent:#1a51cd;--feedback-note:#4e6381;
 }
 #feedback .source-head{margin-bottom:14px}
-.feedback-tabs{
-  display:grid;grid-template-columns:1fr 1fr;padding:4px;
-  border-radius:12px;background:var(--soft);margin-bottom:20px;gap:4px;
-}
-.feedback-tabs button{
-  min-height:38px;font-size:15px;color:var(--feedback-note);border-radius:9px;
-}
-.feedback-tabs button[aria-pressed=true]{
-  background:white;color:var(--feedback-accent);box-shadow:var(--shadow);font-weight:700;
-}
 #feedback p{font-size:14px;color:var(--feedback-note);line-height:1.65}
-#feedback #feedback-unavailable,#feedback #feedback-error,#feedback #feedback-sync.feedback-warning{
+#feedback #feedback-unavailable,#feedback #feedback-error{
   color:#a43a18;background:#fff2e9;padding:10px 12px;border-radius:9px;overflow-wrap:anywhere;
 }
 #feedback-unavailable{margin-bottom:16px}
 #feedback-error{margin-top:8px}
 #feedback-form fieldset{border:0;margin:0;padding:0;min-width:0}
-#feedback-form legend,.feedback-caption label,.feedback-pref label{
+#feedback-form legend,.feedback-caption label{
   margin:0;padding:0;font-weight:650;font-size:16px;line-height:1.5;
 }
 .feedback-kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
@@ -43,7 +28,7 @@ body:has(.building) #open-feedback{color:var(--mint)}
 .feedback-kinds label:has(:checked){
   border-color:var(--feedback-accent);color:var(--feedback-accent);background:#edf4ff;
 }
-.feedback-kinds label:has(:focus-visible),.feedback-pref input:focus-visible{
+.feedback-kinds label:has(:focus-visible){
   outline:3px solid #5e86ff;outline-offset:2px;
 }
 .feedback-caption{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 9px}
@@ -69,27 +54,6 @@ body:has(.building) #open-feedback{color:var(--mint)}
 #feedback-sent svg{margin:auto}
 #feedback-sent h3{margin:16px 0 5px;font-size:19px}
 #feedback-sent [data-another]{color:var(--feedback-accent);min-height:40px;margin-top:8px}
-.feedback-pref{
-  display:grid;grid-template-columns:1fr auto;align-items:center;
-  gap:5px 12px;margin-block:14px;min-width:0;
-}
-.feedback-pref + .feedback-pref{border-top:1px solid var(--line);padding-top:14px}
-.feedback-pref label{cursor:pointer}
-.feedback-pref p{grid-column:1/-1}
-.feedback-pref input{
-  appearance:none;cursor:pointer;position:relative;border-radius:22px;
-  width:48px;height:28px;background:#71839b;margin:6px 0;
-}
-.feedback-pref input::before{
-  content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;
-  border-radius:50%;background:white;box-shadow:0 1px 3px #071d373a;
-}
-.feedback-pref input:checked{background:#007969}
-.feedback-pref input:checked::before{left:23px}
-.feedback-pref input:disabled{cursor:default;opacity:.55}
-.feedback-scope{border-radius:10px;background:var(--soft);padding:11px 14px}
-#feedback #feedback-sync:not(:empty){margin-top:12px;color:#00695c}
-
 @media(max-width:740px){
   #storage-note:not(:empty){padding:6px 13px max(6px,env(safe-area-inset-bottom));gap:9px}
   #storage-note button{min-height:36px}
@@ -108,7 +72,6 @@ body:has(.building) #open-feedback{color:var(--mint)}
   .quick #open-explore [data-icon]{display:none}
   .quick #open-explore{min-width:30px}
   #storage-note:not(:empty){gap:7px;padding-inline:10px}
-  #storage-note button[data-privacy]{padding-inline:6px}
 }
 @media(max-width:398px){
   .quick #open-bag [data-icon]{display:none}
@@ -127,6 +90,7 @@ body:has(.building) #open-feedback{color:var(--mint)}
 }
 @media(max-height:570px){
   #feedback .source-head{margin-bottom:8px}
-  .feedback-tabs{margin-bottom:12px}
   #feedback-text{height:96px}
 }
+
+#legacy-share button{color:var(--blue);font-weight:600;text-decoration:underline;padding:3px 6px}

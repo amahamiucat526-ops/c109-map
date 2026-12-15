@@ -105,11 +105,24 @@ for(const [field,weight] of [['sales',.5],['favorites',.3],['best',.2]]){
 const scored=()=>records.filter(r=>r.score!=null).sort(rankOrder);
 assert.equal(market.length,2615);
 market.sort((a,b)=>original.get(b)-original.get(a)||b.metrics.sales-a.metrics.sales||a.key.localeCompare(b.key));
-assert.deepEqual(scored().map(r=>r.key),market.map(r=>r.key));
+const ranked=scored();
+assert.equal(ranked.length,market.length);
+assert(ranked.every((r,i)=>r===market[i]),'the scale must preserve the original order');
+const expectedHeat=raw=>500*(1+raw/100-Math.sqrt(1-raw/100));
 for(const [r,raw] of original){
-  assert.equal(r.scoreRaw,raw,r.label);
-  assert.equal(r.score,Math.round(raw),r.label);
+  assert.equal(r.rankValue,raw);
+  const expected=expectedHeat(raw);
+  assert(Math.abs(r.scoreRaw-expected)<1e-9,r.label);
+  assert.equal(r.score,Math.round(expected),r.label);
+  assert(r.score>=0&&r.score<=1000);
+  const parts=measure(r,config,true).parts;
+  assert(Math.abs(parts.reduce((sum,p)=>sum+p.points,0)-expected)<1e-9);
 }
+const top=ranked.slice(0,100);
+const before=new Set(top.map(r=>Math.round(original.get(r))));
+const after=new Set(top.map(r=>r.score));
+assert(after.size>before.size*5,'high scores should be more distinct');
+console.log('Top 100 distinct scores:',before.size,'→',after.size);
 
 // Recalculate in memory only, without saving browser preferences.
 const preset=name=>({...defaults(),weights:presets[name]});
@@ -129,7 +142,7 @@ for(const [name,size] of [['综合',composite.length],['粉丝榜',fanSeats.leng
   recalculate(records,preset(name));
   const list=scored();
   assert.equal(list.length,size,name);
-  assert(list.every(r=>!r.enterprise&&r.score>=0&&r.score<=100));
+  assert(list.every(r=>!r.enterprise&&r.score>=0&&r.score<=1000));
   if(name==='粉丝榜'){
     assert.equal(new Set(list.map(r=>r.audience.handle.toLowerCase())).size,distinctFans.size);
     assert(list.every((r,i)=>!i||list[i-1].audience.followers>=r.audience.followers));
@@ -141,26 +154,27 @@ assert.equal(bestPlace(multi,'annual','2024').low,3);
 assert.equal(bestPlace(multi,'event').period,'C106');
 recalculate(records,{...preset('新刊榜'),event:'C108'});
 assert.equal(scored().length,145);
-assert.equal(multi.score,95);
+assert.equal(multi.score,Math.round(expectedHeat(100*286/300)));
 const banded=byLabel.get('ア04ab');
 recalculate(records,{...preset('漫画年榜'),annual:'2023'});
 assert.equal(scored().length,13);
 assert.equal(rangeText(bestPlace(banded,'annual','2023')),'11–20');
-assert.equal(banded.scoreRaw,71); // The midpoint of 11–20 on a top-50 list.
+assert.equal(banded.scoreRaw,expectedHeat(71)); // The midpoint of 11–20 on a top-50 list.
 assert.equal(measure(byLabel.get('ア03ab'),{...config,annual:'2025'}),null);
 
 // Missing inputs are excluded from the denominator, not counted as zero.
 const mixed={...defaults(),weights:[10,0,0,30,60,0]};
 const sample=measure({standing:{sales:[1,5],followers:[4,5]}},mixed,true);
 assert.deepEqual(sample.parts.map(p=>p.percent),[25,75]);
-assert.equal(sample.raw,65);
+assert.equal(sample.raw,expectedHeat(65));
 assert.equal(measure({standing:{}},mixed),null);
 
 // Exact endpoints, no scores, and pools smaller than two full batches.
 recalculate(records,preset('粉丝榜'));
-assert.equal(pickCandidates('all',{min:0,max:100}).length,fanSeats.length);
-assert.deepEqual(drawPicks('company',[],{min:0,max:100}),[]);
-for(const [min,max] of [[0,0],[100,100],[1,1],[90,100]]){
+assert.equal(pickCandidates('all',{min:0,max:1000}).length,fanSeats.length);
+assert.deepEqual(drawPicks('company',[],{min:0,max:1000}),[]);
+const middle=scored()[Math.floor(scored().length/2)].score;
+for(const [min,max] of [[0,0],[1000,1000],[middle,middle],[900,1000]]){
   const range={min,max};
   const eligible=records.filter(r=>r.score!=null&&r.score>=min&&r.score<=max);
   const first=drawPicks('circle',[],range),second=drawPicks('circle',first,range);

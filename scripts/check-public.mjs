@@ -29,7 +29,7 @@ assert.equal(dayTwoPhotoIndex(d2).seats.size,1279);
 assert.equal(records.length,10186);
 assert.equal(Object.keys(covers).length,127);
 assert.equal(dining.length,20);
-assert.deepEqual([null,0,39,40,69,70,89,90,100].map(band),['unknown','low','low','aqua','aqua','gold','gold','fire','fire']);
+assert.deepEqual([null,0,299,300,599,600,799,800,899,900,1000].map(band),['unknown','low','low','aqua','aqua','gold','gold','hot','hot','fire','fire']);
 assert.equal(records.filter(r=>r.photoBook?.confirmed&&r.tags.includes('写真集')).length,7);
 for(const file of readdirSync('site',{recursive:true})){
  const f='site/'+file;

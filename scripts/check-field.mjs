@@ -117,13 +117,21 @@ const zero={...defaults(),weights:defaults().weights.fill(0)};
 assert(!validConfig(zero));
 assert.throws(()=>recalculate(records,zero));
 assert.deepEqual(config,defaults());
-for(const [name,size] of [['综合',3023],['粉丝榜',604],['漫画年榜',49],['新刊榜',314]]){
+const fanSeats=records.filter(r=>r.audience);
+const distinctFans=new Set(fanSeats.map(r=>r.handle.toLowerCase()));
+const composite=records.filter(r=>r.metrics||r.audience||r.charts?.annual.length||r.charts?.event.length);
+assert(distinctFans.size>=604);
+for(const r of fanSeats){
+  assert.equal(r.audience.handle.toLowerCase(),r.handle.toLowerCase());
+  assert(Number.isSafeInteger(r.audience.followers)&&r.audience.followers>=0);
+}
+for(const [name,size] of [['综合',composite.length],['粉丝榜',fanSeats.length],['漫画年榜',49],['新刊榜',314]]){
   recalculate(records,preset(name));
   const list=scored();
   assert.equal(list.length,size,name);
   assert(list.every(r=>!r.enterprise&&r.score>=0&&r.score<=100));
   if(name==='粉丝榜'){
-    assert.equal(new Set(list.map(r=>r.audience.handle.toLowerCase())).size,604);
+    assert.equal(new Set(list.map(r=>r.audience.handle.toLowerCase())).size,distinctFans.size);
     assert(list.every((r,i)=>!i||list[i-1].audience.followers>=r.audience.followers));
   }
 }
@@ -150,7 +158,7 @@ assert.equal(measure({standing:{}},mixed),null);
 
 // Exact endpoints, no scores, and pools smaller than two full batches.
 recalculate(records,preset('粉丝榜'));
-assert.equal(pickCandidates('all',{min:0,max:100}).length,604);
+assert.equal(pickCandidates('all',{min:0,max:100}).length,fanSeats.length);
 assert.deepEqual(drawPicks('company',[],{min:0,max:100}),[]);
 for(const [min,max] of [[0,0],[100,100],[1,1],[90,100]]){
   const range={min,max};
@@ -165,3 +173,60 @@ for(const [min,max] of [[0,0],[100,100],[1,1],[90,100]]){
   assert.equal(new Set([...first,...second]).size,Math.min(10,eligible.length));
 }
 recalculate(records,defaults());
+
+// For builds with floor-specific maps, also check map registration, the
+// full connected account list and the manually audited year-to-seat table.
+if(readFileSync('site/index.html','utf8').includes('./food-map.js')){
+  const {diningPins}=await import('../site/shop-layer.js');
+  const {foodPoints}=await import('../site/indoor-food.js');
+  const {planKey,pinData,mapData}=await import('../site/food-map.js');
+  const {LAYOUTS}=await import('../site/atlas.js');
+  const {annual2025}=await import('../site/annual-2025.js');
+  const {xCounts,authorProfiles,accountOnly}=await import('../site/x-counts.js');
+  const {xDirectory,renderPlatform}=await import('../site/social.js');
+  assert.equal(new Set(diningPins.map(p=>p.number)).size,34);
+  for(const [i,pin] of diningPins.entries()){
+    const key=planKey(i),plan=mapData(key),p=pinData(i);
+    const [x,y,w,h]=plan.view;
+    assert(existsSync('site/'+plan.image));
+    assert(x<=p.x&&p.x<=x+w&&y<=p.y&&p.y<=y+h,p.number);
+    if(plan.group==='shops'){
+      const point=foodPoints[i];
+      assert.deepEqual([p.x,p.y,p.number,key],[point.x,point.y,point.code,pin.floor+'f']);
+    }else if(plan.group==='booths'){
+      const [l,t,r,b]=LAYOUTS[key].markers.find(m=>m.label===p.number).bbox;
+      assert(l<p.x/plan.width&&p.x/plan.width<r&&t<p.y/plan.height&&p.y/plan.height<b);
+    }else assert.match(p.number,/^C[1-5]$/);
+  }
+  const {accounts,booths,ranked}=xDirectory();
+  assert.equal(booths.length,records.filter(r=>xAccounts(r).length).length);
+  assert.equal(ranked,distinctFans.size+Object.keys(accountOnly).length);
+  assert.equal(distinctFans.size,604+Object.keys(xCounts).length);
+  for(const r of records)if(Object.hasOwn(accountOnly,r.handle?.toLowerCase()))assert(!r.standing?.followers);
+  assert.equal(xDirectory('circles').accounts.length,7725+Object.keys(authorProfiles).length);
+  assert.equal(xDirectory('brands').accounts.length,73);
+  assert.deepEqual(new Set(accounts.map(a=>a.key)),new Set(records.flatMap(xAccounts).map(h=>h.toLowerCase())));
+  for(const [i,a] of accounts.entries()){
+    assert(a.seats.every(r=>xAccounts(r).some(h=>h.toLowerCase()===a.key)));
+    if(i>=ranked){assert(!a.rank&&!a.sample);continue}
+    assert(i===0||accounts[i-1].sample.followers>=a.sample.followers);
+    assert.equal(a.rank,i&&accounts[i-1].sample.followers===a.sample.followers?accounts[i-1].rank:i+1);
+  }
+  const rows=[],stub=(_,rank,kind,value,handle)=>{rows.push(handle);return ''};
+  for(let n=70;n<accounts.length+70;n+=70)renderPlatform({platform:'x'},n,stub);
+  assert.deepEqual(rows,accounts.map(a=>'@'+a.handle));
+  rows.length=0;
+  renderPlatform({platform:'x',xScope:'pending',inside:'@'+accounts.at(-1).handle},70,stub);
+  assert.deepEqual(rows,['@'+accounts.at(-1).handle]);
+  assert.equal(annual2025.length,50);
+  const matched=annual2025.filter(a=>a[3]);
+  assert.equal(matched.length,15);
+  assert.equal(records.filter(r=>bestPlace(r,'annual','2025')).length,matched.length);
+  for(const [author,lo,hi,label,uid] of matched){
+    const r=byLabel.get(label),b=bestPlace(r,'annual','2025');
+    assert.deepEqual([r.author,String(r.uid),b.low,b.high],[author,uid,lo,hi]);
+  }
+  const top=['C106','C107'].map(k=>records.filter(r=>bestPlace(r,'event',k)?.low<=100));
+  assert.deepEqual([...top.map(t=>t.length),new Set(top.flat()).size],[44,53,74]);
+  console.log('Checked 34 dining pins, 50 annual positions and',accounts.length,'X handles including',ranked,'ranked.');
+}

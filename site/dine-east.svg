@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="dine-east-title dine-east-desc" lang="zh-CN">
+  <title id="dine-east-title">东馆 1F 临时餐区示意图</title>
+  <desc id="dine-east-desc">东 1–3 馆外侧为装卸区，东 7、8 馆与东京湾之间为东馆室外临时停车场。</desc>
+  <defs>
+    <pattern id="works" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#e8edf3"/>
+      <path d="M-3 3l6-6M0 12 12 0M9 15l6-6" stroke="#d4dde8" stroke-width="2"/>
+    </pattern>
+    <style>
+      text{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-size:23px;font-weight:650;text-anchor:middle;fill:#203e6a}
+      .hall{fill:#dfebff;stroke:#92b0de;stroke-width:2;stroke-linejoin:round}
+      .area{fill:#ffeed9;stroke:#cb6e29;stroke-width:2.5;stroke-dasharray:8 6;stroke-linejoin:round}
+      .label{fill:#94430c;font-size:22px}
+      .small{fill:#506889;font-size:19px;font-weight:550}
+    </style>
+  </defs>
+  <rect width="800" height="500" fill="#f5f8fc"/>
+  <path d="M0 0h320l-38 84L46 162 0 248Z" fill="#d9f1fa"/>
+  <path d="M0 248l46-86 236-78 38-84" stroke="#9bd3e5" stroke-width="2" fill="none"/>
+  <path d="M36 52q8 8 16 0t16 0 16 0M36 63q8 8 16 0t16 0 16 0" stroke="#5199b2" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <text x="132" y="66" style="fill:#36728b;font-size:21px">东京湾</text>
+  <!-- C5 and C1 represent areas only. C109 guide pp. 10, 12–13, 32. -->
+  <path class="area" d="M20 364 76 166 258 112 324 140 214 404 92 404Z"/>
+  <text class="label" x="184" y="201" style="font-size:21px">东馆室外临时停车场</text>
+  <path d="M42 343h192" stroke="#d89157" stroke-width="2" stroke-dasharray="3 5"/>
+  <text class="small" x="138" y="378">东区报到处</text>
+  <rect class="area" x="354" y="24" width="420" height="120" rx="8"/>
+  <text class="label" x="564" y="55">东 1–3 馆装卸区</text>
+  <path d="M278 280h496l26 22v52l-46-34H272Z" fill="#fff" stroke="#c3d1e3" stroke-width="2"/>
+  <g class="hall">
+    <rect x="354" y="156" width="140" height="124" rx="4"/>
+    <rect x="494" y="156" width="140" height="124" rx="4"/>
+    <rect x="634" y="156" width="140" height="124" rx="4"/>
+    <path d="M278 280 330 156H344V280Z"/>
+    <path d="M222 436 272 320H344V436Z"/>
+  </g>
+  <text x="424" y="227">东 3</text>
+  <text x="564" y="227">东 2</text>
+  <text x="704" y="227">东 1</text>
+  <text x="317" y="259" style="font-size:19px">东 8</text>
+  <text x="297" y="388">东 7</text>
+  <text class="small" x="564" y="307">东馆中央通道</text>
+  <path d="M354 320h380v116H354Z" fill="url(#works)" stroke="#c3d1e3" stroke-width="2"/>
+  <rect x="475" y="358" width="138" height="40" rx="6" fill="#e8edf3"/>
+  <text class="small" x="544" y="385">施工区域</text>
+  <path d="M108 500Q142 458 234 458H800" stroke="#dce4ee" stroke-width="10" fill="none"/>
+</svg>

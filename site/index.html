@@ -27,12 +27,18 @@
   <link rel="stylesheet" href="./tour.css?v=1215p1">
   <link rel="stylesheet" href="./x-avatars.css?v=1215x1">
   <link rel="stylesheet" href="./weights.css?v=1215h1">
+  <link rel="stylesheet" href="./food-map.css?v=1215d1">
+  <link rel="stylesheet" href="./boards.css?v=1215d1">
   <script type="importmap">
     {"imports": {
-      "./scoring.js": "./scoring.js?v=1215h1",
+      "./food-map.js": "./food-map.js?v=1215d1",
+      "./indoor-food.js": "./indoor-food.js?v=1215d1",
+      "./x-counts.js": "./x-counts.js?v=1215d1",
+      "./annual-2025.js": "./annual-2025.js?v=1215d1",
+      "./scoring.js": "./scoring.js?v=1215d1",
       "./score-data.js": "./score-data.js?v=1215h1",
       "./score-editor.js": "./score-editor.js?v=1215h1",
-      "./social.js": "./social.js?v=1215h1",
+      "./social.js": "./social.js?v=1215d1",
       "./three-lib.js": "./three-lib.js?v=1215p1",
       "./wayfinding.js": "./wayfinding.js?v=1215p1",
       "./directions.js": "./directions.js?v=1215p1",
@@ -49,7 +55,7 @@
       "./visitors.js": "./visitors.js?v=1215p1",
       "./clearance.js": "./clearance.js?v=1215p1",
       "./walk-surface.js": "./walk-surface.js?v=1215p1",
-      "./restaurants.js": "./restaurants.js?v=1215p1",
+      "./restaurants.js": "./restaurants.js?v=1215d1",
       "./approach.js": "./approach.js?v=1215p1",
       "./ariake.js": "./ariake.js?v=1215p1",
       "./finish.js": "./finish.js?v=1215p1",
@@ -70,16 +76,16 @@
       "./picks.js": "./picks.js?v=1215h1",
       "./photos.js": "./photos.js?v=1215x1",
       "./geo.js": "./geo.js?v=1215p1",
-      "./places.js": "./places.js?v=1215p1",
+      "./places.js": "./places.js?v=1215d1",
       "./sale-view.js": "./sale-view.js?v=1215p1",
       "./sale-data.js": "./sale-data.js?v=1215p1",
       "./location.js": "./location.js?v=1215p1",
-      "./shop-layer.js": "./shop-layer.js?v=1215p1",
-      "./discover.js": "./discover.js?v=1215h1",
+      "./shop-layer.js": "./shop-layer.js?v=1215d1",
+      "./discover.js": "./discover.js?v=1215d1",
       "./x-avatars.js": "./x-avatars.js?v=1215x2",
       "./x-portraits.js": "./x-portraits.js?v=1215x2",
       "./profiles.js": "./profiles.js?v=1215h1",
-      "./guide.js": "./guide.js?v=1215h1",
+      "./guide.js": "./guide.js?v=1215d1",
       "./plan-layers.js": "./plan-layers.js?v=1215h1",
       "./interior.js": "./interior.js?v=1215h1",
       "./social-data.js": "./social-data.js?v=1215p1",
@@ -90,7 +96,7 @@
       "./facets.js": "./facets.js?v=1215p1"
     }}
   </script>
-  <script type="module" src="./app.js?v=1215h1"></script>
+  <script type="module" src="./app.js?v=1215d1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -290,7 +296,7 @@
   <dialog id="places" aria-labelledby="place-title">
     <div class="place-layout">
       <header class="source-head"><h2 id="place-title">会场周边</h2><div id="place-tabs" class="segmented"></div><button class="close" data-close aria-label="关闭周边地图"><span data-icon="close"></span></button></header>
-      <div id="place-main"><div id="place-geo"></div><section id="place-side"></section></div>
+      <nav id="food-switch" aria-label="选择餐饮地图" hidden></nav><div id="place-main"><div id="food-plan" hidden></div><div id="place-geo"></div><section id="place-side"></section></div>
     </div>
   </dialog>
   <dialog id="sources" aria-labelledby="source-title">

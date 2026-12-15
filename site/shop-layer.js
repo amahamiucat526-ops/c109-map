@@ -1,3 +1,4 @@
+import {foodPoints} from './indoor-food.js';
 import {eventPins,foodColors} from './event-food.js';
 import {dining} from './dining.js';
 import {model,shopPixels} from './location.js';
@@ -7,7 +8,7 @@ const names=['Mermaid','大吉乌冬','星巴克','松本楼','Eat iT!','Tully�
 export const shopPins=dining.map((shop,i)=>{
   const [x,z]=model(shopPixels[i]),floor=String(shop.level);
   const hours=shop.time.length?shop.time.slice(0,2).join('–'):'当日休业';
-  const number=String(i+1).padStart(2,'0');
+  const number=foodPoints[i].code;
   return {id:'shop:'+i,x,z,area:shop.area,floor,number,short:names[i],closed:!shop.time.length,
     name:number+' · '+shop.name,theme:floor+'F · '+hours+' · '+shop.kind};
 });

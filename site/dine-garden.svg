@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="dine-garden-title dine-garden-desc" lang="zh-CN">
+  <title id="dine-garden-title">会议栋 1F 庭园餐区示意图</title>
+  <desc id="dine-garden-desc">庭园在北通道餐厅街、女子更衣室与出租车乘车区之间。</desc>
+  <defs>
+    <style>
+      text{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-size:23px;font-weight:650;text-anchor:middle;fill:#203e6a}
+      .hall{fill:#dfebff;stroke:#92b0de;stroke-width:2;stroke-linejoin:round}
+      .area{fill:#ffeed9;stroke:#cb6e29;stroke-width:2.5;stroke-dasharray:8 6;stroke-linejoin:round}
+      .label{fill:#94430c;font-size:22px}
+      .small{fill:#506889;font-size:19px;font-weight:550}
+    </style>
+  </defs>
+  <rect width="800" height="500" fill="#f5f8fc"/>
+  <path d="M144 264V194H216V70H384V20H744V244H468V306H266L146 432H44Z" fill="#fff" stroke="#c3d1e3" stroke-width="2"/>
+  <g class="hall">
+    <path d="M216 0h528v54H612l-24-20h-38l-24 20H216Z"/>
+    <path d="M164 194H216V78H440V194H276v54H164Z"/>
+    <path d="M504 134H744V248H504Z"/>
+    <path d="M16 404 156 256H270L114 424H38Z"/>
+    <path d="M284 242H418V320H284Z"/>
+  </g>
+  <text x="346" y="36">西展示栋</text>
+  <text x="328" y="128">会议栋</text>
+  <path d="M276 152h7v-7h8v7h7v8h-7v7h-8v-7h-7Z" fill="#506889"/>
+  <text class="small" x="340" y="163">救护室</text>
+  <text x="622" y="97">Eat iT!</text>
+  <text class="small" x="622" y="122">美食广场</text>
+  <text x="351" y="289" style="font-size:21px">女子更衣室</text>
+  <text x="141" y="336" transform="rotate(-47 141 336)" style="font-size:21px">北通道餐厅街</text>
+  <g fill="none" stroke="#506889" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(322 204)">
+    <path d="M0 18h6L20 4h6a3 3 0 0 1 0 6h-4L8 24H0a3 3 0 0 1 0-6ZM5 17v-6a2 2 0 0 1 4 0v3"/>
+    <circle cx="7" cy="4" r="1.5"/>
+  </g>
+  <text class="small" x="390" y="223">往 2F</text>
+  <!-- C2 represents the garden area only. C109 guide pp. 16, 32. -->
+  <path class="area" d="M96 476 234 330H418V476Z"/>
+  <text class="label" x="308" y="353" style="font-size:20px">会议栋庭园</text>
+  <path d="M444 500V318q0-24 24-24H534q24 0 24 24V500M582 500V318q0-24 24-24H752q24 0 24 24V500" fill="#e6edf5" stroke="#c3d1e3" stroke-width="2"/>
+  <g stroke="#506889" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M480 367v-10l6-6 4-10h22l4 10 6 6v10ZM486 351h30M488 367v5M514 367v5M486 359h5M511 359h5M497 336h8"/>
+    <rect x="662" y="332" width="34" height="36" rx="6"/>
+    <path d="M662 341h34M662 357h34M669 368v4M689 368v4M670 362h2M686 362h2"/>
+  </g>
+  <text class="small" x="501" y="407">出租车</text>
+  <text class="small" x="501" y="432">乘车区</text>
+  <text class="small" x="679" y="407">巴士乘车区</text>
+</svg>

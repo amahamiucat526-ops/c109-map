@@ -1,7 +1,7 @@
 // The public floor guide (bigsight_map_color_j.pdf), individual shop maps,
 // restaurant_g.pdf and the 1F / 2F master plans establish the floor and bay.
 // Interiors, display cases and furniture are representative reconstructions.
-// The numbers below correspond to shopPins, independent of the venue's map key.
+// Shop indices are stable. Signage follows the official floor guide via shopPins.
 import {floorY,pitch} from './architecture.js';
 import {escalator} from './escalator.js';
 import {dining} from './dining.js';
@@ -154,7 +154,7 @@ function coffeeMachine({box,post,theme},x,z){
 }
 function lightbox(f){
   const {box,theme,i,width,sign}=f;
-  const number=String(i+1).padStart(2,'0');
+  const number=shopPins[i].number;
   const [title]=brands[i];
   const dark=[2,5,6,8,9,14,17].includes(i);
   const panel=dark?black:i===1?ivory:i===3?'#efe2c5':theme;

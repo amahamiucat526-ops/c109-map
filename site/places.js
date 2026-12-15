@@ -1,3 +1,5 @@
+import {createFoodMap,planKey,switches,groupFor} from './food-map.js';
+import {foodPoints} from './indoor-food.js';
 import {eventFood} from './event-food.js';
 import {$,html,icon,pressed} from './ui.js';
 import {AREAS} from './venue-data.js';
@@ -8,11 +10,11 @@ const venue='https://www.bigsight.jp',facilities=venue+'/organizer/facilities/';
 const shop=venue+'/visitor/shop/pdf/', near=venue+'/download/pdf/moyorimap.pdf';
 const areaById=Object.fromEntries(AREAS.map(a=>[a.id,a]));
 const shops=dining.map(({area,name,time,level},index)=>{
- const [x,y]=shopPixels[index],number=String(index+1).padStart(2,'0');
- return {id:'shop-'+index,type:'shop',x,y,index,number,area,closed:!time.length,label:name+' · '+level+'F'};
+ const number=foodPoints[index].code;
+ return {id:'shop-'+index,type:'shop',index,number,area,closed:!time.length,label:name+' · '+level+'F'};
 });
 const popups=eventFood.map(d=>({
- id:'shop-'+d.index,type:'shop',x:d.pixels[0],y:d.pixels[1],number:d.number,area:d.area,index:d.index,
+ id:'shop-'+d.index,type:'shop',number:d.number,area:d.area,index:d.index,
  label:d.short+' · '+d.level+'F',event:d,closed:false
 }));
 const allShops=[...shops,...popups];
@@ -20,8 +22,8 @@ const districts=Object.entries({
  'meals-east':'东馆餐饮','meals-main':'会议栋','meals-lane':'餐厅街','meals-south':'南馆餐饮','meals-west':'西馆餐饮'
 }).map(([id,label])=>{
  const members=shops.filter(p=>p.area===id);
- const mean=k=>members.reduce((n,p)=>n+p[k],0)/members.length;
- return {id,label,type:'food',x:mean('x'),y:mean('y')};
+ const mean=k=>members.reduce((n,p)=>n+shopPixels[p.index][k],0)/members.length;
+ return {id,label,type:'food',x:mean(0),y:mean(1)};
 });
 const stations=[
  ['sta-rinkai','R03 国际展示场','walk-rinkai'],['sta-sight','U11 东京 Big Sight','walk-bigsight'],['sta-ariake','U12 有明','walk-ariake']
@@ -52,7 +54,15 @@ const photos=[
 const anchor=(url,text)=>'<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(text)+icon('link')+'</a>';
 const tabs=[['food','餐饮','food'],['station','车站与周边','route'],['photo','实景','camera']];
 let tab='food',id='',openOnly=false,via='all',activeShop=null;
-const popup=$('places'), side=$('place-side');
+const popup=$('places'), side=$('place-side'), menu=$('food-switch'), plan=$('food-plan');
+const drawFood=createFoodMap(plan);
+let floorKey='1f';
+function initialFloor(which){
+ if(which==='stalls'||which==='snacks')return 's3';
+ if(which==='catering')return 'east';
+ const first=shops.find(p=>p.area===which&&!p.closed);
+ return first?planKey(first.index):'1f';
+}
 $('place-tabs').innerHTML=tabs.map(([k,t,ic])=>'<button data-near-tab="'+k+'">'+icon(ic)+t+'</button>').join('');
 const regionButtons=(options,selected)=>'<div class="food-choices">'+options.map(([k,t])=>'<button data-district="'+k+'" aria-pressed="'+(k===selected)+'">'+t+'</button>').join('')+'</div>';
 function photoGrid(){
@@ -90,45 +100,66 @@ function eventCard(p){
    anchor(d.url,zone?'场刊 p.32':gift?'领取条件':'企业手册')+'</div></div></article>';
 }
 function foodCards(list){
- const active=list.filter(p=>!p.closed&&!p.event).length,events=list.filter(p=>p.event);
- return '<div class="place-intro"><h3>12 月 31 日 · '+[active?active+' 家营业':'',events.length?events.length+' 处摊位餐饮':''].filter(Boolean).join(' / ')+'</h3>'+anchor(shop+'shops_openhours.pdf','官方营业表')+'</div>'+
- regionButtons([['','全部'],['stalls','摊位餐饮'],['catering','临时餐区'],['snacks','企业食品'],...districts.map(p=>[p.id,p.label.replace(/馆餐饮$/,'馆')])],id)+
- '<div class="open-only"><label><input type="checkbox" id="open-only" '+(openOnly?'checked':'')+'>只看当天营业</label>'+anchor(shop+'restaurant_g.pdf','馆内餐饮图')+'</div>'+
- (events.length?'<p>橙色 C1–C5 为临时餐饮区示意编号。紫色为企业食品，玫红色为赠品。企业展区时段不代表全程有货，实际位置和供应以当天为准。</p>':'<p>点店名定位，灰色为当天休业，预算为平日参考。</p>')+
+ const [group,,options]=groupFor(floorKey);
+ const title=options.find(([k])=>k===floorKey)[1];
+ const shopsOnly=group==='shops';
+ const count=shopsOnly?list.filter(p=>!p.closed).length+' 家营业':list.length+' 处';
+ return '<div class="place-intro"><h3>'+title+' · '+count+'</h3><time>12 月 31 日</time></div>'+
+ (shopsOnly?'<div class="open-only"><label><input type="checkbox" id="open-only" '+(openOnly?'checked':'')+'>只看当天营业</label>'+anchor(shop+'shops_openhours.pdf','官方营业表')+'</div>':
+ '<p>'+(group==='zones'?'C1–C5 为本站区域编号，餐车位置请看现场指示。':'营业时间为展区开放时段，售卖和赠品以现场供应为准。')+'</p>')+
  list.map(p=>{
   if(p.event)return eventCard(p);
   const d=dining[p.index],[start,end,last]=d.time;
   return '<article class="restaurant '+(!start?'shut':'')+'" data-card="'+p.id+'" aria-current="'+(p===activeShop)+'"><button data-picture="'+html(d.image)+'" data-title="'+html(d.name)+'" data-ref="'+html(d.url)+'"><img loading="lazy" referrerpolicy="no-referrer" src="'+html(d.image)+'" alt="'+html(d.kind)+'"></button>'+
   '<div><button data-focus-shop="'+p.index+'" aria-label="定位 '+html(p.label)+'"><b>'+p.number+'</b><strong>'+html(d.name)+'</strong></button><small>'+html(d.kind)+' · '+match(d.area).label.replace('餐饮','')+' '+d.level+' 层'+(d.seats?' · '+html(d.seats):'')+(d.price?' · ¥'+d.price:'')+'</small>'+
-  '<div class="open-hours">'+(start?start+' – '+end+(last?' <em>最后点单 '+last+'</em>':''):'当天休业')+'</div><div class="food-links">'+anchor(d.map,'店铺平面图')+anchor(d.url,'店铺详情')+'</div></div></article>';
+  '<div class="open-hours">'+(start?start+' – '+end+(last?' <em>最后点单 '+last+'</em>':''):'当天休业')+'</div><div class="food-links"><button data-visit="'+p.index+'">'+icon('box')+'3D 看位置</button>'+anchor(d.map,'店铺平面图')+anchor(d.url,'店铺详情')+'</div></div></article>';
  }).join('');
 }
+function onFloor(){return allShops.filter(p=>planKey(p.index)===floorKey&&(!openOnly||!p.closed))}
 function render(){
  $('place-main').classList.toggle('show-photos',tab==='photo');
  for(const b of $('place-tabs').children)pressed(b,b.dataset.nearTab===tab);
- const list=tab==='food'?[...popups,...shops].filter(p=>
-   (!id||p.area===id||id==='stalls'&&p.event||id==='catering'&&p.event?.type==='catering'||id==='snacks'&&p.event?.hall)&&(!openOnly||!p.closed)):[];
+ const food=tab==='food';
+ popup.querySelector('.place-layout').classList.toggle('is-food',food);
+ menu.hidden=plan.hidden=!food;$('place-geo').hidden=tab!=='station';
+ const list=food?onFloor():[];
+ if(food){
+   menu.innerHTML=switches(floorKey);
+   drawFood(floorKey,list,activeShop?.index);
+ }
  side.innerHTML=tab==='photo'?photoGrid():tab==='station'?stationCards():foodCards(list);
  side.scrollTop=0;
- if(tab!=='photo'){
-   drawGeo($('place-geo'),all.concat(list),activeShop?.id||id,pick);
-   const current=side.querySelector('[aria-current=true]');
-   if(current&&(activeShop||current.offsetTop+current.offsetHeight>side.clientHeight))side.scrollTop=Math.max(0,current.offsetTop-12);
- }
+ if(tab==='station')drawGeo($('place-geo'),all,id,pick);
+ reveal();
+}
+function reveal(){
+ const current=side.querySelector('[aria-current=true]');
+ if(!current)return;
+ const top=current.offsetTop-10,bottom=top+current.offsetHeight+20;
+ if(top<side.scrollTop||bottom>side.scrollTop+side.clientHeight)side.scrollTop=Math.max(0,top);
 }
 function pick(key){
- const point=allShops.find(p=>p.id===key);
- if(point){openShop(point.index);return}
- activeShop=null;id=key;tab=!id||['stalls','catering','snacks'].includes(id)||match(id)?.type==='food'?'food':'station';render();
+ activeShop=null;id=key;tab=!id||match(id)?.type==='food'?'food':'station';
+ if(tab==='food')floorKey=initialFloor(key);
+ render();
 }
 export function openPlaces(which='',view=''){
  activeShop=null;id=which;tab=view||(id&&match(id)?.type!=='food'?'station':'food');openOnly=false;via='all';
+ if(tab==='food')floorKey=initialFloor(which);
  if(!popup.open)popup.showModal();
  render();
 }
 export function openShop(index){
  if(!Number.isInteger(index)||!allShops[index])return;
  activeShop=allShops[index];
+ const key=planKey(index);
+ if(tab==='food'&&popup.open&&key===floorKey&&(!activeShop.closed||!openOnly)){
+   const cards=Array.from(side.querySelectorAll('.restaurant'));
+   for(const card of cards)card.setAttribute('aria-current',card.dataset.card===activeShop.id);
+   drawFood(key,onFloor(),index);
+   reveal();return;
+ }
+ floorKey=key;
  if(!popup.open||tab!=='food'||activeShop.closed)openOnly=false;
  tab='food';id=activeShop.event?(activeShop.event.hall?'snacks':'catering'):activeShop.area;
  if(!popup.open)popup.showModal();
@@ -146,6 +177,10 @@ document.addEventListener('click',e=>{
  if(popup.open&&('visit' in d||d.foodBooth))popup.close();
  if('places' in d)openPlaces('',d.places);
  if(d.nearTab)openPlaces('',d.nearTab);
+ if(d.dine){
+   if(e.target.closest('[aria-pressed=true]'))return;
+   activeShop=null;floorKey=d.dine;render();
+ }
  if(d.focusPlace)pick(d.focusPlace);
  if('focusShop' in d)openShop(Number(d.focusShop));
  if('district' in d){if(tab==='photo'){via=d.district;render()}else pick(d.district)}

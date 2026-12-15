@@ -1,3 +1,4 @@
+import {authorProfiles} from './x-counts.js';
 import {initializeScores} from './scoring.js';
 export {rankOrder} from './scoring.js';
 import {xHandle} from './x-avatars.js';
@@ -153,6 +154,9 @@ export async function loadCatalog(fetchPart=read) {
         }
         if(!enterprise)for(const ip of r.ips)originTotals[ip]=(originTotals[ip]||0)+1;
         r.handle=raw?.x||r.audience?.handle||xHandle(extra.links?.find(l=>l.label==='X')?.url);
+        if(!enterprise&&!r.handle&&authorProfiles[r.uid]){
+          [r.handle,r.profileProof]=authorProfiles[r.uid];
+        }
         r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,r.handle,genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
           ...r.products.flatMap(o=>[o.title,...(o.contents||[])]),...productNames,r.best?.title,...(r.offerings||[]),...(r.guests||[]).map(g=>g.name)].join('•'));
         records.push(r);byKey.set(key,r);byLabel.set(label,r);byHall[hall].push(r);

@@ -1,3 +1,4 @@
+import {xCounts,sharedProfiles} from './x-counts.js';
 import {sources,rankings,reach} from './score-data.js';
 
 export const dimensions=[
@@ -51,6 +52,10 @@ export function initializeScores(records){
   const audience=new Map();
   for(const r of circles){
     const h=r.handle?.toLowerCase();
+    const allow=!Object.hasOwn(sharedProfiles,h)||sharedProfiles[h].includes(String(r.uid));
+    if(allow&&!r.audience&&Number.isSafeInteger(xCounts[h])){
+      r.audience={handle:r.handle,followers:xCounts[h],source:'https://api.fxtwitter.com/2/profile/'+r.handle,title:'FxTwitter · X',asOf:'2026-12-15'};
+    }
     const snap=reach[h];
     if(!r.audience&&Number.isInteger(snap))r.audience={handle:r.handle,followers:snap,source:'https://api.fxtwitter.com/'+r.handle,title:'FxTwitter · X',asOf:'2026-12-15'};
     if(h&&r.audience?.handle.toLowerCase()===h)audience.set(h,r.audience);

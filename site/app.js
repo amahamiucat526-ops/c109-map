@@ -331,6 +331,7 @@ function entryPoint(){
     ui.route=ROUTES.find(r=>r.id===ui.station);
     play3D('trip',routeVariant(ui.route,ui.gate,ui.station));return;
   }
+  if(hash.startsWith('food=')){openShop(shopPins.findIndex(p=>p.number===hash.slice(5)));return}
   if(hash==='stalls'){openPlaces('stalls','food');return}
   if(hash==='guide3d'){play3D('guide',5);return}
   const spot=new Map([['expo3d',3],['cafe3d',6],['wall3d',1]]);
@@ -356,7 +357,9 @@ function entryPoint(){
     const h=byId[hash.slice(9)];
     openArea(h?.category==='circle'?h:byId.e7,null,'',false,'pictures');
   }
-  else if(hash==='followers'||hash==='fans'||hash==='pixiv')openCatalog('social',{platform:hash==='pixiv'?'pixiv':'x',socialHall:''});
+  else if(/^melonC10[67]$/.test(hash))openCatalog('social',{platform:'event',event:hash.slice(5),top100:true,socialHall:'',inside:''});
+  else if(hash==='melon2025')openCatalog('social',{platform:'annual',annual:'2025',socialHall:'',inside:''});
+  else if(hash==='followers'||hash==='fans'||hash==='pixiv')openCatalog('social',{platform:hash==='pixiv'?'pixiv':'x',socialHall:'',xScope:'all',inside:''});
   else if(hash.startsWith('line=')){
     const r=byLabel.get(new URLSearchParams(hash).get('line'));
     if(r){if($('catalog').open)$('catalog').close();openHit(r)}

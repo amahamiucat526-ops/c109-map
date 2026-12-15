@@ -29,7 +29,7 @@ export function row(r,number=0,kind='browse',value='',desc=''){
       (value||heatLabel(r))+
     '</button>'+(saved?'<button class="done" title="标记已去" aria-label="到过 '+html(r.label)+'" data-done="'+r.key+'"'+on(user.visited[r.key])+'>'+icon('check')+'</button>':heart(r.key))+'</article>';
 }
-const state={annual:'',event:'',pickMin:'',pickMax:'',pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
+const state={annual:'2025',event:'',xScope:'all',top100:false,pickMin:'',pickMax:'',pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
 let shown=70,batch=[],batchScroll=0,batchKey='';
 export const fromBatch=r=>batchKey===r.key;
 function pickRange(){
@@ -71,9 +71,10 @@ function head(){
   const tabs='<div class="explore-tabs">'+choices.map(([v,t])=>'<button data-section="'+v+'"'+on(state.section===v)+'>'+t+'</button>').join('')+'</div>';
   const hallOptions=halls.map(a=>[a.id,a.name]);
   const circleOptions=[['','全部社团馆'],...hallOptions.filter(([id])=>halls.find(a=>a.id===id).category==='circle')];
+  const platformOptions=state.platform==='x'?[['','全部账号 · 社团与企业'],['brands','企业账号'],['circles','全部社团馆'],...circleOptions.slice(1)]:circleOptions;
   let controls='';
   if(state.section==='random')controls='<div class="pick-controls"><select aria-label="随机范围" data-setting="pickMode">'+options(pickModes,state.pickMode)+'</select><button data-next-picks>'+shuffleIcon+'换一批</button></div>'+rangeControls();
-  if(state.section==='social')controls='<div class="platform-tabs">'+platforms.map(([k,n])=>'<button data-platform="'+k+'"'+on(state.platform===k)+'>'+n+'</button>').join('')+'</div><div class="platform-choice"><select aria-label="平台排行场馆" data-setting="socialHall">'+options(circleOptions,state.socialHall)+'</select>'+
+  if(state.section==='social')controls='<div class="platform-tabs">'+platforms.map(([k,n])=>'<button data-platform="'+k+'"'+on(state.platform===k)+'>'+n+'</button>').join('')+'</div><div class="platform-choice"><select aria-label="平台排行场馆" data-setting="socialHall">'+options(platformOptions,state.socialHall)+'</select>'+
     (['annual','event'].includes(state.platform)?'<select aria-label="平台榜范围" data-setting="'+state.platform+'">'+periodOptions(state.platform,state[state.platform])+'</select>':'')+'</div>';
   if(state.section==='hall')controls='<select aria-label="排行场馆" data-setting="hall">'+options(circleOptions,state.hall)+'</select>';
   if(state.section==='ip'){
@@ -216,6 +217,10 @@ export function initDiscover(openRecord,showPath){
   },true);
   $('open-bag').onclick=()=>openCatalog('plan');
   window.addEventListener('atlas-change',updateCount);updateCount();
+  function showXPage(n){shown=Number(n)*70;render();results.scrollTop=0}
+  results.addEventListener('change',e=>{
+    if(e.target.matches('[data-x-jump]'))showXPage(e.target.value);
+  });
   filters.oninput=e=>{
     const key=e.target.dataset.bound;
     if(!key)return;
@@ -246,7 +251,19 @@ export function initDiscover(openRecord,showPath){
       return;
     }
     if(d.example){openSearch(d.example);return}
-    if(d.platform){openCatalog('social',{platform:d.platform,socialHall:dlg.open?state.socialHall:''});return}
+    if(d.xPage){showXPage(d.xPage);return}
+    if(d.xScope||d.bookCap){
+      if(d.xScope)state.xScope=d.xScope;
+      if(d.bookCap)state.top100=d.bookCap==='100';
+      showXPage(1);return;
+    }
+    if(d.edition){
+      openCatalog('social',{platform:'event',event:d.edition,top100:true,socialHall:'',inside:''});return;
+    }
+    if(d.platform){
+      const hall=dlg.open&&state.section==='social'?state.socialHall:'';
+      openCatalog('social',{platform:d.platform,socialHall:['brands','circles'].includes(hall)?'':hall,xScope:'all'});return;
+    }
     if(d.record||d.highlight){
       const selected=byKey.get(d.record);
       const browsing=dlg.open&&state.section==='tags';

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="dine-west-title dine-west-desc" lang="zh-CN">
+  <title id="dine-west-title">西馆 4F 临时餐区示意图</title>
+  <desc id="dine-west-desc">西 4 馆与南馆之间是装卸区，西 4 馆旁通往室外楼梯的区域是屋顶展示场。</desc>
+  <defs>
+    <style>
+      text{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-size:23px;font-weight:650;text-anchor:middle;fill:#203e6a}
+      .hall{fill:#dfebff;stroke:#92b0de;stroke-width:2;stroke-linejoin:round}
+      .area{fill:#ffeed9;stroke:#cb6e29;stroke-width:2.5;stroke-dasharray:8 6;stroke-linejoin:round}
+      .label{fill:#94430c;font-size:22px}
+      .small{fill:#506889;font-size:19px;font-weight:550}
+    </style>
+    <g id="escalator" fill="none" stroke="#506889" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 18h6L20 4h6a3 3 0 0 1 0 6h-4L8 24H0a3 3 0 0 1 0-6ZM5 17v-6a2 2 0 0 1 4 0v3"/>
+      <circle cx="7" cy="4" r="1.5"/>
+    </g>
+  </defs>
+  <rect width="800" height="500" fill="#f5f8fc"/>
+  <path d="M82 148V12h436v96h198v40h56v312H82v-22h-54V154Z" fill="#fff" stroke="#c3d1e3" stroke-width="2"/>
+  <path class="hall" d="M518 -4h214v98H518Z"/>
+  <text x="625" y="55">南 3 馆</text>
+  <!-- C4 and C3 represent areas only. C109 guide pp. 15, 32. -->
+  <rect class="area" x="102" y="24" width="396" height="122" rx="8"/>
+  <text class="label" x="300" y="56">西 4 馆装卸区</text>
+  <path class="area" d="M510 162H760V444H486L450 412H412V312L510 244Z"/>
+  <text class="label" x="626" y="239">屋顶展示场</text>
+  <path class="hall" d="M102 158H498V241L460 268H102Z"/>
+  <path class="hall" d="M102 268H250V402L210 444H102Z"/>
+  <text x="300" y="206">西 4 馆</text>
+  <text class="small" x="300" y="236">企业展区</text>
+  <text x="176" y="351">西 3 馆</text>
+  <text class="small" x="176" y="381">企业展区</text>
+  <path d="M302 306h98v96h-98zM302 306l98 96M400 306l-98 96" fill="#eef2f7" stroke="#ccd7e5" stroke-width="2"/>
+  <rect x="323" y="330" width="56" height="36" fill="#eef2f7"/>
+  <text class="small" x="351" y="356">中庭</text>
+  <path d="M44 172v252M68 172v252" stroke="#c3d1e3" stroke-width="2"/>
+  <rect x="32" y="258" width="48" height="72" fill="#fff"/>
+  <text class="small" x="56" y="289">坡</text>
+  <text class="small" x="56" y="313">道</text>
+  <use href="#escalator" x="389" y="273"/>
+  <text class="small" x="349" y="293">从 1F</text>
+  <use href="#escalator" x="258" y="421"/>
+  <text class="small" x="327" y="441">往 2F</text>
+  <path d="M572 480h8v-6h8v-6h8v-6h8" stroke="#506889" stroke-linejoin="round" stroke-width="2.6" fill="none"/>
+  <text class="small" x="658" y="478">室外楼梯</text>
+</svg>

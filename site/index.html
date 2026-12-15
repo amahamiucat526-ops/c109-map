@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="./food-map.css?v=1215d1">
   <link rel="stylesheet" href="./boards.css?v=1215d1">
   <link rel="stylesheet" href="./feedback.css?v=1215f1">
+  <link rel="stylesheet" href="./print.css?v=1216a1">
   <script type="importmap">
     {"imports": {
       "./insights.js": "./insights.js?v=1215f1",
@@ -84,7 +85,11 @@
       "./sale-data.js": "./sale-data.js?v=1215p1",
       "./location.js": "./location.js?v=1215p1",
       "./shop-layer.js": "./shop-layer.js?v=1215d1",
-      "./discover.js": "./discover.js?v=1215f1",
+      "./discover.js": "./discover.js?v=1216a1",
+      "./print.js": "./print.js?v=1216a1",
+      "./print-pages.js": "./print-pages.js?v=1216a1",
+      "./print-map.js": "./print-map.js?v=1216a1",
+      "./print-pdf.js": "./print-pdf.js?v=1216a1",
       "./x-avatars.js": "./x-avatars.js?v=1215x2",
       "./x-portraits.js": "./x-portraits.js?v=1215x2",
       "./profiles.js": "./profiles.js?v=1215k1",
@@ -289,6 +294,9 @@
   <dialog id="catalog" aria-labelledby="browse-title">
     <div class="catalog-wrap">
       <div class="source-head"><h2 id="browse-title"></h2>
+        <button id="print-plan" aria-haspopup="dialog" aria-controls="print-panel">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 PDF
+        </button>
         <button class="close" data-close aria-label="关闭清单"><span data-icon="close"></span></button>
       </div>
       <div id="filters"></div>
@@ -296,6 +304,7 @@
       <div id="storage-note"></div>
     </div>
   </dialog>
+  <dialog id="print-panel" aria-labelledby="print-title"></dialog>
   <dialog id="zoom-card" aria-label="商品、品书与活动详情">
     <div class="source-head"><h2 id="zoom-title"></h2><button class="close" data-close aria-label="关闭详情"><span data-icon="close"></span></button></div>
     <div id="zoom-body"></div>

@@ -221,6 +221,17 @@ export function updateCount(){
   if(dlg.open&&state.section==='plan')renderPlan();
 }
 export function initDiscover(openRecord,showPath){
+  $('print-plan').onclick=async()=>{
+    const button=$('print-plan');
+    button.disabled=true;
+    try{
+      const {openPrint}=await import('./print.js');
+      if(dlg.open&&state.section==='plan')openPrint();
+    }catch(error){
+      console.error(error);
+      alert('暂时无法加载打印预览，请刷新页面后重试。');
+    }finally{button.disabled=false}
+  };
   window.addEventListener('heat-change',()=>{
     if(pickRange()){batch=[];batchKey=''}
     if(!dlg.open)return;
@@ -229,7 +240,7 @@ export function initDiscover(openRecord,showPath){
   $('open-search').disabled=false;
   $('open-search').onclick=()=>openSearch($('area-search').value);
   document.addEventListener('keydown',e=>{
-    if(e.isComposing||e.defaultPrevented||$('zoom-card')?.open||$('score-editor').open||$('feedback')?.open)return;
+    if(e.isComposing||e.defaultPrevented||$('zoom-card')?.open||$('score-editor').open||$('feedback')?.open||$('print-panel').open)return;
     const hot=(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k';
     if(!hot&&(e.key!=='/'||e.target.closest('input,textarea,select,[contenteditable]')))return;
     e.preventDefault();openSearch();

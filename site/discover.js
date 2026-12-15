@@ -114,7 +114,7 @@ function head(){
   if($('tag-keyword'))$('tag-keyword').oninput=e=>{state.query=e.target.value;shown=70;updateFacets();render();results.scrollTop=0};
   if($('image-only'))$('image-only').onchange=e=>{state.withImage=e.target.checked;updateFacets();render();results.scrollTop=0};
   if($('menu-only'))$('menu-only').onchange=e=>{state.withMenu=e.target.checked;updateFacets();render();results.scrollTop=0};
-  $('storage-note').innerHTML=plan?'<span>收藏与笔记保存在此浏览器。</span><button data-export>导出</button><button data-import>导入</button><input hidden type="file" id="read-list" accept=".json,application/json">':'';
+  $('storage-note').innerHTML=plan?'<span>清单保存在此浏览器。</span><button type="button" data-privacy aria-haspopup="dialog" aria-controls="feedback">收藏统计设置</button><button data-export>导出</button><button data-import>导入</button><input hidden type="file" id="read-list" accept=".json,application/json">':'';
   if(plan)$('read-list').onchange=importList;
 }
 function render(){
@@ -229,7 +229,7 @@ export function initDiscover(openRecord,showPath){
   $('open-search').disabled=false;
   $('open-search').onclick=()=>openSearch($('area-search').value);
   document.addEventListener('keydown',e=>{
-    if(e.isComposing||e.defaultPrevented||$('zoom-card')?.open||$('score-editor').open)return;
+    if(e.isComposing||e.defaultPrevented||$('zoom-card')?.open||$('score-editor').open||$('feedback')?.open)return;
     const hot=(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k';
     if(!hot&&(e.key!=='/'||e.target.closest('input,textarea,select,[contenteditable]')))return;
     e.preventDefault();openSearch();

@@ -2,10 +2,41 @@ import {strict as assert} from 'node:assert';
 import {readFileSync,existsSync} from 'node:fs';
 import {byLabel,byHall,guide,loadCatalog,records} from '../site/guide.js';
 import {drawPicks,pickModes} from '../site/picks.js';
+import {xAccounts,xHandle,profilePath,identity,brandAccounts} from '../site/x-avatars.js';
+import {portraits} from '../site/x-portraits.js';
 import {galleryFor} from '../site/gallery.js';
 import {facetMatch,emptyFacets,countChoices} from '../site/subjects.js';
 const read=k=>JSON.parse(readFileSync('site/data/'+k+'.json'));
 await loadCatalog(read);
+// Public X profiles are matched by account. Booth numbers repeat across days.
+const day2=Object.entries(read('d2-cos')).map(([label,r])=>({...r,label,handle:r.x}));
+const registered=new Set();
+for(const r of [...records,...day2]){
+  const handles=xAccounts(r);
+  const card=r.enterprise?brandAccounts(r):identity(r);
+  assert.equal((card.match(/data-x-face=/g)||[]).length,handles.length,r.label);
+  for(const h of handles){
+    assert.match(h,/^\w{1,15}$/);
+    assert(card.includes('href="https://x.com/'+h+'"'));
+    registered.add(h.toLowerCase());
+  }
+}
+for(const [h,path] of Object.entries(portraits)){
+  assert(registered.has(h),h);
+  const user={screen_name:h,protected:false,avatar_url:'https://pbs.twimg.com/profile_images/'+path};
+  assert.equal(profilePath({code:200,user},h.toUpperCase()),path);
+  assert(!profilePath({code:200,user},h+'x'));
+  assert(!profilePath({code:200,user:{...user,protected:true}},h));
+}
+assert(!xHandle('https://x.com/guest/status/123'));
+assert(!xHandle('https://example.org/x.com/guest'));
+assert.deepEqual(xAccounts(byLabel.get('112')),['trompe_official','FerenneOfficial']);
+assert.deepEqual(xAccounts(byLabel.get('2641')),['NIKKE_japan']);
+assert.deepEqual(xAccounts(byLabel.get('A21ab')),['pedori3']);
+assert.deepEqual(xAccounts(byLabel.get('A16ab')),['YuFu_toyomimasu']);
+assert.deepEqual(xAccounts(byLabel.get('ね19b')),['yoshiku449']);
+assert.deepEqual(xAccounts(day2.find(r=>r.label==='ね19b')),['sinano_T']);
+console.log('Checked X account mapping for',registered.size,'handles and',Object.keys(portraits).length,'profile image paths.');
 const subjects=read('subjects'),media=read('portfolios');
 for(const key of [...Object.keys(subjects),...Object.keys(media)])assert(byLabel.has(key),key);
 for(const r of records){

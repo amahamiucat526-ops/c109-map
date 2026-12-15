@@ -1,3 +1,4 @@
+import {MAX_HEAT,heatBands} from './scoring.js';
 import {openWeights,weightsButton,weightSummary,method,periodOptions} from './score-editor.js';
 import {drawPicks,pickList,pickModes,shuffleIcon,catalogTitle} from './picks.js';
 import {searchBooths} from './search.js';
@@ -16,7 +17,7 @@ const options=(items,current)=>items.map(([v,t])=>'<option value="'+html(v)+'"'+
 const on=(s)=>' aria-pressed="'+Boolean(s)+'"';
 export const heart=id=>'<button class="save" data-favorite="'+html(id)+'" '+on(user.saved[id])+' aria-label="'+(user.saved[id]?'取消收藏':'收藏')+' '+html(byKey.get(id)?.label)+'">'+icon('heart')+'</button>';
 export function meter(r){
-  return r.score==null?'':'<span class="meter" title="当前热度"><i style="width:'+r.score+'%"></i></span>';
+  return r.score==null?'':'<span class="meter" title="当前热度"><i style="width:'+r.score*100/MAX_HEAT+'%"></i></span>';
 }
 export function row(r,number=0,kind='browse',value='',desc=''){
   const saved=kind==='plan';
@@ -35,9 +36,9 @@ let shown=70,batch=[],batchScroll=0,batchKey='';
 export const fromBatch=r=>batchKey===r.key;
 function pickRange(){
   if(state.pickMode==='company'||!state.pickMin&&!state.pickMax)return null;
-  return {min:Number(state.pickMin||0),max:Number(state.pickMax||100)};
+  return {min:Number(state.pickMin||0),max:Number(state.pickMax||MAX_HEAT)};
 }
-const validRange=r=>!r||Number.isInteger(r.min)&&Number.isInteger(r.max)&&r.min>=0&&r.max<=100&&r.min<=r.max;
+const validRange=r=>!r||Number.isInteger(r.min)&&Number.isInteger(r.max)&&r.min>=0&&r.max<=MAX_HEAT&&r.min<=r.max;
 function nextBatch(){
   const range=pickRange();
   batch=validRange(range)?drawPicks(state.pickMode,batch,range):[];
@@ -45,9 +46,9 @@ function nextBatch(){
 }
 function rangeControls(){
   if(state.pickMode==='company')return '<small class="company-note">企业展位没有社团热度，按全部企业随机抽取。</small>';
-  return '<div class="pick-bounds"><label>热度 <input aria-label="热度下限" data-bound="pickMin" type="number" inputmode="numeric" min="0" max="100" placeholder="0" value="'+state.pickMin+'"></label> – '+
-    '<input aria-label="热度上限" data-bound="pickMax" type="number" inputmode="numeric" min="0" max="100" placeholder="100" value="'+state.pickMax+'"> 分'+weightsButton()+'</div>'+
-    '<div class="pick-bands">'+[['','不限'],['0,39','0–39'],['40,69','40–69'],['70,89','70–89'],['90,100','90–100']].map(([b,l])=>'<button data-band-pick="'+b+'">'+l+'</button>').join('')+'</div>';
+  return '<div class="pick-bounds"><label>热度 <input aria-label="热度下限" data-bound="pickMin" type="number" inputmode="numeric" min="0" max="'+MAX_HEAT+'" placeholder="0" value="'+state.pickMin+'"></label> – '+
+    '<input aria-label="热度上限" data-bound="pickMax" type="number" inputmode="numeric" min="0" max="'+MAX_HEAT+'" placeholder="'+MAX_HEAT+'" value="'+state.pickMax+'"> 分'+weightsButton()+'</div>'+
+    '<div class="pick-bands">'+[['','不限'],...heatBands.slice().reverse().map(({min,max})=>[min+','+max,min+'–'+max])].map(([b,l])=>'<button data-band-pick="'+b+'">'+l+'</button>').join('')+'</div>';
 }
 function rankingScope(){
   if(state.section==='hall')return records.filter(r=>!r.enterprise&&(!state.hall||r.hall===state.hall));
@@ -122,7 +123,7 @@ function render(){
     const range=pickRange(),valid=validRange(range);
     for(const b of filters.querySelectorAll('[data-band-pick]'))pressed(b,b.dataset.bandPick===(range?range.min+','+range.max:''));
     if(valid&&!batch.length)nextBatch();
-    results.innerHTML=valid?pickList(state.pickMode,batch,heart,range):'<p class="range-error" role="alert">请输入 0 到 100 的整数，下限不能高于上限。</p>';
+    results.innerHTML=valid?pickList(state.pickMode,batch,heart,range):'<p class="range-error" role="alert">请输入 0 到 '+MAX_HEAT+' 的整数，下限不能高于上限。</p>';
     filters.querySelector('[data-next-picks]').disabled=!valid||!batch.length;
     return;
   }
@@ -145,7 +146,7 @@ function render(){
     const pool=total.filter(r=>r.score!=null).sort(rankOrder);
     list=pool.slice(0,perHall?30:10);
     summary=(perHall?(state.hall?total[0]?.area.name:'全部社团馆'):ipName(state.ip))+' · '+(list.length?'前 '+list.length+' 名':'暂无可比数据');
-    tip=fmt(total.length)+' 个'+(perHall?'':'关联')+'摊位中 '+fmt(pool.length)+' 个可评分。'+(perHall?'':'IP 可能来自过往作品。');
+    tip='热度满分 '+MAX_HEAT+' · '+fmt(total.length)+' 个'+(perHall?'':'关联')+'摊位中 '+fmt(pool.length)+' 个可评分。'+(perHall?'':'IP 可能来自过往作品。');
   }
   results.innerHTML='<div class="summary"><b>'+html(summary)+'</b><small>'+tip+'</small></div>'+
     (!browsing?'<details class="explain"><summary>热度怎么算？</summary><p>'+weightSummary()+'</p><p>'+method+' 同分按未取整分数排序。各项出处见热度权重和摊位详情。</p></details>':'')+

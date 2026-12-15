@@ -1,3 +1,4 @@
+import {HOT_HEAT} from './scoring.js';
 import {dial} from './rotation.js';
 import {loadPersonal} from './personal-art.js';
 import {diningPins as shopPins} from './shop-layer.js';
@@ -162,8 +163,8 @@ function listAreas(){
     const cat=CATEGORIES[key];
     return '<section style="--accent:'+cat.color+'"><h3><i></i>'+cat.label+'<span>'+items.length+'</span></h3>'+items.map(({area:a,marker,exact,side})=>{
       const detail=marker&&(marker.name||exact)?marker.label+(side||'')+' '+(marker.name||''):a.theme;
-      const hot=byHall[a.id]?.filter(r=>r.score>=90).length;
-      const shortcut=ready&&a.category==='circle'?'<button data-hottest="'+a.id+'" title="打开'+a.name+'热度图" aria-label="'+a.name+'热度图，'+hot+' 个摊位达到 90 分">'+icon('flame')+'<span>热度图<small>90+ 分 · '+hot+' 摊</small></span></button>':'';
+      const hot=byHall[a.id]?.filter(r=>r.score>=HOT_HEAT).length;
+      const shortcut=ready&&a.category==='circle'?'<button data-hottest="'+a.id+'" title="打开'+a.name+'热度图" aria-label="'+a.name+'热度图，'+hot+' 个摊位达到 '+HOT_HEAT+' 分">'+icon('flame')+'<span>热度图<small>'+HOT_HEAT+'+ 分 · '+hot+' 摊</small></span></button>':'';
       return '<div class="area-line"><button data-area="'+a.id+'"><span class="area-icon">'+a.code+'</span><span class="area-description"><b>'+a.name+'</b><span>'+html(detail)+'</span></span>'+(shortcut?'':icon('arrow'))+'</button>'+shortcut+'</div>';
     }).join('')+'</section>'
   }).join('')||'<div class="no-areas">没有匹配的区域<button data-clear>重置筛选</button></div>';

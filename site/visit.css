@@ -1,5 +1,6 @@
-:root{--fire:#d92343;--gold:#ba5700;--aqua:#007969;--low:#5268aa;--unknown:#778697}
+:root{--fire:#d21e48;--hot:#c34412;--gold:#976400;--aqua:#007969;--low:#5268aa;--unknown:#778697}
 [data-band=fire]{--burn:var(--fire)}
+[data-band=hot]{--burn:var(--hot)}
 [data-band=gold]{--burn:var(--gold)}
 [data-band=aqua]{--burn:var(--aqua)}
 [data-band=low]{--burn:var(--low)}
@@ -20,8 +21,8 @@
 .heat-view .plan-wrap{grid-template-rows:auto auto minmax(0,1fr) 36px}
 .heat-view #plan-image{opacity:.6;filter:saturate(.45)}
 .heat-view #plan-content{background:#fff}
-#heat-scale{display:flex;align-items:center;justify-content:center;gap:13px;padding:8px 0 2px;font-size:12px;font-weight:600}
-#heat-scale button{display:flex;gap:5px;align-items:center;color:#394c66}
+#heat-scale{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:13px;padding:8px 0 2px;font-size:12px;font-weight:600}
+#heat-scale button{display:flex;white-space:nowrap;font-variant-numeric:tabular-nums;gap:5px;align-items:center;color:#394c66}
 #heat-scale button[data-band]:before{content:"";height:11px;width:11px;background:var(--burn);border-radius:3px}
 .heat-view #room-info:not(.show-record)>:not(#heat-side){display:none}
 .heat-description h3{font-size:16px;margin:0;display:flex;align-items:center;justify-content:space-between}

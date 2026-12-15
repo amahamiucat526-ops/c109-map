@@ -1,4 +1,5 @@
 import {tile,watchTiles,showCards} from './artwork.js';
+import {heatBands,HOT_HEAT,MAX_HEAT} from './scoring.js';
 import {band,heatLayer,heatFocus,hotList} from './heat.js';
 import {$,html,icon,pressed} from './ui.js';
 import {trail} from './aisle-route.js';
@@ -74,7 +75,7 @@ function colorize(){
   if(showTrail){$('plan-hint').textContent='数字为全程访问顺序 · 虚线仅按摊位空隙推算，现场可能限行';return}
   if(mode==='plain')$('plan-hint').textContent='原图 · 点选摊位查看资料';
   else if(mode==='flagship')$('plan-hint').textContent='放大查看作品名与展位号 · 代表图仅供识别，现场商品请看展位详情';
-  else $('plan-hint').textContent=mode==='heat'?'火焰数字为当前热度 · 放大可显示更多分数':'深色为关联 IP · 浅色为题材 · 火焰为 90 分以上';
+  else $('plan-hint').textContent=mode==='heat'?'热度满分 '+MAX_HEAT+' · 放大可显示更多分数':'深色为关联 IP · 浅色为题材 · 火焰为 '+HOT_HEAT+' 分及以上';
 }
 function controls(){
   const rows=byHall[current.id],company=current.category==='corporate';
@@ -104,6 +105,10 @@ function controls(){
     document.querySelectorAll('[data-focus-ip]').forEach(n=>pressed(n,n.dataset.focusIp===focusIP));
   }
   $('legend-detail').onclick=e=>{const b=e.target.closest('[data-focus-ip]');if(b)select(b.dataset.focusIp)};
+  if(!$('heat-scale').childElementCount)$('heat-scale').innerHTML='<button data-range="">全部</button>'+
+    heatBands.map(({id,min,max,title})=>'<button data-range="'+id+'" data-band="'+id+'" title="'+title+'">'+
+      (max===MAX_HEAT?min+'+ '+title:min+'–'+max)+'</button>').join('')+
+    '<button data-range="unknown" data-band="unknown">暂无</button>';
   $('heat-scale').onclick=e=>{
     const b=e.target.closest('[data-range]');if(!b)return;
     heatRange=b.dataset.range===heatRange?'':b.dataset.range;

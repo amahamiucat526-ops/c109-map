@@ -1,7 +1,7 @@
 import {$,icon,html,pressed} from './ui.js';
 import {records,fmt} from './guide.js';
 import {sources} from './score-data.js';
-import {config,dimensions,counts,presets,presetName,periods,validConfig,measure,applyWeights,rangeText,rankSource} from './scoring.js';
+import {MAX_HEAT,config,dimensions,counts,presets,presetName,periods,validConfig,measure,applyWeights,rangeText,rankSource} from './scoring.js';
 
 const marker=color=>'<i class="factor-dot" style="background:'+color+'"></i>';
 const percent=n=>Number(n.toFixed(1))+'%';
@@ -13,7 +13,7 @@ export const weightsButton=(target='')=>'<button class="tune" data-tune="'+html(
 export function weightSummary(){
   return dimensions.map(([field,name],i)=>config.weights[i]?name+(config[field]?'（'+config[field]+'）':'')+' '+percent(100*config.weights[i]/total(config)):'').filter(Boolean).join(' · ');
 }
-export const method='销量、收藏和粉丝数按各自样本内的百分位计分。Melonbooks 名次换算为（榜单长度 + 1 − 名次）÷ 榜单长度 × 100，区间取中点。每项只取所选范围的最好名次。缺项跳过，按有记录的项目重新分配比例。全部缺失时不参与排名。';
+export const method='销量、收藏和粉丝数按各自样本内的百分位计分。Melonbooks 取所选范围内的最佳名次，区间取中点，按（榜单长度 + 1 − 名次）÷ 榜单长度换算。缺项权重按比例分给有记录的项目，全部缺失时不评分。将加权结果记为 p（0 到 1），热度为 500 × (p + 1 − √(1 − p))，拉开高分段的差距，最后四舍五入。';
 export function breakdown(r){
   const parts=measure(r,config,true)?.parts||[];
   const lines=dimensions.map(([field,name,color],i)=>{
@@ -30,7 +30,7 @@ export function breakdown(r){
     }).join('');
     return '<div class="chart-links"><strong>Melonbooks · '+(field==='annual'?'成年商业漫画年榜':'历届新刊人气榜')+'</strong>'+links+'</div>';
   }).join('');
-  return '<div class="score-split">'+lines+'</div><p class="dim">显示实际占比和分数贡献。缺项不计，合计后四舍五入。</p>'+
+  return '<div class="score-split">'+lines+'</div><p class="dim">'+(r.scoreRaw==null?'当前权重下暂无可比数据。':'热度 '+r.scoreRaw.toFixed(2)+' 分。各项显示有效权重，分数按加权贡献比例分摊，显示时四舍五入。')+'</p>'+
     weightsButton(r.key)+charts;
 }
 function about(){
@@ -52,7 +52,7 @@ export function openWeights(scope,scopeName,record){
   const box=$('score-editor');
   if(box.open)return;
   const draft={...config,weights:[...config.weights]};
-  box.innerHTML='<form><header><div><h2 id="score-title">热度权重</h2><p>排行、热度图、推荐和路线使用同一套分数</p></div><button type="button" class="close" data-cancel aria-label="取消调整">'+icon('close')+'</button></header>'+
+  box.innerHTML='<form><header><div><h2 id="score-title">热度权重</h2><p>满分 '+MAX_HEAT+' · 排行、热度图、推荐和路线同步更新</p></div><button type="button" class="close" data-cancel aria-label="取消调整">'+icon('close')+'</button></header>'+
     '<div class="score-body"><div class="score-presets">'+Object.keys(presets).map(name=>'<button type="button" data-preset="'+name+'">'+name+'</button>').join('')+'</div>'+
     '<div class="score-sum" aria-hidden="true">'+dimensions.map(d=>'<i style="background:'+d[2]+'"></i>').join('')+'</div>'+
     '<div class="score-caption"><span>滑动或输入 0–100，自动换算比例</span><b>权重</b><b>占比</b></div>'+

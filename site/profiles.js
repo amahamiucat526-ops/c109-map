@@ -1,3 +1,4 @@
+import {MAX_HEAT} from './scoring.js';
 import {breakdown as scoreBreakdown} from './score-editor.js';
 import {sheetSection,sheetPreview,sheetTitle,findSheet} from './sale-view.js';
 import {bindPicture} from './personal-art.js';
@@ -66,7 +67,7 @@ function metrics(r){
     .map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'+
     note((m.shared?'同桌两社团合并统计。':'')+'DLsite / FANZA 历史合计，统计至 2026.11.21。')+
     link(profileURL(r),'核对历史数据'):note('未找到可比的数字平台记录。');
-  return '<details class="metrics"><summary><span>热度明细</span>'+(r.score!=null?'<b>'+r.score+' / 100</b>'+meter(r):'<small>暂无数据</small>')+'</summary>'+scoreBreakdown(r)+breakdown+
+  return '<details class="metrics"><summary><span>热度明细</span>'+(r.score!=null?'<b>'+r.score+' / '+MAX_HEAT+'</b>'+meter(r):'<small>暂无数据</small>')+'</summary>'+scoreBreakdown(r)+breakdown+
     (h?'<p>目录记录了 '+h.count+' 届参展，'+h.walls+' 次壁位。涵盖 C'+h.first+' 至 C'+h.last+'。</p>'+link('https://comicmarket-labo.com/labo/veterans/','参展记录'):'')+
     '</details>';
 }

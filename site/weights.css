@@ -8,7 +8,7 @@
 .rank-control .tune{height:39px}
 .heat-description .tune,.metrics .tune{margin:3px 0 8px}
 .score-split{margin:12px 0 6px;display:grid;gap:6px;font-variant-numeric:tabular-nums}
-.score-split>div{display:grid;grid-template-columns:9px minmax(0,1fr) 49px 59px;gap:5px;align-items:center;font-size:12px}
+.score-split>div{display:grid;grid-template-columns:9px minmax(0,1fr) 49px 72px;gap:5px;align-items:center;font-size:12px}
 .score-split small,.score-split b{text-align:right}
 .score-split small{color:var(--muted);font-size:11px}
 .chart-links{flex-wrap:wrap;gap:4px 10px;margin:8px 0 14px}
@@ -68,7 +68,7 @@
 .pick-bounds input{width:55px;font-size:14px;color:var(--ink)}
 .pick-bounds .tune{margin-left:auto}
 .pick-bands{gap:6px}
-.pick-bands button{flex:1;color:#426070;background:#f1f5f9;font-size:12px;min-height:30px;border-radius:8px;font-weight:550}
+.pick-bands button{white-space:nowrap;font-variant-numeric:tabular-nums;flex:1;color:#426070;background:#f1f5f9;font-size:12px;min-height:30px;border-radius:8px;font-weight:550}
 .pick-bands [aria-pressed=true]{background:#dbf4ef;color:#06655b;box-shadow:0 0 0 1px #9bdacf inset;font-weight:700}
 .pick-loc .heat-score{flex:none;font-size:11px;padding:3px 6px;display:inline-flex}
 .pick-loc .heat-score svg{width:12px;height:12px}
@@ -94,9 +94,10 @@
   .score-preview span{font-size:11px;max-width:100%}
   .score-source span{font-size:10px}
   .pick-bounds,.pick-bounds label{gap:5px;font-size:12px}
-  .pick-bounds input{width:44px}
+  .pick-bounds input{width:53px}
   .tune{padding:5px 8px;gap:4px;font-size:12px}
   .tune span{font-size:10px}
+  .pick-bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   .pick-bands button{font-size:11px}
   .platform-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .platform-tabs button{padding:7px 1px}

@@ -1,5 +1,5 @@
 import {authorProfiles} from './x-counts.js';
-import {initializeScores} from './scoring.js';
+import {initializeScores,MAX_HEAT} from './scoring.js';
 export {rankOrder} from './scoring.js';
 import {xHandle} from './x-avatars.js';
 import {sheets,covers} from './sale-data.js';
@@ -57,7 +57,7 @@ export const accent=r=>r.ips?.length?colorForIP(r.ips[0]):genreColor[r.genre]||'
 export const profileURL=r=>'https://comicmarket-labo.com/c109/circle/'+r.uid+'/';
 export const fmt=n=>Number(n).toLocaleString('zh-CN');
 export const price=n=>typeof n==='number'?'¥'+fmt(n):'价格待核';
-export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / 100';
+export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / '+MAX_HEAT;
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
@@ -226,7 +226,7 @@ export function planTrip(list,start=routePrefs.start,mode=routePrefs.mode){
       const tier=(priority?0:2)+(across?1:0);
       if(tier>bestTier)return;
       const cost=first?firstLeg(start,r):walkingCost(current,r);
-      const value=cost-urgency*((r.score||0)/100)**3;
+      const value=cost-urgency*((r.score||0)/MAX_HEAT)**3;
       if(tier<bestTier||value<lowest){bestTier=tier;lowest=value;index=i}
     });
     current=todo.splice(index,1)[0];result.push(current);

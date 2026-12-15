@@ -1,6 +1,14 @@
 import {xCounts,sharedProfiles} from './x-counts.js';
 import {sources,rankings,reach} from './score-data.js';
 
+export const MAX_HEAT=1000, HOT_HEAT=800;
+export const heatBands=[
+  {id:'fire',min:900,max:MAX_HEAT,title:'超热'},
+  {id:'hot',min:HOT_HEAT,max:899,title:'热门'},
+  {id:'gold',min:600,max:HOT_HEAT-1,title:'较热'},
+  {id:'aqua',min:300,max:599,title:'中等'},
+  {id:'low',min:0,max:299,title:'一般'}
+];
 export const dimensions=[
   ['sales','累计销量','#2462dc'],['favorites','平台收藏','#7c51cd'],['best','单作最高销量','#d77b14'],
   ['followers','X 粉丝数','#087f75'],['annual','漫画年榜','#d54373'],['event','同人新刊榜','#1583b7']
@@ -108,7 +116,12 @@ export function measure(r,c=config,includeParts=false){
     raw+=points;
     if(includeParts)Object.assign(part,{points,percent:100*weight/total});
   }
-  return {raw,score:Math.round(raw),parts:includeParts?parts:undefined};
+  // Stretch the upper tail only after weighting, preserving the original
+  // ordering. Share the scaled total proportionally across the breakdown.
+  const p=Math.max(0,Math.min(1,raw/100));
+  const scaled=MAX_HEAT*(p+1-Math.sqrt(1-p))/2;
+  if(includeParts)for(const part of parts)part.points=raw?part.points*(scaled/raw):0;
+  return {rankValue:raw,raw:scaled,score:Math.round(scaled),parts:includeParts?parts:undefined};
 }
 export function recalculate(records,c){
   if(!validConfig(c))throw Error('Invalid heat preferences');
@@ -116,6 +129,8 @@ export function recalculate(records,c){
   for(const r of records){
     if(r.enterprise)continue;
     const result=measure(r);
+    // Converting to the display scale can collapse near-equal floats.
+    r.rankValue=result?.rankValue??null;
     r.scoreRaw=result?.raw??null;r.score=result?.score??null;
   }
 }
@@ -126,5 +141,5 @@ export function applyWeights(records,c){
   window.dispatchEvent(new Event('heat-change'));
   return saved;
 }
-export const rankOrder=(a,b)=>b.scoreRaw-a.scoreRaw||
+export const rankOrder=(a,b)=>b.rankValue-a.rankValue||
   (config.weights[0]&&((b.metrics?.sales??-1)-(a.metrics?.sales??-1)))||a.key.localeCompare(b.key);

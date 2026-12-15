@@ -43,7 +43,8 @@ export function approach({station,gate,group,detour:around}){
     else{
       if(around)path.push(...detour);else path.push([284,984,0]);
       path.push([264,947,0],[264,886,0,'东停车场']);
-      if(group!=='walk')path.push([307,882,0,'东区入口方向']);
+      if(group==='early')path.push([264,798,0],[321,798,0,'提前入场 · 东8侧']);
+      if(group==='am')path.push([307,882,0,'上午入场 · 东7侧']);
     }
   }else{
     if(u11&&['walk','exit'].includes(group))path.push(...deck);

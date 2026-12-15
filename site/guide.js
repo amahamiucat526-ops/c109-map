@@ -8,6 +8,7 @@ import {currentImages,mergeImages} from './updates.js';
 import {classify,brandIPs} from './subjects.js';
 import {halls,LAYOUTS,sidesFor,objectId,rectangleFor,clean} from './atlas.js';
 import {passage} from './passages.js';
+import {openings} from './routes.js';
 
 export const records=[], byKey=new Map(),byHall={}, byLabel=new Map(),originCounts=new Map();
 export let lastMedia=null;
@@ -21,7 +22,20 @@ function fromStorage(){
 }
 export const user=fromStorage();
 user.visited??={};
-export const routePrefs={start:'entrance',mode:'balanced'};
+const prefsKey='C109.D3.route';
+const validStart=id=>openings.has(id)||id==='entrance'||id==='rooftop'||halls.some(a=>a.id===id);
+const validMode=m=>['balanced','popular','walk'].includes(m);
+export const routePrefs={start:'early-east',mode:'balanced'};
+try{
+  const pref=typeof window!=='undefined'&&JSON.parse(localStorage.getItem(prefsKey));
+  if(validStart(pref?.start))routePrefs.start=pref.start;
+  if(validMode(pref?.mode))routePrefs.mode=pref.mode;
+}catch{}
+export function setRoutePrefs(start,mode=routePrefs.mode){
+  if(!validStart(start)||!validMode(mode))return;
+  Object.assign(routePrefs,{start,mode});
+  try{if(typeof window!=='undefined')localStorage.setItem(prefsKey,JSON.stringify(routePrefs))}catch{}
+}
 export const selected=()=>Object.keys(user.saved).map(id=>byKey.get(id)).filter(Boolean);
 export function persist(){
   try{localStorage.setItem(localKey,JSON.stringify(user))}catch{document.getElementById('storage-note').textContent='浏览器不允许保存，请在关闭前导出。'}
@@ -185,17 +199,35 @@ export function hallDistance(a,b){
 }
 export const walkingCost=(a,b)=>a.hall===b.hall?(Math.abs(a.x-b.x)+Math.abs(a.y-b.y))*18:
      hallDistance(a.hall,b.hall)+16;
-export function planTrip(list,start='entrance',mode='balanced'){
+// Approximate side of approach on each normalized booth map. Used only
+// to compare stops, never to draw an unverified path through the hall.
+const approachSide={
+  e1:[.5,1],e2:[.5,1],e3:[.5,1],e7:[.62,.97],
+  w1:[.96,.32],w2:[.04,.32],w3:[.98,.5],w4:[.5,.98],
+  s1:[.5,.98],s2:[.5,.98],s3:[.5,.98],s4:[.5,.98]
+};
+function firstLeg(start,r){
+  const [x,y]=r.hall==='e7'&&start==='am-east'?[.95,.61]:approachSide[r.hall];
+  return hallDistance(start,r.hall)+16+18*(Math.abs(x-r.x)+Math.abs(y-r.y));
+}
+export function planTrip(list,start=routePrefs.start,mode=routePrefs.mode){
   const todo=list.filter(r=>!user.visited[r.key]);
   let current={hall:start,x:.5,y:.5};
-  const result=[];
+  const result=[],opening=openings.get(start);
   const urgency=mode==='walk'?0:mode==='popular'?180:42;
   while(todo.length){
-    let lowest=Infinity,index=0;
+    let lowest=Infinity,index=0,bestTier=Infinity;
+    const first=opening&&!result.length;
     todo.forEach((r,i)=>{
       const priority=+user.saved[r.key]===2;
-      const value=walkingCost(current,r)-(priority?240:0)-urgency*((r.score||0)/100)**3;
-      if(value<lowest){index=i;lowest=value}
+      // An explicit must-visit outranks a regular stop. Among equal
+      // priorities start on the selected side, then allow normal transfers.
+      const across=first&&((opening.gate==='east')!==r.hall.startsWith('e'));
+      const tier=(priority?0:2)+(across?1:0);
+      if(tier>bestTier)return;
+      const cost=first?firstLeg(start,r):walkingCost(current,r);
+      const value=cost-urgency*((r.score||0)/100)**3;
+      if(tier<bestTier||value<lowest){bestTier=tier;lowest=value;index=i}
     });
     current=todo.splice(index,1)[0];result.push(current);
   }

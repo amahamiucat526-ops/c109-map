@@ -57,7 +57,10 @@ const PLAZA = [159, 260, '2'];
 const WEST_ENTRY = [174, 250, '2'];
 const ROOF = [200, 375, '4'];
 const PARKING = [480, 82, '1'];
-const EAST_ENTRY = [457, 99, '1'];
+// Approximate release sides on the international map. Both groups use
+// the East parking area, with separate waiting areas along its edge.
+const EAST_EARLY = [464, 139, '1'];
+const EAST_AM = [457, 99, '1'];
 const TEMP_EXIT = [426, 62, '1'];
 const DETOUR = [446, -12, '1'];
 const eastRoad = [[265, 142, '1'], [380, 68, '1'], [414, 45, '1']];
@@ -130,7 +133,7 @@ function arrival(group, station, gate, detour) {
     description = east
       ? '限票面指定东区的提前入场券。12:00 后改从西／南区入场。'
       : '按票面指定入口签到。西／南区在 2F 换手环，4F 屋顶展示场等候。';
-    links = [officialQueues, eastQueueMap, foreignTickets];
+    links = [officialQueues, eastQueueMap, internationalMap, foreignTickets];
     steps.unshift('带好纸质提前入场券和与票面姓名一致的证件原件，如护照。更衣室提前券请前往 TFT 西翼 2F。');
   } else if (am) {
     time = '预计 11:00 起入场';
@@ -162,11 +165,12 @@ function arrival(group, station, gate, detour) {
       : '图中为 09:00 前的路线。09:00 后请切换绕行路线，按现场引导走。');
     markers.push(mark(PARKING, early ? '东停车场换手环' : '东停车场待机', early ? 'exchange' : 'queue', 'left'));
     if (early || am) {
-      points.push(EAST_ENTRY);
-      markers.push(mark(EAST_ENTRY, '东区入口', 'entry', 'bottom'));
+      const side=early?EAST_EARLY:EAST_AM;
+      points.push(side);
+      markers.push(mark(side, early?'提前入场 · 东8侧':'上午入场 · 东7侧', 'entry', 'bottom'));
       steps.push(early
-        ? '在东停车场签到换手环，加入提前入场队列。10:30 起按指引进入东区。'
-        : '在东停车场找上午入场队列，等候工作人员引导进入东区。');
+        ? '在东停车场签到换手环，前往靠东8馆一侧的提前入场待机区。10:30 起随队入场。'
+        : '在东停车场找靠东7馆一侧的上午入场队列，约 11:00 起随队入场。');
     }
   } else if (early) {
     points.push([160, 287, '2'], [164, 319, '2'], [180, 343, '4'], ROOF);
@@ -240,3 +244,17 @@ export const ROUTES = [
   ...[R03, U11, U12].map(station => arrival('walk', station, 'west', false)),
   ...['exit-rinkai', 'exit-bigsight', 'exit-east'].map(departure),
 ];
+
+// The last point of each station route is the start of the shopping plan.
+// A waiting area is not an assigned door. Join the indoor corridor network
+// without treating a temporary exit or a particular hall as a required stop.
+const release={
+  'early-east':['东停车场 · 东8侧','东区提前入场','east-access','从东停车场靠东8馆一侧随队进入东区。'],
+  'early-west':['4F 屋顶展示场','西南提前入场','west-gate','在 2F 入口广场签到并上楼等候。放行后从 4F 屋顶展示场出发。'],
+  'am-east':['东停车场 · 东7侧','东区上午入场','east-access','戴好上午手环，从东停车场靠东7馆一侧随队进入东区。'],
+  'am-west':['2F 入口广场','西南上午入场','entrance','戴好上午手环，在 Promenade 公园等候，随队从 2F 西南入口入场。']
+};
+export const openings=new Map(ROUTES.filter(r=>release[r.id]).map(r=>{
+  const [place,name,join,step]=release[r.id], [x,z,floor]=r.points.at(-1);
+  return [r.id,{id:r.id,group:r.group,gate:r.gate,place,name,join,step,x,z,floor,links:[internationalMap,officialQueues,foreignTickets]}];
+}));

@@ -154,6 +154,9 @@ function updateTrail(){
       trip.map((r,i)=>r.hall===current.id?'<button class="sequence" data-record="'+r.key+'">'+(i+1)+'　'+html(r.label)+' · '+html(r.name)+'</button>':'').join('')+'<button data-section="plan">返回我的路线 '+icon('arrow')+'</button>';
   }
 }
+window.addEventListener('route-change',()=>{
+  if(showTrail&&$('interior').open){updateTrail();colorize()}
+});
 window.addEventListener('heat-change',()=>{
   if(!$('interior').open)return;
   updateTrail();

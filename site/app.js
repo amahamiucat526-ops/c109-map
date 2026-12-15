@@ -3,11 +3,11 @@ import {loadPersonal} from './personal-art.js';
 import {diningPins as shopPins} from './shop-layer.js';
 import {openPlaces,openShop} from './places.js';
 import {initPhotos,openPhotos,openDayTwo} from './photos.js';
-import { loadCatalog,lastMedia,ready,byLabel,byKey,byHall } from './guide.js';
+import { loadCatalog,lastMedia,ready,byLabel,byKey,byHall,routePrefs,setRoutePrefs } from './guide.js';
 import { openSearch,openCatalog,tune,initDiscover,globalMatches,row } from './discover.js';
 import { AREAS,CATEGORIES,FLOORS,SOURCES,isCity } from './venue-data.js';
 import { createVenueMap } from './map-renderer.js';
-import { ROUTES,ROUTE_GROUPS,routeVariant } from './routes.js';
+import { ROUTES,ROUTE_GROUPS,routeVariant,openings } from './routes.js';
 import { stops,passage,links } from './passages.js';
 import { counts,lookup } from './atlas.js';
 import { openArea, openTrail } from './interior.js';
@@ -18,7 +18,8 @@ const models=AREAS.filter(a=>a.category!=='food');
 const buildingLinks=new Map([['3d','outside'],['walk3d','walk'],['cut3d','inside']]);
 const initialHash=location.hash.slice(1);
 let requestedModel=buildingLinks.get(initialHash)||'outside';
-const ui={food:false,gate:'east',station:'walk-rinkai',detour:false,view:'venues',mode:['map2d','east','west','dining'].includes(initialHash)?'2d':'3d',floor:'all',category:null,q:'',selected:null,route:ROUTES[0],from:'e7',to:'w1'};
+const initialOpening=ROUTES.find(r=>r.id===routePrefs.start)||ROUTES[0];
+const ui={food:false,gate:initialOpening.gate,station:'walk-rinkai',detour:false,view:'venues',mode:['map2d','east','west','dining'].includes(initialHash)?'2d':'3d',floor:'all',category:null,q:'',selected:null,route:initialOpening,from:'e7',to:'w1'};
 let visible=[],route=null;
 const search=$('area-search');
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
@@ -121,7 +122,8 @@ $('floor-tabs').innerHTML=FLOORS.map(f=>'<button data-floor="'+f.id+'">'+f.label
 $('legend').innerHTML=Object.entries(CATEGORIES).map(([key,o])=>'<button style="--accent:'+o.color+'" data-category="'+key+'"><i></i>'+o.label+'</button>').join('');
 $('route-groups').innerHTML=ROUTE_GROUPS.map(g=>'<button data-group="'+g.id+'">'+g.label+'</button>').join('');
 const opts=stops.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');
-$('walk-from').innerHTML=$('walk-to').innerHTML=opts;
+$('walk-to').innerHTML=opts;
+$('walk-from').innerHTML='<optgroup label="开场入场">'+[...openings.values()].map(g=>'<option value="'+g.id+'">'+g.name+'</option>').join('')+'</optgroup><optgroup label="已在馆内">'+opts+'</optgroup>';
 function paintMap(focus=null){
   if(inModel())return;
   const ids=visible.map(m=>m.area.id);
@@ -172,13 +174,15 @@ function routeCard(r){
     (r.station&&!modelFailed?'<button id="preview-route" data-travel>'+icon('box')+' 3D 走一遍</button>':'')+
     (r.time?'<b>'+html(r.time)+'</b>':'')+
     '<p>'+html(r.description)+'</p><ol>'+r.steps.map(s=>'<li>'+html(s)+'</li>').join('')+'</ol>'+
-    (r.from?'<div class="inspect-stops">'+[r.from,r.to].map(id=>'<button data-enter="'+id+'">查看'+byId[id].name+icon('arrow')+'</button>').join('')+'</div>':'')+
+    (openings.has(r.from||r.id)?'<div class="inspect-stops"><button data-back-plan="'+(r.from||r.id)+'">'+icon('heart')+'收藏与路线</button></div>':'')+
+    (r.from?'<div class="inspect-stops">'+[r.from,r.to].filter(id=>byId[id]).map(id=>'<button data-enter="'+id+'">查看'+byId[id].name+icon('arrow')+'</button>').join('')+'</div>':'')+
     '<div class="reference-links">'+refs(r.links)+'</div></div>';
 }
 function listRoute(){
   const isWalk=ui.view==='passages';
   route=isWalk?passage(ui.from,ui.to):routeVariant(ui.route,ui.gate,ui.station,ui.detour);
   if(isWalk){
+    $('swap').hidden=openings.has(ui.from);
     $('walk-from').value=ui.from;$('walk-to').value=ui.to;
     $('walk-description').innerHTML=routeCard(route);
   }else{
@@ -278,7 +282,12 @@ document.addEventListener('click',e=>{
     else if(FLOORS.find(f=>f.id===ui.floor)?.dining)ui.floor='all';
     refresh();
   }
-  if(d.gate){ui.gate=d.gate;refresh();map.reset(true)}
+  if(d.backPlan&&ready){
+    setRoutePrefs(d.backPlan);
+    window.dispatchEvent(new CustomEvent('route-change'));
+    openCatalog('plan');return;
+  }
+  if(d.gate){ui.gate=d.gate;rememberAdmission();refresh();map.reset(true)}
   if(d.visit!==undefined){if($('places').open)$('places').close();play3D('visit',+d.visit);return}
   if((d.travel!==undefined||d.mode==='3d')&&ui.view==='routes'&&route?.station){play3D('trip',route);return}
   if(d.mode){
@@ -288,11 +297,21 @@ document.addEventListener('click',e=>{
     }
     refresh();
   }
-  if(d.group){ui.route=ROUTES.find(r=>r.group===d.group);refresh();map.reset(true)}
+  if(d.group){ui.route=ROUTES.find(r=>r.group===d.group);rememberAdmission();refresh();map.reset(true)}
 });
 refresh();
 
 window.addEventListener('heat-change',()=>{if(ui.view==='venues')listAreas()});
+function rememberAdmission(){
+  const id=ui.route.group+'-'+ui.gate;
+  if(openings.has(id))setRoutePrefs(id);
+}
+window.addEventListener('route-change',()=>{
+  const next=ROUTES.find(r=>r.id===routePrefs.start);
+  if(!next)return;
+  ui.gate=next.gate;ui.route=next;
+  if(ui.view==='routes'){refresh();map.reset(true)}
+});
 window.addEventListener('show-trail',e=>openTrail(byId[e.detail]));
 function openHit(r,view='',scope=null){if(r)openArea(r.area,r.marker,r.side,false,view,scope)}
 window.addEventListener('map-filter',e=>openArea(byId[e.detail.id],null,'',false,'filter',e.detail.scope));
@@ -337,7 +356,8 @@ function entryPoint(){
   const spot=new Map([['expo3d',3],['cafe3d',6],['wall3d',1],['galleria3d',8],['bridge3d',18],['east2sign3d',19]]);
   if(spot.has(hash)){ui.food=false;play3D('stop',spot.get(hash));return}
   if(!ready)return;
-  if(hash==='random')openCatalog('random');
+  if(hash==='plan')openCatalog('plan');
+  else if(hash==='random')openCatalog('random');
   else if(hash==='weights'){openCatalog('hall');tune('')}
   else if(hash==='rank')openCatalog('hall');
   else if(hash==='map2d'||hash==='dining'){
@@ -375,6 +395,7 @@ window.addEventListener('hashchange',entryPoint);
 
 window.addEventListener('station-route',e=>{
   ui.view='routes';ui.mode='2d';ui.route=ROUTES.find(r=>r.id===e.detail)||ROUTES[0];
+  if(openings.has(ui.route.id))ui.gate=ui.route.gate;
   if(ui.route.group==='walk'){
     ui.station=ui.route.id;
     ui.gate=ui.station==='walk-bigsight'?'west':'east';

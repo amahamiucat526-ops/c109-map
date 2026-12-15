@@ -7,8 +7,9 @@ import {heatLabel} from './heat.js';
 import {matchChips,initFacets,updateFacets,resetFilters,addFilter,matches,snapshot,countFilters} from './facets.js';
 import {$,icon,html,pressed} from './ui.js';
 import {halls,objectId} from './atlas.js';
-import {records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,selected,rankOrder,persist,planTrip,budget,toggleSaved,routePrefs} from './guide.js';
-import {passage,stops} from './passages.js';
+import {records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,selected,rankOrder,persist,planTrip,budget,toggleSaved,routePrefs,setRoutePrefs} from './guide.js';
+import {passage} from './passages.js';
+import {openings} from './routes.js';
 
 const dlg=$('catalog'),results=$('results'),filters=$('filters');
 const options=(items,current)=>items.map(([v,t])=>'<option value="'+html(v)+'"'+(current===v?' selected':'')+'>'+html(t)+'</option>').join('');
@@ -29,7 +30,7 @@ export function row(r,number=0,kind='browse',value='',desc=''){
       (value||heatLabel(r))+
     '</button>'+(saved?'<button class="done" title="标记已去" aria-label="到过 '+html(r.label)+'" data-done="'+r.key+'"'+on(user.visited[r.key])+'>'+icon('check')+'</button>':heart(r.key))+'</article>';
 }
-const state={annual:'2025',event:'',xScope:'all',top100:false,pickMin:'',pickMax:'',pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
+const state={annual:'2025',event:'',xScope:'all',top100:false,pickMin:'',pickMax:'',pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',withMenu:false,withImage:false};
 let shown=70,batch=[],batchScroll=0,batchKey='';
 export const fromBatch=r=>batchKey===r.key;
 function pickRange(){
@@ -63,6 +64,25 @@ export function tune(key){
   const name=dlg.open&&state.section==='ip'?ipName(state.ip):dlg.open&&state.section==='hall'&&state.hall?list[0]?.area.name:'全部社团';
   openWeights(list,name,booth);
 }
+let lastGate=openings.get(routePrefs.start)?.gate||'east',indoorStart=openings.has(routePrefs.start)?'entrance':routePrefs.start;
+function planControls(hallOptions){
+  const {start,mode}=routePrefs,opening=openings.get(start);
+  const ticket=[['early','提前票 · 10:30 起'],['am','上午手环 · 约 11:00'],['inside','已在馆内']];
+  const modes=[['balanced','兼顾距离和热度'],['walk','少走路优先'],['popular','热门优先']];
+  const top='<div class="tag-controls plan-selects"><select aria-label="入场时段" data-plan-ticket>'+options(ticket,opening?.group||'inside')+'</select>'+
+    '<select aria-label="规划偏好" data-plan-mode>'+options(modes,mode)+'</select></div>';
+  if(!opening){
+    const locations=[['entrance','主入口大厅'],['rooftop','西馆屋顶'],...hallOptions].map(([v,label])=>[v,'从'+label+'出发']);
+    return top+'<select aria-label="馆内起点" data-plan-start>'+options(locations,start)+'</select>';
+  }
+  const gates=['east','west'].map(gate=>{
+    const g=openings.get(opening.group+'-'+gate);
+    return '<button data-opening="'+g.id+'"'+on(start===g.id)+'><span><b>'+(gate==='east'?'东区':'西南区')+'</b><small>'+g.place+'</small></span><i>'+icon('check')+'</i></button>';
+  }).join('');
+  const tip=opening.group==='early'?'按票面选区，08:00–10:00 签到。':'持手环可选两区，满员时听从分流。';
+  return top+'<div class="opening-gates" role="group" aria-label="开场入场区">'+gates+'</div>'+
+    '<div class="opening-tip"><span>'+tip+'</span><button data-arrival="'+start+'">'+icon('route')+'车站到入口</button></div>';
+}
 function head(){
   const plan=state.section==='plan';
   dlg.dataset.catalogView=state.section;
@@ -85,8 +105,7 @@ function head(){
   if(state.section==='tags')controls='<div class="facet-query"><label class="search">'+icon('search')+'<input type="search" aria-label="模糊搜索摊位" placeholder="摊号、社团、作者、IP、Coser" id="tag-keyword" value="'+html(state.query)+'"></label>'+
    '<select data-setting="browseHall" aria-label="筛选场馆">'+options([['','全场'],...hallOptions],state.browseHall)+'</select></div>'+
    '<div class="search-guide">可混用中日文、账号和摊号，支持近似拼写。试试 <button data-example="东7 A21">东7 A21</button> <button data-example="绝区零">绝区零</button></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'>有本届商品或品书</label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
-  if(plan)controls='<div class="tag-controls"><select aria-label="路线起点" data-setting="start">'+options([['entrance','从主入口出发'],['e7','从东7馆出发'],['rooftop','从屋顶出发'],...hallOptions.filter(([v])=>v!=='e7').map(([v,t])=>[v,'从'+t+'出发'])],state.start)+'</select>'+
-   '<select aria-label="规划偏好" data-setting="mode">'+options([['balanced','兼顾距离和热度'],['walk','少走路优先'],['popular','热门优先']],state.mode)+'</select></div>';
+  if(plan)controls=planControls(hallOptions);
   if(state.section==='social')controls+='<label class="search within-search">'+icon('search')+'<input type="search" id="within-keyword" aria-label="在当前列表中搜索" placeholder="在当前列表中模糊搜索" value="'+html(state.inside)+'"></label>';
   filters.innerHTML=tabs+'<div class="browse-controls">'+controls+'</div>';
   if($('within-keyword'))$('within-keyword').oninput=e=>{state.inside=e.target.value;shown=70;render();results.scrollTop=0};
@@ -134,14 +153,18 @@ function render(){
     (!list.length?'<p class="empty-guide">暂无匹配记录，可调整条件或查看其他分类。</p>':'');
 }
 function renderPlan(){
-  Object.assign(routePrefs,{start:state.start,mode:state.mode});
-  const favs=selected(),done=favs.filter(r=>user.visited[r.key]),trip=planTrip(favs,state.start,state.mode),b=budget();
+  const {start}=routePrefs,opening=openings.get(start);
+  const favs=selected(),done=favs.filter(r=>user.visited[r.key]),trip=planTrip(favs),b=budget();
   const text='<div class="summary"><b>'+trip.length+' 个待逛 · 已去 '+done.length+' 个</b><small>已选 '+b.n+' 件商品，已知合计 ¥'+fmt(b.sum)+(b.pending?' · 另有 '+b.pending+' 件待核价':'')+'</small></div>';
   if(!favs.length){
     results.innerHTML=text+'<div class="empty-guide">'+icon('heart')+'<h3>先收藏想逛的摊位</h3><p>点开社团或企业展位，按爱心加入路线。</p><button class="primary" data-section="tags">按商品找摊位</button></div>';return;
   }
-  let prev=state.start;
-  results.innerHTML=text+'<details class="explain"><summary>路线依据与注意事项</summary><p>先考虑标记为必去的摊位，按馆间通道、换层和馆内图上距离逐站选择。热门优先和兼顾模式使用你设置的热度权重。发券及活动时间需另行核对。路线是顺序建议，不含步行分钟数。限行以当天现场为准。</p></details>'+
+  let prev=start;
+  const first=trip[0];
+  const crossing=opening&&first&&((opening.gate==='east')!==first.hall.startsWith('e'));
+  const hint=crossing?'<p class="crossing-note">'+(user.saved[first.key]===2?'优先前往跨区的必去摊位。':'本区没有待逛摊位。')+'入场后按现场指引跨区。</p>':'';
+  const info=opening?'同等优先级下，首站优先选入场区内的摊位。开场路线按待机区位置估算，放行门以现场为准。'+(opening.gate==='east'?'12:00 后请改由西南区入场。':''):'';
+  results.innerHTML=text+hint+'<details class="explain"><summary>路线依据与注意事项</summary><p>必去摊位优先。'+info+'按馆间通道、换层和馆内图上距离逐站选择。热门优先和兼顾模式使用你设置的热度权重。发券及活动时间需另行核对。路线是顺序建议，不含步行分钟数。限行以当天现场为准。</p></details>'+
     weightsButton()+trip.map((r,i)=>{
       const transfer=prev!==r.hall?passage(prev,r.hall):null;
       const segment=transfer?'<details class="leg"><summary>'+icon('nodes')+html(transfer.label)+'</summary><ol>'+transfer.steps.map(t=>'<li>'+html(t)+'</li>').join('')+'</ol><button data-jump-path="'+prev+','+r.hall+'">查看这段通路 '+icon('arrow')+'</button></details>':'';
@@ -227,7 +250,22 @@ export function initDiscover(openRecord,showPath){
     state[key]=e.target.value;
     nextBatch();render();results.scrollTop=0;
   };
+  function changePlan(start,mode,focus){
+    setRoutePrefs(start,mode);
+    if(openings.has(start))lastGate=openings.get(start).gate;
+    else indoorStart=start;
+    if(focus){head();filters.querySelector(focus)?.focus({preventScroll:true})}
+    renderPlan();results.scrollTop=0;
+    window.dispatchEvent(new CustomEvent('route-change'));
+  }
   filters.onchange=e=>{
+    const t=e.target;
+    if(t.matches('[data-plan-ticket]')){
+      lastGate=openings.get(routePrefs.start)?.gate||lastGate;
+      return changePlan(t.value==='inside'?indoorStart:t.value+'-'+lastGate,routePrefs.mode,'[data-plan-ticket]');
+    }
+    if(t.matches('[data-plan-start]'))return changePlan(t.value,routePrefs.mode);
+    if(t.matches('[data-plan-mode]'))return changePlan(routePrefs.start,t.value);
     const key=e.target.dataset.setting;
     if(!key)return;
     state[key]=e.target.value;
@@ -237,6 +275,11 @@ export function initDiscover(openRecord,showPath){
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
+    if(d.opening)return changePlan(d.opening,routePrefs.mode,'[data-opening="'+d.opening+'"]');
+    if(d.arrival){
+      dlg.close();if($('interior').open)$('interior').close();
+      window.dispatchEvent(new CustomEvent('station-route',{detail:d.arrival}));return;
+    }
     if('tune'in d){tune(d.tune);return}
     if('bandPick'in d){
       [state.pickMin,state.pickMax]=d.bandPick?d.bandPick.split(','):['',''];

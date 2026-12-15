@@ -1,5 +1,6 @@
 import {sheetSection,sheetPreview,sheetTitle,findSheet} from './sale-view.js';
 import {bindPicture} from './personal-art.js';
+import {identity,brandAccounts,mountAvatars,xHandle} from './x-avatars.js';
 import {profileStats} from './social.js';
 import {heatLabel} from './heat.js';
 import {mountGallery} from './gallery.js';
@@ -48,12 +49,11 @@ function contact(r){
   const links=[];
   const add=(label,url)=>{if(url&&!links.some(x=>x.url===url))links.push({label,url})};
   if(r.enterprise){
-    add('展商官网',r.url);for(const u of r.social||[])add(/x.com|twitter.com/.test(u)?'X':'社交平台',u);
+    add('展商官网',r.url);for(const u of r.social||[])if(!xHandle(u))add('社交平台',u);
   }else{
-    if(r.handle)add('X · @'+r.handle,'https://x.com/'+r.handle);
     if(r.pixiv)add('Pixiv','https://www.pixiv.net/users/'+r.pixiv);
     if(r.post)add('本届告知',r.post);
-    for(const a of r.extra.links||[])add(a.label,a.url);
+    for(const a of r.extra.links||[])if(!r.handle||xHandle(a.url).toLowerCase()!==r.handle.toLowerCase())add(a.label,a.url);
     add('社团目录',profileURL(r));
   }
   return '<div class="links">'+links.map(l=>link(l.url,l.label)).join('')+'</div>';
@@ -140,8 +140,8 @@ export function renderRecord(r){
   const where=r.enterprise?'企业展位':r.side==='ab'?'整桌':r.marker.aSide?'按朝向推算，以桌贴为准':'左右待核，定位到整桌';
   const back=fromBatch(r)?'<button data-return-picks>'+icon('back')+'返回这批</button>':'';
   box.innerHTML='<div class="profile-nav"><button data-back-hall>'+icon('back')+'馆内索引</button>'+(!back&&$('interior').classList.contains('filtered-view')?'<button data-resume-browse>返回筛选</button>':'')+'<button data-section="plan">我的路线 '+icon('arrow')+'</button>'+back+'</div>'+
-    '<div class="profile-head">'+(r.avatar?thumbnail(r.avatar,r.name):'')+'<div><span>'+html(r.area.name)+' · '+html(r.label)+(r.wall?' · 壁位':'')+(r.adult?' · 18+':'')+'</span> '+heatLabel(r,true)+'<h3>'+html(r.name)+'</h3>'+
-      (!r.enterprise?'<p>作者　'+html(r.author||'待核实')+'</p>':'')+'</div>'+heart(r.key)+'</div>'+
+    '<div class="profile-head"><div><span>'+html(r.area.name)+' · '+html(r.label)+(r.wall?' · 壁位':'')+(r.adult?' · 18+':'')+'</span> '+heatLabel(r,true)+'</div>'+heart(r.key)+'</div>'+
+    (r.enterprise?'<div class="x-identity x-brand">'+thumbnail(r.avatar,r.name)+'<h3>'+html(r.name)+'</h3></div>'+brandAccounts(r):identity(r))+
     '<div id="gallery"></div><div class="personal-image"></div>'+(r.enterprise&&r.flagship&&!r.avatar?'<div class="flagship-title">代表作品 · '+(link(r.flagship.url,r.flagship.title)||html(r.flagship.title))+'</div>':'')+profileStats(r)+
     '<div class="seat-info">'+pair+'<small>'+where+'</small><button class="go-stall" data-booth-nav="'+html(r.key)+'">'+icon('navigate')+'3D 导航</button></div>'+chips(r)+contact(r)+
     (!r.enterprise?metrics(r):'')+
@@ -152,6 +152,7 @@ export function renderRecord(r){
     guests(r)+sales(r)+(r.enterprise?'':works(r))+personal(r)+
     '<div class="links profile-foot">'+(r.enterprise?(r.sources||[]).map((u,i)=>link(u,i?'公告 '+i:'官方手册')).join(''):link(profileURL(r),'社团资料来源'))+
     '<button data-copy>'+icon('copy')+html(r.key)+'</button></div>';
+  mountAvatars(box);
   const redraw=()=>{
     if(active!==r)return;
     mountGallery($('gallery'),r);
@@ -182,7 +183,7 @@ function openProduct(index){
     '<p>'+html(o.detail)+'</p>'+link(o.url||active.url,'查看原始来源')+selectButton(active,o)+'</div>');
 }
 document.addEventListener('error',e=>{
-  if(e.target instanceof HTMLImageElement && e.target.closest('.photo-button,.large-media,.guest,.item-main,.result-row,.profile-head,.sheet-picture')){
+  if(e.target instanceof HTMLImageElement && e.target.closest('.photo-button,.large-media,.guest,.item-main,.result-row,.x-brand,.sheet-picture')){
     e.target.hidden=true;
     const b=e.target.closest('.photo-button,.large-media,.sheet-picture');
     if(b&&!b.querySelector('small'))b.insertAdjacentHTML('beforeend','<small>图片暂时无法加载</small>');
@@ -198,6 +199,7 @@ document.addEventListener('click',e=>{
   if('picture'in d){
     const sheet=findSheet(active,d.picture);
     if(sheet)zoomCard(sheetTitle(sheet)+' · '+active.name,sheetPreview(sheet,d.picture));
+    else if(d.xFace)zoomCard(d.title,'<div class="x-preview">'+fullImage(d.picture,d.title)+link(d.ref,'打开 X 主页 @'+d.xFace)+'</div>');
     else zoomCard(d.title,fullImage(d.picture,d.title)+link(d.ref,'查看原文'));
   }
   if(!active)return;

@@ -105,7 +105,7 @@ function photoNote(record){
   const notice=book?'<div class="pb-note-top"><b>'+html(book.confirmed?'第三日 · 写真集预告':'第三日 · 写真集待确认')+'</b><button data-photos>全部写真'+icon('arrow')+'</button></div>'+
     '<p>'+html(book.note)+'</p>'+refs([{label:book.url.includes('/status/')?'查看原告知':'查看作者主页',url:book.url}]):'';
   const cross=other?'<button class="pb-cross" data-day-two="'+html(other)+'">'+icon('map')+'同一账号 · 第二日西 1 馆 '+html(other)+icon('arrow')+'</button>':'';
-  $('stall-info').querySelector('.profile-head')?.insertAdjacentHTML('afterend','<section class="pb-note">'+notice+cross+'</section>');
+  $('stall-info').querySelector('.x-identity')?.insertAdjacentHTML('afterend','<section class="pb-note">'+notice+cross+'</section>');
 }
 function aim(m,part='',move=true){
   chosen=m;

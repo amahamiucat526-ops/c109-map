@@ -1,3 +1,4 @@
+import {xHandle} from './x-avatars.js';
 import {sheets,covers} from './sale-data.js';
 import {social,weekly,announcements,appearances,brandPhotos} from './social-data.js';
 import {currentImages,mergeImages} from './updates.js';
@@ -149,9 +150,9 @@ export async function loadCatalog(fetchPart=read) {
           }
         }
         if(!enterprise)for(const ip of r.ips)originTotals[ip]=(originTotals[ip]||0)+1;
-        r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,raw?.x,r.audience?.handle,genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
+        r.handle=raw?.x||r.audience?.handle||xHandle(extra.links?.find(l=>l.label==='X')?.url);
+        r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,r.handle,genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
           ...r.products.flatMap(o=>[o.title,...(o.contents||[])]),...productNames,r.best?.title,...(r.offerings||[]),...(r.guests||[]).map(g=>g.name)].join('•'));
-        r.handle=raw?.x||r.audience?.handle||'';
         records.push(r);byKey.set(key,r);byLabel.set(label,r);byHall[hall].push(r);
       }
     }

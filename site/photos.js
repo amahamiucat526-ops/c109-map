@@ -1,3 +1,4 @@
+import {identity,mountAvatars} from './x-avatars.js';
 import {mergeImages} from './updates.js';
 import { $,html,icon,refs } from './ui.js';
 import { byLabel,fold,photoZone,photoCrossDay,fmt,lastMedia } from './guide.js';
@@ -179,7 +180,6 @@ function mountDayTwo(initial){
     if(!r)chosen.innerHTML=back+'<h3>西 1 馆 · '+html(place)+' 号桌</h3><p>请选择社团。a / b 的位置以现场桌贴为准。</p>'+pair;
     else{
       const links=[{label:'社团目录',url:r.url}];
-      if(r.x)links.push({label:'X · @'+r.x,url:'https://x.com/'+r.x});
       if(r.pixiv)links.push({label:'Pixiv',url:'https://www.pixiv.net/users/'+r.pixiv});
       for(const [i,menu] of r.menus.entries())links.push({label:menu.label||'目录附图 '+(i+1),url:menu.url});
       const note=r.notices.length?'<div class="pb-notice"><strong>第二日已预告写真集</strong>'+join(r.notices,o=>'<p>'+html(o.note.replace(/^西 1 馆。/,''))+' '+external(o.url,'公告')+'</p>')+'</div>':
@@ -187,11 +187,12 @@ function mountDayTwo(initial){
       const pics=r.menus.filter(m=>approved.has(m.url)||m.reviewed).map(m=>'<button class="pb-preview" data-picture="'+html(m.url)+'" data-title="'+html(m.label)+'" data-ref="'+html(m.source||r.url)+'"><img alt="'+html(m.label)+'" loading="lazy" referrerpolicy="no-referrer" src="'+html(m.url)+'"></button>').join('');
       const third=r.cross&&byLabel.get(r.cross);
       chosen.innerHTML=back+'<div class="pb-location">第二日 · 西 1 馆　'+r.label+(r.adult?' · 18+':'')+'</div>'+
-        '<h3>'+html(r.name)+'</h3>'+(r.author?'<p>作者　'+html(r.author)+'</p>':'')+pair+
+        identity(r)+pair+
         '<small>'+(r.side==='ab'?'整桌参展':r.marker.aSide?'a / b 朝向为推算，以桌贴为准':'左右待核实，图中标出整桌')+'</small>'+
         note+pics+'<div class="pb-contacts">'+refs(links)+'</div>'+
         (third?'<button class="pb-cross" data-pb-d3="'+third.label+'">'+icon('map')+'同一账号 · 第三日 '+html(third.area.name)+' '+third.label+icon('arrow')+'</button>':'');
     }
+    mountAvatars(chosen);
     scroll.scrollTop=0;intro.hidden=true;
     plan.select(r||options[0],place,move);
   }

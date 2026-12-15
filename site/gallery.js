@@ -42,10 +42,11 @@ function seatCard(r){
     '<g fill="#94c6fc" opacity=".38">'+seats.map(spot).join('')+'</g><g fill="#ffd26e">'+spot(r)+'</g>'+
     '<circle cx="224" cy="74" r="27" fill="#ffd26e" fill-opacity=".14" stroke="#ffdc88" stroke-width="1.4" stroke-dasharray="3 3"/>'+
     '<circle cx="224" cy="74" r="5" fill="#ffb329" stroke="white" stroke-width="2"/></svg>'+
-    '<div><small>'+html(r.area.code)+' / 摊位位置</small><strong>'+html(r.label)+'</strong></div><span>暂无可展示的公开图片</span></div>';
+    '<div><small>'+html(r.area.code)+' / 摊位位置</small><strong>'+html(r.label)+'</strong></div><span>暂无公开摊图或商品图</span></div>';
 }
 export function mountGallery(host,r){
-  const photos=galleryFor(r);
+  // The X portrait already has a dedicated zoom control beside the author.
+  const photos=galleryFor(r).filter(p=>p.kind!=='profile'||p.image!==r.audience?.avatar);
   function draw(index){
     if(!photos.length){host.ontouchstart=host.ontouchend=null;host.innerHTML=seatCard(r);return}
     const p=photos[index];

@@ -1,6 +1,8 @@
 import {strict as assert} from 'node:assert';
 import {existsSync,readFileSync} from 'node:fs';
 import {loadCatalog,records,byKey,byHall,user,guide,originCounts,planTrip,rankOrder,fold} from '../site/guide.js';
+import {openings,ROUTES} from '../site/routes.js';
+import {passage} from '../site/passages.js';
 import {aislePath} from '../site/aisle-route.js';
 const read=k=>JSON.parse(readFileSync('site/data/'+k+'.json'));
 await loadCatalog(read);
@@ -38,6 +40,45 @@ for(const [hall,rows]of Object.entries(byHall)){
    }
  }
 }
+// Admission is a starting point only. A release must connect to all halls
+// without visiting the station, the temporary exit or another queue.
+const sample=hall=>({...byHall[hall][0],x:.5,y:.5,score:50});
+const mixed=['w1','w4','e7'].map(sample);
+assert.equal(openings.size,4);
+assert.equal(planTrip(mixed)[0].hall,'e7');
+for(const [id,entry] of openings){
+ const stationRoute=ROUTES.find(r=>r.id===id);
+ assert.deepEqual([entry.x,entry.z,entry.floor],stationRoute.points.at(-1));
+ const west=entry.gate==='west';
+ assert.equal(entry.floor,west?entry.group==='early'?'4':'2':'1');
+ for(const hall of Object.keys(byHall)){
+  const p=passage(id,hall);
+  assert.equal(p.nodes[0],id);assert.equal(p.nodes.at(-1),hall);
+  assert.equal(p.nodes.filter(k=>openings.has(k)).length,1);
+  assert(p.points.every(a=>a.every(Number.isFinite)));
+  assert(!p.nodes.includes('east7-outside'));
+  if(!west&&hall.startsWith('e')||id==='early-west'&&hall==='w1')assert(!p.nodes.includes('entrance'));
+ }
+ const expected=west?entry.group==='early'?'w4':'w1':'e7';
+ for(const mode of ['walk','balanced','popular']){
+  const plan=planTrip(mixed,id,mode);
+  assert.equal(plan[0].hall,expected,id+' '+mode);
+  assert.equal(new Set(plan).size,mixed.length);
+ }
+ const other=mixed[west?2:0],home=mixed[west?0:2];
+ assert.equal(planTrip([other],id)[0],other);
+ assert.equal(planTrip([{...other,score:100},{...home,score:0}],id,'popular')[0].hall,home.hall);
+ user.saved[other.key]=2;
+ assert.equal(planTrip(mixed,id,'walk')[0],other);
+ user.visited[other.key]=true;
+ assert(!planTrip(mixed,id).includes(other));
+ assert.deepEqual(planTrip([other],id),[]);
+ delete user.visited[other.key];delete user.saved[other.key];
+}
+const near8={...sample('e7'),x:.62,y:.96},near7={...byHall.e7[1],x:.94,y:.59,score:50};
+assert.equal(planTrip([near7,near8],'early-east','walk')[0],near8);
+assert.equal(planTrip([near8,near7],'am-east','walk')[0],near7);
+console.log('Verified four opening routes to all halls, first booth order, cross-area priorities and visited stops.');
 const route=Object.values(byHall).flatMap(rs=>rs.slice(0,4));
 for(const r of route)user.saved[r.key]=1;
 for(const m of ['walk','popular','balanced']){

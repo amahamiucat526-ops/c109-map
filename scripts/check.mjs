@@ -83,7 +83,8 @@ for(const p of shopPins){
 // Exercise the same builders as the browser. A measuring context is sufficient
 // to validate every transformation without a GPU on the Pages runner.
 import {Scene,Vector3} from '../site/three-lib.js';
-import {makeKit,floorY,sitePoint} from '../site/architecture.js';
+import {bridges,eastLink} from '../site/east-plan.js';
+import {makeKit,floorY,sitePoint,pitch} from '../site/architecture.js';
 import {buildEast} from '../site/east-model.js';
 import {buildWest} from '../site/west-model.js';
 import {buildTower} from '../site/tower-model.js';
@@ -162,6 +163,39 @@ import {buildTents} from '../site/food-tents.js';
     }
   }
   const solve=navigatorFor(nav),atrium=sitePoint(1058,710);
+  // The East moving walks used to block every cross-bridge. Test the built
+  // solids and walking surface as well as the navigation graph.
+  const eastAt=(x,z)=>sitePoint(793-x/pitch,816-z/pitch,7);
+  function directCrossing(a,b,name){
+    assert(nav.segment(a,b),name+' obstructed');
+    const feet=a.clone();
+    for(const dest of [b,a]){
+      nav.move(feet,dest.x-feet.x,dest.z-feet.z);
+      assert(feet.distanceTo(dest)<.15,name+' walk');
+    }
+    const path=solve(a,b);
+    assert(path?.length,name+' disconnected');
+    const length=path.reduce((n,p,i)=>i?n+p.distanceTo(path[i-1]):0,0);
+    assert(length<a.distanceTo(b)+1.5,name+' detour '+length);
+  }
+  assert.equal(bridges.length,6);
+  for(const {x} of bridges)for(const s of [-1,1]){
+    directCrossing(eastAt(x,0),eastAt(x,s*14),'East bridge '+x+'/'+s);
+    for(const offset of [-2,2])assert(nav.segment(eastAt(x+offset,0),eastAt(x+offset,s*14)),'narrow crossing '+x);
+  }
+  const end=sitePoint(...eastLink.from,7),axis=sitePoint(...eastLink.to,7).sub(end).normalize();
+  for(const side of [-6,0,6]){
+    const from=end.clone().addScaledVector(axis,18);
+    from.x+=axis.z*side;from.z-=axis.x*side;
+    directCrossing(from,eastAt(15,0),'East entrance '+side);
+  }
+  directCrossing(eastAt(1,0),eastAt(295,0),'East spine');
+  for(const side of [-1,1]){
+    const handrail=eastAt(110,side*1.966);
+    assert(nav.blocked(handrail.x,handrail.z,7),'moving walk rail missing');
+    assert(!nav.segment(eastAt(110,0),eastAt(110,side*14)),'walk through atrium void');
+  }
+  console.log('Verified all 12 East crossings, central path, guards and diagonal entrance.');
   const foodKeys=[...shopPins,...eventPins].map(p=>p.id);
   assert.equal(new Set(foodKeys).size,foodKeys.length);
   assert.equal(eventPins.length,eventStops.length);

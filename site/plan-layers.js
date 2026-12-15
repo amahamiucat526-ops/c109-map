@@ -74,7 +74,7 @@ function colorize(){
   if(showTrail){$('plan-hint').textContent='数字为全程访问顺序 · 虚线仅按摊位空隙推算，现场可能限行';return}
   if(mode==='plain')$('plan-hint').textContent='原图 · 点选摊位查看资料';
   else if(mode==='flagship')$('plan-hint').textContent='放大查看作品名与展位号 · 代表图仅供识别，现场商品请看展位详情';
-  else $('plan-hint').textContent=mode==='heat'?'火焰数字为线上历史热度 · 放大可显示更多分数':'深色为关联 IP · 浅色为题材 · 火焰为 90 分以上';
+  else $('plan-hint').textContent=mode==='heat'?'火焰数字为当前热度 · 放大可显示更多分数':'深色为关联 IP · 浅色为题材 · 火焰为 90 分以上';
 }
 function controls(){
   const rows=byHall[current.id],company=current.category==='corporate';
@@ -135,11 +135,7 @@ export function setupLayer(a,route=false,view='',scope=null){
   $('interior').classList.toggle('has-layers',!!visible);
   if(!visible){$('interior').classList.remove('filtered-view');return}
   controls();
-  if(route){
-    const trip=planTrip(selected(),routePrefs.start,routePrefs.mode);
-    $('legend-detail').innerHTML='<p><b>我的馆内顺序</b> · 数字为全程序号。虚线按摊位间隙推算，未考虑临时封路。请遵守现场指引。</p>'+
-      trip.map((r,i)=>r.hall===a.id?'<button class="sequence" data-record="'+r.key+'">'+(i+1)+'　'+html(r.label)+' · '+html(r.name)+'</button>':'').join('')+'<button data-section="plan">返回我的路线 '+icon('arrow')+'</button>';
-  }
+  updateTrail();
   for(const node of $('regions').querySelectorAll('rect[data-key]')){
     const key=node.dataset.key;
     const r=byKey.get(key)||byKey.get(key+'a');
@@ -151,3 +147,15 @@ export function setupLayer(a,route=false,view='',scope=null){
 window.addEventListener('local-pictures-ready',()=>{if(mode==='pictures')colorize()});
 window.addEventListener('atlas-change',colorize);
 
+function updateTrail(){
+  if(showTrail){
+    const trip=planTrip(selected(),routePrefs.start,routePrefs.mode);
+    $('legend-detail').innerHTML='<p><b>我的馆内顺序</b> · 数字为全程序号。虚线按摊位间隙推算，未考虑临时封路。请遵守现场指引。</p>'+
+      trip.map((r,i)=>r.hall===current.id?'<button class="sequence" data-record="'+r.key+'">'+(i+1)+'　'+html(r.label)+' · '+html(r.name)+'</button>':'').join('')+'<button data-section="plan">返回我的路线 '+icon('arrow')+'</button>';
+  }
+}
+window.addEventListener('heat-change',()=>{
+  if(!$('interior').open)return;
+  updateTrail();
+  colorize();
+});

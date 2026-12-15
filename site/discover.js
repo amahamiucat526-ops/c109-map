@@ -1,3 +1,4 @@
+import {openWeights,weightsButton,weightSummary,method,periodOptions} from './score-editor.js';
 import {drawPicks,pickList,pickModes,shuffleIcon,catalogTitle} from './picks.js';
 import {searchBooths} from './search.js';
 import {thumb} from './artwork.js';
@@ -14,12 +15,12 @@ const options=(items,current)=>items.map(([v,t])=>'<option value="'+html(v)+'"'+
 const on=(s)=>' aria-pressed="'+Boolean(s)+'"';
 export const heart=id=>'<button class="save" data-favorite="'+html(id)+'" '+on(user.saved[id])+' aria-label="'+(user.saved[id]?'取消收藏':'收藏')+' '+html(byKey.get(id)?.label)+'">'+icon('heart')+'</button>';
 export function meter(r){
-  return r.score==null?'':'<span class="meter" title="数字作品历史热度"><i style="width:'+r.score+'%"></i></span>';
+  return r.score==null?'':'<span class="meter" title="当前热度"><i style="width:'+r.score+'%"></i></span>';
 }
 export function row(r,number=0,kind='browse',value='',desc=''){
   const saved=kind==='plan';
   const avatar=r.avatar?'<img src="'+html(r.avatar)+'" alt="" loading="lazy">':'';
-  const place=kind==='rank'||kind==='platform'?number||r.weekly?.rank:0;
+  const place=kind==='rank'||kind==='platform'?number||((state.platform==='pixiv'&&r.weekly?.rank)||0):0;
   return '<article class="result-row"'+(place?' data-place="'+place+'"':'')+' style="--accent:'+accent(r)+'">'+
     (number?'<strong class="rank-no">'+String(number).padStart(2,'0')+'</strong>':'')+
     '<button class="record-link" data-record="'+html(r.key)+'">'+
@@ -28,12 +29,39 @@ export function row(r,number=0,kind='browse',value='',desc=''){
       (value||heatLabel(r))+
     '</button>'+(saved?'<button class="done" title="标记已去" aria-label="到过 '+html(r.label)+'" data-done="'+r.key+'"'+on(user.visited[r.key])+'>'+icon('check')+'</button>':heart(r.key))+'</article>';
 }
-const state={pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
+const state={annual:'',event:'',pickMin:'',pickMax:'',pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',mode:'balanced',start:'entrance',withMenu:false,withImage:false};
 let shown=70,batch=[],batchScroll=0,batchKey='';
 export const fromBatch=r=>batchKey===r.key;
+function pickRange(){
+  if(state.pickMode==='company'||!state.pickMin&&!state.pickMax)return null;
+  return {min:Number(state.pickMin||0),max:Number(state.pickMax||100)};
+}
+const validRange=r=>!r||Number.isInteger(r.min)&&Number.isInteger(r.max)&&r.min>=0&&r.max<=100&&r.min<=r.max;
 function nextBatch(){
-  batch=drawPicks(state.pickMode,batch);
+  const range=pickRange();
+  batch=validRange(range)?drawPicks(state.pickMode,batch,range):[];
   batchKey='';batchScroll=0;
+}
+function rangeControls(){
+  if(state.pickMode==='company')return '<small class="company-note">企业展位没有社团热度，按全部企业随机抽取。</small>';
+  return '<div class="pick-bounds"><label>热度 <input aria-label="热度下限" data-bound="pickMin" type="number" inputmode="numeric" min="0" max="100" placeholder="0" value="'+state.pickMin+'"></label> – '+
+    '<input aria-label="热度上限" data-bound="pickMax" type="number" inputmode="numeric" min="0" max="100" placeholder="100" value="'+state.pickMax+'"> 分'+weightsButton()+'</div>'+
+    '<div class="pick-bands">'+[['','不限'],['0,39','0–39'],['40,69','40–69'],['70,89','70–89'],['90,100','90–100']].map(([b,l])=>'<button data-band-pick="'+b+'">'+l+'</button>').join('')+'</div>';
+}
+function rankingScope(){
+  if(state.section==='hall')return records.filter(r=>!r.enterprise&&(!state.hall||r.hall===state.hall));
+  if(state.section==='ip')return records.filter(r=>!r.enterprise&&r.ips.includes(state.ip));
+  return records.filter(r=>!r.enterprise);
+}
+export function tune(key){
+  const booth=byKey.get(key);
+  if(key&&!booth){
+    const area=records.filter(r=>r.hall===key);
+    return openWeights(area,area[0]?.area.name);
+  }
+  const list=dlg.open?rankingScope():records;
+  const name=dlg.open&&state.section==='ip'?ipName(state.ip):dlg.open&&state.section==='hall'&&state.hall?list[0]?.area.name:'全部社团';
+  openWeights(list,name,booth);
 }
 function head(){
   const plan=state.section==='plan';
@@ -44,13 +72,15 @@ function head(){
   const hallOptions=halls.map(a=>[a.id,a.name]);
   const circleOptions=[['','全部社团馆'],...hallOptions.filter(([id])=>halls.find(a=>a.id===id).category==='circle')];
   let controls='';
-  if(state.section==='random')controls='<div class="pick-controls"><select aria-label="随机范围" data-setting="pickMode">'+options(pickModes,state.pickMode)+'</select><button data-next-picks>'+shuffleIcon+'换一批</button></div>';
-  if(state.section==='social')controls='<div class="platform-tabs">'+platforms.map(([k,n])=>'<button data-platform="'+k+'"'+on(state.platform===k)+'>'+n+'</button>').join('')+'</div><select aria-label="平台排行场馆" data-setting="socialHall">'+options(circleOptions,state.socialHall)+'</select>';
-  if(state.section==='hall')controls='<select aria-label="排行场馆" data-setting="hall">'+options(circleOptions.slice(1),state.hall)+'</select>';
+  if(state.section==='random')controls='<div class="pick-controls"><select aria-label="随机范围" data-setting="pickMode">'+options(pickModes,state.pickMode)+'</select><button data-next-picks>'+shuffleIcon+'换一批</button></div>'+rangeControls();
+  if(state.section==='social')controls='<div class="platform-tabs">'+platforms.map(([k,n])=>'<button data-platform="'+k+'"'+on(state.platform===k)+'>'+n+'</button>').join('')+'</div><div class="platform-choice"><select aria-label="平台排行场馆" data-setting="socialHall">'+options(circleOptions,state.socialHall)+'</select>'+
+    (['annual','event'].includes(state.platform)?'<select aria-label="平台榜范围" data-setting="'+state.platform+'">'+periodOptions(state.platform,state[state.platform])+'</select>':'')+'</div>';
+  if(state.section==='hall')controls='<select aria-label="排行场馆" data-setting="hall">'+options(circleOptions,state.hall)+'</select>';
   if(state.section==='ip'){
     if(!state.ip)state.ip=originCounts.keys().next().value;
     controls='<select aria-label="排行 IP" data-setting="ip">'+options([...originCounts].map(([ip,n])=>[ip,ipName(ip)+' · '+n+' 个关联摊位']),state.ip)+'</select>';
   }
+  if(state.section==='ip'||state.section==='hall')controls='<div class="rank-control">'+controls+weightsButton()+'</div>';
   if(state.section==='tags')controls='<div class="facet-query"><label class="search">'+icon('search')+'<input type="search" aria-label="模糊搜索摊位" placeholder="摊号、社团、作者、IP、Coser" id="tag-keyword" value="'+html(state.query)+'"></label>'+
    '<select data-setting="browseHall" aria-label="筛选场馆">'+options([['','全场'],...hallOptions],state.browseHall)+'</select></div>'+
    '<div class="search-guide">可混用中日文、账号和摊号，支持近似拼写。试试 <button data-example="东7 A21">东7 A21</button> <button data-example="绝区零">绝区零</button></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'>有本届商品或品书</label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
@@ -69,8 +99,11 @@ function head(){
 function render(){
   if(!dlg.open)return;
   if(state.section==='random'){
-    if(!batch.length)nextBatch();
-    results.innerHTML=pickList(state.pickMode,batch,heart);
+    const range=pickRange(),valid=validRange(range);
+    for(const b of filters.querySelectorAll('[data-band-pick]'))pressed(b,b.dataset.bandPick===(range?range.min+','+range.max:''));
+    if(valid&&!batch.length)nextBatch();
+    results.innerHTML=valid?pickList(state.pickMode,batch,heart,range):'<p class="range-error" role="alert">请输入 0 到 100 的整数，下限不能高于上限。</p>';
+    filters.querySelector('[data-next-picks]').disabled=!valid||!batch.length;
     return;
   }
   if(state.section==='plan'){renderPlan();return}
@@ -88,14 +121,14 @@ function render(){
     }
   }else{
     const perHall=state.section==='hall';
-    const total=records.filter(r=>perHall?r.hall===state.hall:r.ips.includes(state.ip));
+    const total=rankingScope();
     const pool=total.filter(r=>r.score!=null).sort(rankOrder);
     list=pool.slice(0,perHall?30:10);
-    summary=(perHall?byKey.get(total[0]?.key)?.area.name:ipName(state.ip))+' · '+(list.length?'前 '+list.length+' 名':'暂无可比数据');
-    tip=fmt(total.length)+' 个'+(perHall?'':'关联')+'摊位中 '+fmt(pool.length)+' 个有线上记录。'+(perHall?'':'IP 可能来自过往作品。');
+    summary=(perHall?(state.hall?total[0]?.area.name:'全部社团馆'):ipName(state.ip))+' · '+(list.length?'前 '+list.length+' 名':'暂无可比数据');
+    tip=fmt(total.length)+' 个'+(perHall?'':'关联')+'摊位中 '+fmt(pool.length)+' 个可评分。'+(perHall?'':'IP 可能来自过往作品。');
   }
   results.innerHTML='<div class="summary"><b>'+html(summary)+'</b><small>'+tip+'</small></div>'+
-    (!browsing?'<details class="explain"><summary>热度怎么算？</summary><p>在 2,615 个有记录的社团中，按 DLsite 和 FANZA 累计销量、平台收藏量、单作最高销量三个百分位加权，权重依次为 50%、30%、20%。未收录的社团不参与排名。历史数据截至 2026 年 11 月 21 日，不能代表现场销量。</p><a href="https://comicmarket-labo.com/c109/gallery/" target="_blank" rel="noopener">查看统计来源 ↗</a></details>':'')+
+    (!browsing?'<details class="explain"><summary>热度怎么算？</summary><p>'+weightSummary()+'</p><p>'+method+' 同分按未取整分数排序。各项出处见热度权重和摊位详情。</p></details>':'')+
     list.slice(0,shown).map((r,i)=>row(r,browsing?0:i+1,browsing?'match':'rank')).join('')+(list.length>shown?'<button data-more class="see-more">显示更多</button>':'')+
     (!list.length?'<p class="empty-guide">暂无匹配记录，可调整条件或查看其他分类。</p>':'');
 }
@@ -107,8 +140,8 @@ function renderPlan(){
     results.innerHTML=text+'<div class="empty-guide">'+icon('heart')+'<h3>先收藏想逛的摊位</h3><p>点开社团或企业展位，按爱心加入路线。</p><button class="primary" data-section="tags">按商品找摊位</button></div>';return;
   }
   let prev=state.start;
-  results.innerHTML=text+'<details class="explain"><summary>路线依据与注意事项</summary><p>先考虑标记为必去的摊位，按馆间通道、换层和馆内图上距离逐站选择。热门优先模式会优先考虑线上历史热度较高的社团。发券及活动时间需另行核对。路线是顺序建议，不含步行分钟数。限行以当天现场为准。</p></details>'+
-    trip.map((r,i)=>{
+  results.innerHTML=text+'<details class="explain"><summary>路线依据与注意事项</summary><p>先考虑标记为必去的摊位，按馆间通道、换层和馆内图上距离逐站选择。热门优先和兼顾模式使用你设置的热度权重。发券及活动时间需另行核对。路线是顺序建议，不含步行分钟数。限行以当天现场为准。</p></details>'+
+    weightsButton()+trip.map((r,i)=>{
       const transfer=prev!==r.hall?passage(prev,r.hall):null;
       const segment=transfer?'<details class="leg"><summary>'+icon('nodes')+html(transfer.label)+'</summary><ol>'+transfer.steps.map(t=>'<li>'+html(t)+'</li>').join('')+'</ol><button data-jump-path="'+prev+','+r.hall+'">查看这段通路 '+icon('arrow')+'</button></details>':'';
       prev=r.hall;
@@ -163,10 +196,15 @@ export function updateCount(){
   if(dlg.open&&state.section==='plan')renderPlan();
 }
 export function initDiscover(openRecord,showPath){
+  window.addEventListener('heat-change',()=>{
+    if(pickRange()){batch=[];batchKey=''}
+    if(!dlg.open)return;
+    head();render();results.scrollTop=0;
+  });
   $('open-search').disabled=false;
   $('open-search').onclick=()=>openSearch($('area-search').value);
   document.addEventListener('keydown',e=>{
-    if(e.isComposing||e.defaultPrevented||$('zoom-card')?.open)return;
+    if(e.isComposing||e.defaultPrevented||$('zoom-card')?.open||$('score-editor').open)return;
     const hot=(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k';
     if(!hot&&(e.key!=='/'||e.target.closest('input,textarea,select,[contenteditable]')))return;
     e.preventDefault();openSearch();
@@ -178,16 +216,27 @@ export function initDiscover(openRecord,showPath){
   },true);
   $('open-bag').onclick=()=>openCatalog('plan');
   window.addEventListener('atlas-change',updateCount);updateCount();
+  filters.oninput=e=>{
+    const key=e.target.dataset.bound;
+    if(!key)return;
+    state[key]=e.target.value;
+    nextBatch();render();results.scrollTop=0;
+  };
   filters.onchange=e=>{
     const key=e.target.dataset.setting;
     if(!key)return;
     state[key]=e.target.value;
-    if(key==='pickMode')nextBatch();
+    if(key==='pickMode'){nextBatch();head()}
     shown=70;updateFacets();render();results.scrollTop=0;
   };
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
+    if('tune'in d){tune(d.tune);return}
+    if('bandPick'in d){
+      [state.pickMin,state.pickMax]=d.bandPick?d.bandPick.split(','):['',''];
+      nextBatch();head();render();results.scrollTop=0;return;
+    }
     if('random' in d){nextBatch();openCatalog('random');return}
     if('nextPicks' in d){nextBatch();render();results.scrollTop=0;return}
     if('returnPicks' in d){

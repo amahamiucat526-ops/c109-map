@@ -4,7 +4,7 @@ import {diningPins as shopPins} from './shop-layer.js';
 import {openPlaces,openShop} from './places.js';
 import {initPhotos,openPhotos,openDayTwo} from './photos.js';
 import { loadCatalog,lastMedia,ready,byLabel,byKey,byHall } from './guide.js';
-import { openSearch,openCatalog,initDiscover,globalMatches,row } from './discover.js';
+import { openSearch,openCatalog,tune,initDiscover,globalMatches,row } from './discover.js';
 import { AREAS,CATEGORIES,FLOORS,SOURCES,isCity } from './venue-data.js';
 import { createVenueMap } from './map-renderer.js';
 import { ROUTES,ROUTE_GROUPS,routeVariant } from './routes.js';
@@ -292,6 +292,7 @@ document.addEventListener('click',e=>{
 });
 refresh();
 
+window.addEventListener('heat-change',()=>{if(ui.view==='venues')listAreas()});
 window.addEventListener('show-trail',e=>openTrail(byId[e.detail]));
 function openHit(r,view='',scope=null){if(r)openArea(r.area,r.marker,r.side,false,view,scope)}
 window.addEventListener('map-filter',e=>openArea(byId[e.detail.id],null,'',false,'filter',e.detail.scope));
@@ -336,6 +337,7 @@ function entryPoint(){
   if(spot.has(hash)){ui.food=false;play3D('stop',spot.get(hash));return}
   if(!ready)return;
   if(hash==='random')openCatalog('random');
+  else if(hash==='weights'){openCatalog('hall');tune('')}
   else if(hash==='rank')openCatalog('hall');
   else if(hash==='map2d'||hash==='dining'){
     ui.mode='2d';ui.view='venues';ui.food=hash==='dining';clear();

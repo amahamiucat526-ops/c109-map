@@ -298,3 +298,10 @@ new ResizeObserver(()=>{if(ready&&dialog.open&&canMeasure()){
    prevW=stage.clientWidth;prevH=stage.clientHeight;
    fit();if(ratio>1){z=ratio;centre(...anchor);redraw()}
   }}).observe(stage);
+
+window.addEventListener('heat-change',()=>{
+  if(!dialog.open||!chosen||pin.hidden)return;
+  const r=byKey.get(objectId(area.id,chosen,side));
+  pin.querySelector('.heat-score')?.remove();
+  if(r?.score!=null)pin.insertAdjacentHTML('beforeend',heatLabel(r));
+});

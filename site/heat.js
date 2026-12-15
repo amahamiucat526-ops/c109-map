@@ -1,15 +1,16 @@
+import {weightsButton} from './score-editor.js';
 import {$,html,icon} from './ui.js';
 import {rankOrder} from './guide.js';
 export const band=s=>s==null?'unknown':s>=90?'fire':s>=70?'gold':s>=40?'aqua':'low';
 const title={fire:'超热',gold:'热门',aqua:'中等',low:'一般',unknown:'暂无数据'};
-export const heatLabel=(r,words=false)=>r.score==null?'':'<span class="heat-score" data-band="'+band(r.score)+'" title="线上历史热度 '+r.score+' / 100">'+icon('flame')+r.score+(words?' <small>'+title[band(r.score)]+'</small>':'')+'</span>';
+export const heatLabel=(r,words=false)=>r.score==null?'':'<span class="heat-score" data-band="'+band(r.score)+'" title="当前热度 '+r.score+' / 100">'+icon('flame')+r.score+(words?' <small>'+title[band(r.score)]+'</small>':'')+'</span>';
 let ranked=[],selected='',full=false,frame=0;
 export function hotList(area,rows,range){
-  if(range==='unknown')return '<div class="heat-description"><h3>暂无数据 <small>'+rows.length+' 摊</small></h3><p>这些摊位缺少可对比的销量或收藏记录。灰色不代表低人气。</p>'+
+  if(range==='unknown')return '<div class="heat-description"><h3>暂无数据 <small>'+rows.length+' 摊</small></h3><p>当前权重下缺少可比数据，灰色不代表低人气。</p>'+weightsButton(area.id)+
     rows.slice(0,30).map(r=>'<button class="hot-link" data-record="'+html(r.key)+'"><span>'+html(r.label)+'　'+html(r.name)+'</span></button>').join('')+'</div>';
   const measured=rows.filter(r=>r.score!=null).sort(rankOrder);
   return '<div class="heat-description"><h3>'+(range?title[range]+' · '+rows.length+' 摊':'本馆热度 <small>'+measured.length+' / '+rows.length+' 有记录</small>')+'</h3>'+
-    '<p>历史销量和收藏综合打分，满分 100。点色块筛选分数，放大看更多摊位。</p>'+
+    '<p>满分 100。点色块筛选分数，放大看更多摊位。</p>'+weightsButton(area.id)+
     measured.slice(0,12).map((r,i)=>'<button class="hot-link" data-record="'+html(r.key)+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+html(r.label)+'　'+html(r.name)+'</span>'+heatLabel(r)+'</button>').join('')+
     (measured.length?'<button class="more-heat" data-rank-hall="'+area.id+'">完整排行 '+icon('arrow')+'</button>':'<p>当前范围缺少可比数据。</p>')+'</div>';
 }

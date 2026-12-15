@@ -1,3 +1,4 @@
+import {breakdown as scoreBreakdown} from './score-editor.js';
 import {sheetSection,sheetPreview,sheetTitle,findSheet} from './sale-view.js';
 import {bindPicture} from './personal-art.js';
 import {identity,brandAccounts,mountAvatars,xHandle} from './x-avatars.js';
@@ -63,11 +64,11 @@ function metrics(r){
   const breakdown=m?'<dl class="metric-grid">'+[
     ['累计销量',fmt(m.sales)],['平台收藏',fmt(m.favorites)],['单作最高',fmt(m.best)],['作品数',fmt(m.titles)],['作品均销',fmt(Math.round(m.sales/Math.max(1,m.titles)))],['最近发行',dateInt(m.latest)]]
     .map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'+
-    note((m.shared?'同桌两社团合并统计。':'')+'DLsite / FANZA 历史合计，统计至 2026.11.21。销量、收藏、最高单作销量分别取百分位，按 50%、30%、20% 加权。')+
-    link(profileURL(r),'核对历史数据'):note('未找到可比的数字平台记录。缺少数据的社团不参与排行。');
-  return '<details class="metrics"><summary><span>历史热度</span>'+(m?'<b>'+r.score+' / 100</b>'+meter(r):'<small>暂无数据</small>')+'</summary>'+breakdown+
+    note((m.shared?'同桌两社团合并统计。':'')+'DLsite / FANZA 历史合计，统计至 2026.11.21。')+
+    link(profileURL(r),'核对历史数据'):note('未找到可比的数字平台记录。');
+  return '<details class="metrics"><summary><span>热度明细</span>'+(r.score!=null?'<b>'+r.score+' / 100</b>'+meter(r):'<small>暂无数据</small>')+'</summary>'+scoreBreakdown(r)+breakdown+
     (h?'<p>目录记录了 '+h.count+' 届参展，'+h.walls+' 次壁位。涵盖 C'+h.first+' 至 C'+h.last+'。</p>'+link('https://comicmarket-labo.com/labo/veterans/','参展记录'):'')+
-    note('粉丝量和二手价格不计入历史热度。')+'</details>';
+    '</details>';
 }
 function works(r){
   const list=r.works||[];
@@ -220,3 +221,14 @@ window.addEventListener('atlas-change',()=>{
   document.querySelectorAll('[data-pick]').forEach(b=>{const on=picked(active,+b.dataset.pick);pressed(b,on);b.innerHTML=icon(on?'check':'plus')});
 });
 
+window.addEventListener('heat-change',()=>{
+  if(!active||active.enterprise||!$('interior').open)return;
+  const details=$('stall-info').querySelector('.metrics');
+  if(!details)return;
+  const opened=details.open;
+  details.outerHTML=metrics(active);
+  $('stall-info').querySelector('.metrics').open=opened;
+  const head=$('stall-info').querySelector('.profile-head>div');
+  head.querySelector('.heat-score')?.remove();
+  head.insertAdjacentHTML('beforeend',heatLabel(active,true));
+});

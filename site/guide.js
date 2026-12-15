@@ -1,3 +1,5 @@
+import {initializeScores} from './scoring.js';
+export {rankOrder} from './scoring.js';
 import {xHandle} from './x-avatars.js';
 import {sheets,covers} from './sale-data.js';
 import {social,weekly,announcements,appearances,brandPhotos} from './social-data.js';
@@ -159,21 +161,9 @@ export async function loadCatalog(fetchPart=read) {
   }
   guide.tags=[...new Set(records.flatMap(r=>r.tags))];
   Object.entries(originTotals).sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>originCounts.set(k,n));
-  // All scores use the same population.
-  const pool=records.filter(r=>r.metrics);
-  pool.forEach(r=>r.scoreRaw=0);
-  for(const [field,weight] of [['sales',.50],['favorites',.30],['best',.20]]){
-    pool.sort((a,b)=>a.metrics[field]-b.metrics[field]);
-    let prev=0;
-    for(let i=0;i<pool.length;i++){
-      if(i===0||pool[i].metrics[field]!==pool[i-1].metrics[field])prev=i;
-      pool[i].scoreRaw+=weight*prev*100/Math.max(1,pool.length-1);
-    }
-  }
-  for(const r of pool)r.score=Math.round(r.scoreRaw);
+  initializeScores(records);
   ready=true;return records;
 }
-export const rankOrder=(a,b)=>b.scoreRaw-a.scoreRaw||b.metrics.sales-a.metrics.sales||a.key.localeCompare(b.key);
 const distances=new Map();
 export function hallDistance(a,b){
   if(a===b)return 0;

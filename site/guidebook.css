@@ -85,6 +85,9 @@ img.french-thumb{position:absolute;max-width:none;width:235%;height:235%;left:-1
 .search-guide{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
 .search-guide button{padding:4px 8px;font-weight:550;border-radius:7px;flex-shrink:0}
 .search-guide button:hover{background:#dceaff}
+.search-guide:empty{display:none}
+.search-guide button[data-refine]{display:inline-flex;gap:4px;align-items:baseline;padding-inline:7px}
+.search-guide button span{font-size:10px;font-weight:500;color:#52698b;font-variant-numeric:tabular-nums}
 .query-terms,.work-line>span,.work-panel header{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .query-terms em,.work-line em{border-radius:5px;font-size:11px;font-style:normal;font-weight:650;padding:2px 6px;white-space:normal;overflow-wrap:anywhere}
 .query-terms em{color:#076b62;background:#e2f6f1}

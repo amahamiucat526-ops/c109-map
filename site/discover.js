@@ -6,7 +6,7 @@ import {thumb} from './artwork.js';
 import {platforms,renderPlatform} from './social.js';
 import {heatLabel} from './heat.js';
 import {evidenceLine,matchHeading} from './book-search.js';
-import {bookContext,matchChips,initFacets,updateFacets,resetFilters,addFilter,matches,snapshot,countFilters} from './facets.js';
+import {bookContext,matchChips,initFacets,updateFacets,resetFilters,addFilter,matches,snapshot,countFilters,countQuery} from './facets.js';
 import {$,icon,html,pressed} from './ui.js';
 import {halls,objectId} from './atlas.js';
 import {records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,selected,rankOrder,persist,planTrip,budget,toggleSaved,routePrefs,setRoutePrefs} from './guide.js';
@@ -108,7 +108,7 @@ function head(){
   if(state.section==='ip'||state.section==='hall')controls='<div class="rank-control">'+controls+weightsButton()+'</div>';
   if(state.section==='tags')controls='<div class="facet-query"><label class="search">'+icon('search')+'<input type="search" aria-label="模糊搜索摊位" placeholder="摊号、作者、IP，或描述剧情和角色" id="tag-keyword" value="'+html(state.query)+'"></label>'+
    '<select data-setting="browseHall" aria-label="筛选场馆">'+options([['','全场'],...hallOptions],state.browseHall)+'</select></div>'+
-   '<div class="search-guide">试试 <button data-example="东7 A21">东7 A21</button><button data-example="青梅竹马">青梅竹马</button><button data-example="白毛猫耳">白毛猫耳</button><button data-example="女仆 双马尾">女仆 双马尾</button></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'><span id="menu-hint">有本届商品或品书</span></label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
+   '<div class="search-guide" id="query-guide"></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'><span id="menu-hint">有本届商品或品书</span></label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
   if(plan)controls=planControls(hallOptions);
   if(state.section==='social')controls+='<label class="search within-search">'+icon('search')+'<input type="search" id="within-keyword" aria-label="在当前列表中搜索" placeholder="在当前列表中模糊搜索" value="'+html(state.inside)+'"></label>';
   filters.innerHTML=tabs+'<div class="browse-controls">'+controls+'</div>';
@@ -119,6 +119,45 @@ function head(){
   if($('menu-only'))$('menu-only').onchange=e=>{state.withMenu=e.target.checked;updateFacets();render();results.scrollTop=0};
   $('storage-note').innerHTML=plan?'<span>清单保存在此浏览器。</span><button data-export>导出</button><button data-import>导入</button><input hidden type="file" id="read-list" accept=".json,application/json">':'';
   if(plan)$('read-list').onchange=importList;
+}
+const examples=['东7 A21','黄发蓝眼睛','白毛猫耳','青梅竹马','女仆 双马尾'];
+function queryGuide(list){
+  const {intent,evidence}=bookContext;
+  const query=state.query.trim();
+  let label='试试',buttons=[];
+  function suggest(text,value,n){
+    if(n&&value.length<=120)buttons.push('<button data-refine="'+html(value)+'">'+html(text)+' <span>'+n+' 摊</span></button>');
+  }
+  if(intent&&list.length){
+    // Count distinct booths, only using tags from the very same matched work.
+    const counts=new Map();
+    for(const r of list){
+      const seen=new Set();
+      for(const w of evidence.get(r))for(const t of w.tags)seen.add(t);
+      for(const t of seen){
+        if(intent.include.includes(t)||['原创','萝莉','NTR'].includes(t))continue;
+        counts.set(t,(counts.get(t)||0)+1);
+      }
+    }
+    label='加个描述';
+    for(const [t,n] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,5)){
+      suggest('＋'+t,query+' '+t,n);
+    }
+  }else if(intent&&!state.withMenu&&!intent.rest.length&&intent.include.length>=2&&intent.include.length<=4){
+    label='放宽条件';
+    for(const drop of [...intent.include].reverse()){
+      if(drop==='萝莉')continue;
+      const terms=intent.include.filter(t=>t!==drop);
+      const value=[intent.prefix,intent.thisEvent?'C109':'',...terms,...intent.exclude.map(t=>'-'+t)].filter(Boolean).join(' ');
+      suggest('去掉'+drop,value,countQuery(value));
+    }
+  }
+  if(!buttons.length){
+    if(intent)return '';
+    label='试试';
+    buttons=examples.map(q=>'<button data-example="'+q+'">'+q+'</button>');
+  }
+  return label+' '+buttons.join('');
 }
 function render(){
   if(!dlg.open)return;
@@ -136,6 +175,9 @@ function render(){
   let list=records,summary='',tip='';
   if(browsing){
     list=matches();
+    const guide=$('query-guide');
+    guide.innerHTML=queryGuide(list);
+    guide.scrollLeft=0;
     summary=fmt(list.length)+' 个匹配摊位';
     const {intent,evidence}=bookContext;
     $('menu-hint').textContent=intent?'只看命中的本届商品':'有本届商品或品书';
@@ -319,6 +361,10 @@ export function initDiscover(openRecord,showPath){
       results.scrollTop=batchScroll;
       Array.from(results.querySelectorAll('.pick-open')).find(t=>t.dataset.record===batchKey)?.focus({preventScroll:true});
       return;
+    }
+    if(d.refine){
+      state.query=$('tag-keyword').value=d.refine;
+      shown=70;updateFacets();render();results.scrollTop=0;return;
     }
     if(d.example){openSearch(d.example);return}
     if(d.xPage){showXPage(d.xPage);return}

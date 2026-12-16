@@ -15,15 +15,18 @@ export function addFilter(k,t){
   if(!choices[k].includes(t))choices[k].push(t);
   panel='';keyword='';
 }
-function baseRecords(){
-  const term=scope.query.trim();
-  bookContext={current:scope.withMenu};
-  return (term?searchBooths(term,records,bookContext):records).filter(r=>(!scope.browseHall||r.hall===scope.browseHall)&&
+function baseRecords(term=scope.query.trim(),ctx){
+  if(!ctx)ctx=bookContext={current:scope.withMenu};
+  return (term?searchBooths(term,records,ctx):records).filter(r=>(!scope.browseHall||r.hall===scope.browseHall)&&
     (!scope.withImage||r.myPicture||r.sheets?.length||r.cuts?.length||r.audience?.avatar&&!r.adult||r.avatar||r.previews?.length||r.menus?.length||r.portfolio.length||r.image||r.owner?.photo||r.guests?.some(g=>g.image||g.look)||r.items?.some(o=>o.image)||r.products.some(o=>o.image))&&
     (!scope.withMenu||r.hasMenu||r.items?.length||r.prices?.length||r.products.some(p=>p.event==='C109')));
 }
 export function matches(){
   return baseRecords().filter(r=>facetMatch(r,choices,'',all));
+}
+// Keep the live result context intact when counting optional alternatives.
+export function countQuery(term){
+  return baseRecords(term,{current:scope.withMenu}).filter(r=>facetMatch(r,choices,'',all)).length;
 }
 export function snapshot(){
   const ids=new Set(matches().map(r=>r.key));

@@ -108,7 +108,10 @@ export function searchBooths(raw,pool=records,context={}){
   if(!term)return [];
   if(!account&&!groups.has(term)&&pool[0]?.key?.startsWith('C109-D3-')){
     const works=descriptionSearch(input,pool,context,matchingTag,()=>isIdentifier(term));
-    if(works)return works;
+    if(works){
+      if(prefix)context.intent.prefix=prefix[0];
+      return works;
+    }
   }
   const parts=[...new Set(input.split(/[\s,、，+]+/).map(normalize).filter(Boolean))].slice(0,8);
   const hits=[],alternatives=[];

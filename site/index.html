@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="./geo.css">
   <link rel="stylesheet" href="./photos.css?v=1215p1">
   <link rel="stylesheet" href="./flagships.css">
-  <link rel="stylesheet" href="./guidebook.css?v=1215p1">
+  <link rel="stylesheet" href="./guidebook.css?v=1216q1">
   <link rel="stylesheet" href="./sale.css">
   <link rel="stylesheet" href="./geo-points.css?v=1215p1">
   <link rel="stylesheet" href="./picks.css?v=1215p1">
@@ -33,6 +33,10 @@
   <link rel="stylesheet" href="./print.css?v=1216h1">
   <script type="importmap">
     {"imports": {
+      "./book-data.js": "./book-data.js?v=1216q1",
+      "./book-terms.js": "./book-terms.js?v=1216q1",
+      "./book-search.js": "./book-search.js?v=1216q1",
+      "./search.js": "./search.js?v=1216q1",
       "./insights.js": "./insights.js?v=1216h1",
       "./food-map.js": "./food-map.js?v=1215d1",
       "./indoor-food.js": "./indoor-food.js?v=1215d1",
@@ -85,23 +89,23 @@
       "./sale-data.js": "./sale-data.js?v=1215p1",
       "./location.js": "./location.js?v=1215p1",
       "./shop-layer.js": "./shop-layer.js?v=1215d1",
-      "./discover.js": "./discover.js?v=1216h1",
+      "./discover.js": "./discover.js?v=1216q1",
       "./print.js": "./print.js?v=1216a1",
       "./print-pages.js": "./print-pages.js?v=1216a1",
       "./print-map.js": "./print-map.js?v=1216a1",
       "./print-pdf.js": "./print-pdf.js?v=1216a1",
       "./x-avatars.js": "./x-avatars.js?v=1215x2",
       "./x-portraits.js": "./x-portraits.js?v=1215x2",
-      "./profiles.js": "./profiles.js?v=1215k1",
+      "./profiles.js": "./profiles.js?v=1216q1",
       "./guide.js": "./guide.js?v=1215k1",
       "./plan-layers.js": "./plan-layers.js?v=1215k1",
-      "./interior.js": "./interior.js?v=1215h1",
+      "./interior.js": "./interior.js?v=1216q1",
       "./social-data.js": "./social-data.js?v=1215p1",
       "./heat.js": "./heat.js?v=1215k1",
       "./ui.js": "./ui.js?v=1215p1",
       "./gallery.js": "./gallery.js?v=1215x1",
       "./artwork.js": "./artwork.js?v=1215p1",
-      "./facets.js": "./facets.js?v=1215p1"
+      "./facets.js": "./facets.js?v=1216q1"
     }}
   </script>
   <script type="module" src="./app.js?v=1215k1"></script>
@@ -143,7 +147,7 @@
       <section id="hall-index">
         <div class="index-head">
           <div class="heading"><h1>场馆与主题</h1><span id="area-total"></span></div>
-          <label class="search"><span data-icon="search"></span><input type="search" id="area-search" placeholder="模糊搜索摊号、作者、IP、企业、Coser" aria-label="搜索场馆、主题、摊位或企业" autocomplete="off"></label>
+          <label class="search"><span data-icon="search"></span><input type="search" id="area-search" placeholder="摊号、作者、IP、企业或作品描述" aria-label="搜索场馆、主题、摊位或企业" autocomplete="off"></label>
         </div>
         <div class="home-tools">
           <button disabled data-section="hall" class="rank-hero">

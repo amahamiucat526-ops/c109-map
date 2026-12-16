@@ -5,7 +5,8 @@ import {searchBooths} from './search.js';
 import {thumb} from './artwork.js';
 import {platforms,renderPlatform} from './social.js';
 import {heatLabel} from './heat.js';
-import {matchChips,initFacets,updateFacets,resetFilters,addFilter,matches,snapshot,countFilters} from './facets.js';
+import {evidenceLine,matchHeading} from './book-search.js';
+import {bookContext,matchChips,initFacets,updateFacets,resetFilters,addFilter,matches,snapshot,countFilters} from './facets.js';
 import {$,icon,html,pressed} from './ui.js';
 import {halls,objectId} from './atlas.js';
 import {records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,selected,rankOrder,persist,planTrip,budget,toggleSaved,routePrefs,setRoutePrefs} from './guide.js';
@@ -19,7 +20,9 @@ export const heart=id=>'<button class="save" data-favorite="'+html(id)+'" '+on(u
 export function meter(r){
   return r.score==null?'':'<span class="meter" title="当前热度"><i style="width:'+r.score*100/MAX_HEAT+'%"></i></span>';
 }
+const quickBooks={};
 export function row(r,number=0,kind='browse',value='',desc=''){
+  const evidence=(kind==='match'?bookContext:kind==='browse'?quickBooks:null)?.evidence?.get(r);
   const saved=kind==='plan';
   const avatar=r.avatar?'<img src="'+html(r.avatar)+'" alt="" loading="lazy">':'';
   const place=kind==='rank'||kind==='platform'?number||((state.platform==='pixiv'&&r.weekly?.rank)||0):0;
@@ -27,7 +30,7 @@ export function row(r,number=0,kind='browse',value='',desc=''){
     (number?'<strong class="rank-no">'+String(number).padStart(2,'0')+'</strong>':'')+
     '<button class="record-link" data-record="'+html(r.key)+'">'+
       '<span class="result-code">'+avatar+html(r.area.code)+'<b>'+html(r.label)+'</b></span>'+
-      (!r.enterprise?thumb(r):'')+'<span class="result-label"><strong>'+html(r.name)+'</strong><small>'+html(desc||[r.author,descriptor(r)].filter(Boolean).join(' · '))+'</small>'+(kind==='match'&&countFilters()?matchChips(r):'')+'</span>'+
+      (!r.enterprise&&!evidence?thumb(r):'')+'<span class="result-label"><strong>'+html(r.name)+'</strong><small>'+html(desc||[r.author,descriptor(r)].filter(Boolean).join(' · '))+'</small>'+evidenceLine(evidence)+(kind==='match'&&countFilters()?matchChips(r):'')+'</span>'+
       (value||heatLabel(r))+
     '</button>'+(saved?'<button class="done" title="标记已去" aria-label="到过 '+html(r.label)+'" data-done="'+r.key+'"'+on(user.visited[r.key])+'>'+icon('check')+'</button>':heart(r.key))+'</article>';
 }
@@ -103,9 +106,9 @@ function head(){
     controls='<select aria-label="排行 IP" data-setting="ip">'+options([...originCounts].map(([ip,n])=>[ip,ipName(ip)+' · '+n+' 个关联摊位']),state.ip)+'</select>';
   }
   if(state.section==='ip'||state.section==='hall')controls='<div class="rank-control">'+controls+weightsButton()+'</div>';
-  if(state.section==='tags')controls='<div class="facet-query"><label class="search">'+icon('search')+'<input type="search" aria-label="模糊搜索摊位" placeholder="摊号、社团、作者、IP、Coser" id="tag-keyword" value="'+html(state.query)+'"></label>'+
+  if(state.section==='tags')controls='<div class="facet-query"><label class="search">'+icon('search')+'<input type="search" aria-label="模糊搜索摊位" placeholder="摊号、作者、IP，或描述剧情和角色" id="tag-keyword" value="'+html(state.query)+'"></label>'+
    '<select data-setting="browseHall" aria-label="筛选场馆">'+options([['','全场'],...hallOptions],state.browseHall)+'</select></div>'+
-   '<div class="search-guide">可混用中日文、账号和摊号，支持近似拼写。试试 <button data-example="东7 A21">东7 A21</button> <button data-example="绝区零">绝区零</button></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'>有本届商品或品书</label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
+   '<div class="search-guide">试试 <button data-example="东7 A21">东7 A21</button><button data-example="青梅竹马">青梅竹马</button><button data-example="白毛猫耳">白毛猫耳</button><button data-example="女仆 双马尾">女仆 双马尾</button></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'><span id="menu-hint">有本届商品或品书</span></label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
   if(plan)controls=planControls(hallOptions);
   if(state.section==='social')controls+='<label class="search within-search">'+icon('search')+'<input type="search" id="within-keyword" aria-label="在当前列表中搜索" placeholder="在当前列表中模糊搜索" value="'+html(state.inside)+'"></label>';
   filters.innerHTML=tabs+'<div class="browse-controls">'+controls+'</div>';
@@ -134,7 +137,17 @@ function render(){
   if(browsing){
     list=matches();
     summary=fmt(list.length)+' 个匹配摊位';
-    tip='按摊位匹配，含过往作品与题材推定。';
+    const {intent,evidence}=bookContext;
+    $('menu-hint').textContent=intent?'只看命中的本届商品':'有本届商品或品书';
+    if(intent){
+      const count=list.reduce((n,r)=>n+evidence.get(r).length,0);
+      summary=fmt(list.length)+' 个摊位 · '+fmt(count)+' 条匹配';
+      const note=state.withMenu?'仅显示有本届贩售信息的匹配商品。':
+        intent.include.includes('萝莉')?'仅查全年龄投稿。作者作品供参考，本届贩售以品书为准。':
+        intent.include.length>1?'同一作品须符合全部描述。投稿和过往作品仅供参考。':
+        '按标题和标签匹配。投稿、过往作品和摊位线索仅供参考。';
+      tip=matchHeading(bookContext)+'<span class="query-note">'+note+'</span>';
+    }else tip='按摊位匹配，含过往作品与题材推定。';
     if(list.length&&(countFilters()||state.query||state.withMenu||state.withImage||state.browseHall)){
       const tally=new Map();
       list.forEach(r=>tally.set(r.hall,(tally.get(r.hall)||0)+1));
@@ -151,7 +164,9 @@ function render(){
   results.innerHTML='<div class="summary"><b>'+html(summary)+'</b><small>'+tip+'</small></div>'+
     (!browsing?'<details class="explain"><summary>热度怎么算？</summary><p>'+weightSummary()+'</p><p>'+method+' 同分按未取整分数排序。各项出处见热度权重和摊位详情。</p></details>':'')+
     list.slice(0,shown).map((r,i)=>row(r,browsing?0:i+1,browsing?'match':'rank')).join('')+(list.length>shown?'<button data-more class="see-more">显示更多</button>':'')+
-    (!list.length?'<p class="empty-guide">暂无匹配记录，可调整条件或查看其他分类。</p>':'');
+    (!list.length?'<p class="empty-guide">'+(browsing&&bookContext.intent?
+      (state.withMenu?'没有符合描述的本届商品。取消上方勾选，可查看投稿和过往作品。':'已收录的标题和标签里没有符合全部条件的记录。可减少描述词，或换个说法。'):
+      '暂无匹配记录，可调整条件或查看其他分类。')+'</p>':'');
 }
 function renderPlan(){
   const {start}=routePrefs,opening=openings.get(start);
@@ -326,7 +341,7 @@ export function initDiscover(openRecord,showPath){
         batchKey=d.record;batchScroll=results.scrollTop;
       }else batchKey='';
       if(dlg.open){lastScroll=results.scrollTop;lastShown=shown;origin=state.section;dlg.close()}
-      const scope=browsing?snapshot():null;
+      const scope=browsing?snapshot():b.closest('#quick-results')?{books:quickBooks}:null;
       if(d.highlight){
         window.dispatchEvent(new CustomEvent('map-filter',{detail:{id:d.highlight,scope}}));
       }else openRecord(selected,browsing?'filter':'',scope);
@@ -355,7 +370,7 @@ export function initDiscover(openRecord,showPath){
 }
 export function globalMatches(raw){
   if(!raw||!ready||/^(?:[EWSews]|[东東西南])\d(?:号?[馆館])?$/.test(raw.normalize('NFKC')))return [];
-  return searchBooths(raw);
+  return searchBooths(raw,records,quickBooks);
 }
 export function openSearch(query=''){
   resetFilters();

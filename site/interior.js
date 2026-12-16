@@ -11,6 +11,7 @@ import { LAYOUTS,matchStall,parseQuery,rectangleFor,sidesFor,status,objectId } f
 const dialog=$('interior'),stage=$('plan-stage'),content=$('plan-content'),image=$('plan-image'),regions=$('regions'),pin=$('plan-pin'),input=$('booth-search');
 const pointers=new Map();
 let area,layout,photo,ready,z,dx,dy,baseW,baseH,pointer,distance,chosen,side,activeNode,results=[];
+let filterBooks=null,roomBooks={};
 const circle=()=>area.category==='circle';
 const enterprise=()=>area.category==='corporate';
 const booth=()=>circle()||enterprise();
@@ -134,7 +135,7 @@ function aim(m,part='',move=true){
   pin.classList.toggle('point',!box);
   const target=chosenScore;
   setFocus(target);
-  if(target){renderRecord(target);photoNote(target);return}
+  if(target){renderRecord(target,input.value.trim()?roomBooks:filterBooks);photoNote(target);return}
   clearRecord();
   if(booth()&&circle()&&byHall[area.id]){
     const options=byHall[area.id].filter(r=>r.marker===m);
@@ -160,8 +161,9 @@ function aim(m,part='',move=true){
 function showResults(){
   const parsed=parseQuery(input.value);
   if(input.value.trim()&&byHall[area.id]){
-    results=searchBooths(input.value,byHall[area.id]);
-    $('matches').innerHTML=results.slice(0,150).map((r,i)=>'<button data-m="'+i+'"><b>'+html(r.label)+'</b> '+html(r.name)+icon('arrow')+'</button>').join('')||'<p>本馆没有匹配项。</p>';
+    roomBooks={};
+    results=searchBooths(input.value,byHall[area.id],roomBooks);
+    $('matches').innerHTML=results.slice(0,150).map((r,i)=>'<button data-m="'+i+'"><b>'+html(r.label)+'</b> '+html(r.name)+(roomBooks.intent?'<small class="room-work">'+html(roomBooks.evidence.get(r)[0].title)+'</small>':'')+icon('arrow')+'</button>').join('')||'<p>本馆没有匹配项。</p>';
     return;
   }
   results=layout.markers.filter(m=>matchStall(m,parsed));
@@ -212,7 +214,7 @@ export function openArea(a,m=null,s='',route=false,layer='',scope=null){
   if(dialog.open&&a===area&&m&&ready&&!photo&&layer!=='filter'){
     aim(m,s,true);return
   }
-  area=a;layout=LAYOUTS[a.id];input.value='';
+  area=a;layout=LAYOUTS[a.id];input.value='';filterBooks=scope?.books||null;roomBooks={};
   const zone=cosZones[a.id];
   if(zone)layout={...layout,...zone,markers:zone.features,image:zone.diagram,photo:layout.image,photoSource:zone.sources[0],note:zone.summary};
   $('room-tabs').querySelector('[data-view="plan"]').textContent=zone?'结构图':'平面图';
@@ -227,7 +229,7 @@ export function openArea(a,m=null,s='',route=false,layer='',scope=null){
   $('locate-title').textContent=booth()?(circle()?layout.markers.reduce((n,m)=>n+sidesFor(area.id,m).length,0)+' 个社团 · '+layout.markers.length+' 张桌':layout.markers.length+' 个企业展位'):'图中设施';
   $('locate-form').hidden=!booth();
   $('locate').classList.toggle('facility-info',!booth());
-  input.placeholder=circle()?'模糊搜索摊号、作者、社团、IP':'搜展位号、企业、IP 或 Coser';
+  input.placeholder=circle()?'摊号、作者、IP 或作品描述':'搜展位号、企业、IP 或 Coser';
   hitboxes();showResults();
   if(!dialog.open)dialog.showModal();
   view(false,m,s);setupLayer(a,route,layer,scope);

@@ -8,6 +8,7 @@ import {heatLabel} from './heat.js';
 import {mountGallery} from './gallery.js';
 import {$,html,icon,pressed} from './ui.js';
 import {guide,byKey,byHall,ready,fmt,user,persist,ipName,genreName,accent,price,profileURL,cosZones} from './guide.js';
+import {workPanel} from './book-search.js';
 import {heart,meter,fromBatch} from './discover.js';
 const external=u=>/^https?:\/\//i.test(u||'')?html(u):'';
 const media=u=>u&&u===active?.myPicture?html(u):/^\.\/(samples|corp|cos|interiors)\/[^<>"]+$/.test(u||'')?html(u):external(u);
@@ -130,8 +131,9 @@ function chips(r){
     (r.extra.ipUrl?link(r.extra.ipUrl,'原作信息'):'')+(r.ips.some(ip=>!r.verifiedIPs.includes(ip))?note('关联 IP 含历史作品线索，不保证本次有售。'):'')+
     (!r.enterprise?r.ips.map(ip=>'<button data-rank-ip="'+html(ip)+'">'+html(ipName(ip))+' 排行 '+icon('arrow')+'</button>').join(''):'')+'</details>';
 }
-let active=null;
-export function renderRecord(r){
+let active=null,activeBooks=null;
+export function renderRecord(r,books=null){
+  activeBooks=books;
   active=r;
   if(!r){$('stall-info').hidden=true;return}
   const box=$('stall-info');
@@ -144,7 +146,7 @@ export function renderRecord(r){
   box.innerHTML='<div class="profile-nav"><button data-back-hall>'+icon('back')+'馆内索引</button>'+(!back&&$('interior').classList.contains('filtered-view')?'<button data-resume-browse>返回筛选</button>':'')+'<button data-section="plan">我的路线 '+icon('arrow')+'</button>'+back+'</div>'+
     '<div class="profile-head"><div><span>'+html(r.area.name)+' · '+html(r.label)+(r.wall?' · 壁位':'')+(r.adult?' · 18+':'')+'</span> '+heatLabel(r,true)+'</div>'+heart(r.key)+'</div>'+
     (r.enterprise?'<div class="x-identity x-brand">'+thumbnail(r.avatar,r.name)+'<h3>'+html(r.name)+'</h3></div>'+brandAccounts(r):identity(r))+
-    '<div id="gallery"></div><div class="personal-image"></div>'+(r.enterprise&&r.flagship&&!r.avatar?'<div class="flagship-title">代表作品 · '+(link(r.flagship.url,r.flagship.title)||html(r.flagship.title))+'</div>':'')+profileStats(r)+
+    workPanel(books,r)+'<div id="gallery"></div><div class="personal-image"></div>'+(r.enterprise&&r.flagship&&!r.avatar?'<div class="flagship-title">代表作品 · '+(link(r.flagship.url,r.flagship.title)||html(r.flagship.title))+'</div>':'')+profileStats(r)+
     '<div class="seat-info">'+pair+'<small>'+where+'</small><button class="go-stall" data-booth-nav="'+html(r.key)+'">'+icon('navigate')+'3D 导航</button></div>'+chips(r)+contact(r)+
     (!r.enterprise?metrics(r):'')+
     (r.best?'<div class="best-work"><small>历史单作最高销量 · '+fmt(r.metrics.best)+' 份</small>'+link(r.best.url,(r.best.title||'查看该作品')+(r.best.adult?' · 18+':''))+'</div>':'')+
@@ -164,10 +166,10 @@ export function renderRecord(r){
   $('room-info').scrollTop=0;
 }
 window.addEventListener('local-pictures-ready',()=>{
-  if(active?.myPicture)renderRecord(active);
+  if(active?.myPicture)renderRecord(active,activeBooks);
 });
 export function clearRecord(){
-  active=null;$('room-info').classList.remove('show-record');
+  active=null;activeBooks=null;$('room-info').classList.remove('show-record');
   $('stall-info').hidden=true;
 }
 function zoomCard(title,body){

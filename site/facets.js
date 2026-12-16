@@ -7,6 +7,7 @@ const buttons=(key,value,active)=>' data-'+key+'="'+html(value)+'" aria-pressed=
 const name=(k,t)=>k==='ips'?ipName(t):t;
 let choices=emptyFacets(),panel='',keyword='',all=false;
 let scope,renderResults;
+export let bookContext={};
 export const countFilters=()=>countChoices(choices);
 export function resetFilters(){choices=emptyFacets();panel='';keyword='';all=false}
 export function addFilter(k,t){
@@ -16,7 +17,8 @@ export function addFilter(k,t){
 }
 function baseRecords(){
   const term=scope.query.trim();
-  return (term?searchBooths(term):records).filter(r=>(!scope.browseHall||r.hall===scope.browseHall)&&
+  bookContext={current:scope.withMenu};
+  return (term?searchBooths(term,records,bookContext):records).filter(r=>(!scope.browseHall||r.hall===scope.browseHall)&&
     (!scope.withImage||r.myPicture||r.sheets?.length||r.cuts?.length||r.audience?.avatar&&!r.adult||r.avatar||r.previews?.length||r.menus?.length||r.portfolio.length||r.image||r.owner?.photo||r.guests?.some(g=>g.image||g.look)||r.items?.some(o=>o.image)||r.products.some(o=>o.image))&&
     (!scope.withMenu||r.hasMenu||r.items?.length||r.prices?.length||r.products.some(p=>p.event==='C109')));
 }
@@ -26,7 +28,7 @@ export function matches(){
 export function snapshot(){
   const ids=new Set(matches().map(r=>r.key));
   const label=groups.flatMap(([k])=>choices[k].map(t=>name(k,t))).join(' · ');
-  return {ids,label:label||scope.query||'匹配摊位',count:countFilters()};
+  return {ids,label:[scope.query,label].filter(Boolean).join(' · ')||'匹配摊位',count:countFilters(),books:bookContext};
 }
 function menuOptions(){
   const k=panel;if(!k)return '';

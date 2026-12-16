@@ -1,5 +1,6 @@
 import {records,byKey,byLabel,user,ipName} from './guide.js';
 import {aliases} from './search-aliases.js';
+import {descriptionSearch} from './book-search.js';
 
 const cache=new WeakMap(),groups=new Map();
 const chars={'東':'东','館':'馆','鐵':'铁','檔':'档','藍':'蓝','學':'学','應':'应','樂':'乐','寫':'写','體':'体','廣':'广','島':'岛','葉':'叶','櫻':'桜','樱':'桜','龍':'龙','愛':'爱','壞':'坏','戰':'战','勝':'胜','絕':'绝','區':'区','團':'团','畫':'画','與':'与','銀':'银','雙':'双'};
@@ -8,6 +9,16 @@ const normalize=s=>String(s??'').normalize('NFKC').toLowerCase()
  .replace(/[東館鐵檔藍學應樂寫體廣島葉櫻樱龍愛壞戰勝絕區團畫與銀雙]/g,k=>chars[k])
  .replace(/[^\p{L}\p{N}]/gu,'');
 const shortAlias=t=>/^[a-z]{1,3}$/.test(t);
+const identifiers=new Set();
+let indexed=0;
+function isIdentifier(term){
+  for(;indexed<records.length;indexed++){
+    const r=records[indexed];
+    for(const n of [r.name,r.author,r.extra?.author,r.owner?.name,r.handle,...r.ips,...r.ips.map(ipName),
+      ...(r.guests||[]).map(g=>g.name)])if(n)identifiers.add(normalize(n));
+  }
+  return identifiers.has(term);
+}
 for(const group of [...aliases,['Frenchletter','フレンチレター','藤崎光','藤崎ひかり','ふじさきひかり','Hikari Fujisaki','Fujisaki Hikari']]){
   const terms=[...new Set(group.map(normalize).filter(Boolean))];
   for(const t of terms)groups.set(t,[...new Set([...(groups.get(t)||[]),...terms])]);
@@ -63,7 +74,9 @@ function approximate(names,t){
   }
   return 0;
 }
-export function searchBooths(raw,pool=records){
+export function searchBooths(raw,pool=records,context={}){
+  delete context.intent;
+  delete context.evidence;
   let input=String(raw||'').normalize('NFKC').trim().slice(0,120);
   if(!input)return [];
   const direct=byKey.get(input)||byLabel.get(input);
@@ -75,6 +88,7 @@ export function searchBooths(raw,pool=records){
     pool=pool.filter(r=>r.hall===hall);
     if(!input)return pool;
   }
+  const account=/^(?:@|https?:\/\/)/i.test(input);
   input=input.replace(/^[@#]/,'').replace(/^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/([^/?]+).*$/i,'$1');
   const key=input.replace(/[\s\-‐·号]/g,'');
   const booth=key.match(/^([a-zA-Zぁ-ヺ])(\d{1,2})(ab|a|b)?$/i);
@@ -92,6 +106,10 @@ export function searchBooths(raw,pool=records){
   }
   const term=normalize(input);
   if(!term)return [];
+  if(!account&&!groups.has(term)&&pool[0]?.key?.startsWith('C109-D3-')){
+    const works=descriptionSearch(input,pool,context,matchingTag,()=>isIdentifier(term));
+    if(works)return works;
+  }
   const parts=[...new Set(input.split(/[\s,、，+]+/).map(normalize).filter(Boolean))].slice(0,8);
   const hits=[],alternatives=[];
   for(const r of pool){

@@ -1,5 +1,5 @@
 import {$,html,icon} from './ui.js';
-import {selected,planTrip,user,routePrefs} from './guide.js';
+import {selected,planTrip,visitSegments,user,routePrefs} from './guide.js';
 import {makePages,paintPage,totals,startText} from './print-pages.js';
 import {pdfWriter} from './print-pdf.js';
 
@@ -11,9 +11,12 @@ const downloadIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" 
 const head='<header class="pdf-head"><div><h2 id="print-title">导出参展计划</h2><small>A4 竖版 · 210 × 297 mm</small></div><button class="close" data-pclose aria-label="关闭导出">'+icon('close')+'</button></header>';
 function currentEntries(){
   const list=selected();
-  const order=[...planTrip(list),...list.filter(r=>user.visited[r.key])];
+  const trip=planTrip(list),order=[...trip,...list.filter(r=>user.visited[r.key])];
+  // Keep the full itinerary's visit numbers when reprinting one hall or priority stops.
+  const visits=new Array(trip.length);
+  for(const segment of visitSegments(trip))visits.fill(segment,segment.start,segment.end);
   return order.map((r,i)=>({
-    r,n:i+1,from:order[i-1]?.hall||routePrefs.start,done:!!user.visited[r.key],must:user.saved[r.key]===2,
+    r,n:i+1,from:order[i-1]?.hall||routePrefs.start,visit:visits[i]?.visit,done:!!user.visited[r.key],must:user.saved[r.key]===2,
     note:user.notes[r.key]?.text?.trim()||'',items:Object.values(user.items[r.key]||{})
   }));
 }
@@ -53,8 +56,8 @@ export function openPrint(){
     '<div class="pdf-body"><div class="pdf-options">'+
       '<div class="pdf-block"><h3>带上哪些内容</h3>'+
         controls('list','收藏清单','按当前路线排序，保留必去标记')+
-        controls('maps','分馆路线图','摊位底图、路线编号和站点索引')+
-        controls('buy','场贩购买单',count?'已选 '+count+' 件，含已知总额和实付栏':'在摊位详情选择本届商品后可用',!count)+
+        controls('maps','分馆路线图','同馆多次到访共用底图，保留全程编号')+
+        controls('buy','场贩购买单',count?'已选 '+count+' 件，按数量小计，自估价不计入已知总额':'在摊位详情选择本届商品后可用',!count)+
       '</div><div class="pdf-block"><h3>摊位范围</h3>'+
         '<div class="pdf-range"><select aria-label="筛选收藏范围" id="pdf-scope"><option value="all">全部收藏 · '+all.length+'</option>'+
           '<option value="todo" '+(doneCount?'':'disabled')+'>只看待逛 · '+(all.length-doneCount)+'</option>'+

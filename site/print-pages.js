@@ -1,6 +1,7 @@
 import {passage,stops} from './passages.js';
 import {openings} from './routes.js';
 import {drawHallMap} from './print-map.js';
+import {quantity,validYen,totals as itemTotals} from './itinerary.js';
 
 const W=595.28,H=841.89,L=36,R=W-L,bodyTop=136;
 const family='-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans", "Noto Sans CJK SC", sans-serif';
@@ -9,12 +10,18 @@ const fmt=n=>n.toLocaleString('en-US');
 const pad=n=>String(n).padStart(2,'0');
 const names=new Map(stops.map(s=>[s.id,s.name]));
 export const startText=id=>openings.get(id)?.name||names.get(id)||'馆内起点';
-const method={balanced:'兼顾距离和热度',popular:'热门优先',walk:'少走路优先'};
+const method={balanced:'兼顾距离和热度',popular:'热门优先',walk:'少走路优先',heat:'按热度降序',manual:'手动排序'};
 const label=e=>e.r.area.name+'  '+e.r.label;
 const mark=e=>e.done?'已去':e.must?'必去':'';
 const num=e=>pad(e.n);
 const yen=v=>v==null?'待核价':'¥'+fmt(v);
 const clean=s=>String(s||'').replace(/[\t\r\n ]+/g,' ').trim();
+const subtotal=v=>yen(Number.isFinite(v.price)?v.price*quantity(v):null);
+function itemTitle(v){
+  const qty=quantity(v);
+  const unit=Number.isFinite(v.price)?(qty>1?'单价 '+yen(v.price):''):validYen(v.estimate)?'自估 '+yen(v.estimate)+'/件':'';
+  return (clean(v.title)||'未命名商品')+' ×'+qty+(unit?'（'+unit+'）':'');
+}
 function pageCode(section,i,opts){
   // The same hall map may be printed alone or as part of the full trip.
   const hall=['BUY','PLAN','LIST'].includes(section)?opts.hall?.toUpperCase():'';
@@ -30,8 +37,8 @@ function transfer(from,to){
   return [start?start.place:names.get(from),...via,names.get(to)].join('  →  ');
 }
 export function totals(entries){
-  const items=entries.flatMap(e=>e.items);
-  return {count:items.length,sum:items.reduce((s,v)=>s+(v.price??0),0),unknown:items.filter(v=>v.price==null).length};
+  const {n,sum,pending}=itemTotals(entries.flatMap(e=>e.items));
+  return {count:n,sum,unknown:pending};
 }
 
 // Page identity is stable across partial exports. Compare visible content only,
@@ -102,14 +109,14 @@ function listPages(entries,opts,prefs,measure,shop){
   function newPage(){
     writingSpace();
     const id=pageCode(shop?'BUY':merged?'PLAN':'LIST',result.length+1,opts);
-    const info=items.unknown?'另有 '+items.unknown+' 件待核价':'均有标价';
-    p=shop?page(id,'场贩购买单','共 '+items.count+' 件  ·  '+info+'  ·  每项按一件计算','¥'+fmt(items.sum),'已知金额合计',opts)
+    const info=items.unknown?items.unknown+' 件待核价':'均有标价';
+    p=shop?page(id,'场贩购买单','共 '+items.count+' 件  ·  '+info+'  ·  '+method[prefs.mode],'¥'+fmt(items.sum),'已知合计  ·  不含自估价',opts)
       :merged?page(id,'收藏与场贩',startText(prefs.start)+'  /  '+entries.length+' 个摊位  ·  '+items.count+' 件商品',
         '¥'+fmt(items.sum),'已知合计  ·  '+info,opts)
       :page(id,'收藏清单',startText(prefs.start)+'  /  '+method[prefs.mode],entries.length+' 个摊位',
         (entries.length-done)+' 个待逛   ·   '+done+' 个已去',opts);
     result.push(p);
-    const headings=shop?[[L,'已购'],[65,'序号'],[102,'场馆 / 摊号'],[205,'商品 / 摊主'],[430,'场贩价'],[510,'实付']]:
+    const headings=shop?[[L,'已购'],[65,'序号'],[102,'场馆 / 摊号'],[205,'商品 × 数量 / 摊主'],[430,'小计'],[510,'实付']]:
       [[L,'到访'],[65,'序号'],[102,'场馆 / 摊号'],[205,opts.author?'社团或企业 / 作者':'社团或企业'],[462,opts.heat?'热度':''],[517,'标记']];
     for(const [x,t] of headings)p.text(t,x,121,9.5,p.dim,true);
     p.line(L,bodyTop-3,R,bodyTop-3,p.ink,.8);
@@ -122,18 +129,18 @@ function listPages(entries,opts,prefs,measure,shop){
     for(const item of rows){
       const wide=shop?218:opts.heat?247:302;
       const name=clean(r.name)||r.label;
-      const title=shop?clean(item.title)||'未命名商品':name;
+      const title=shop?itemTitle(item):name;
       const sub=shop?name:(opts.author&&r.author&&r.author!==name?clean(r.author):'');
       const parts=[...wrap(measure,title,wide,11,true).map(s=>[s,11,true]),
         ...(sub?wrap(measure,sub,wide,9.4).map(s=>[s,9.4,false]):[])];
       const notes=!shop&&opts.notes&&e.note?wrap(measure,'笔记  '+e.note,R-103,10):[];
       const leg=!shop&&!e.done&&opts.transfers&&e.from!==r.hall?transfer(e.from,r.hall):'';
       const rowHeight=10+Math.max(20,parts.length*14),band=leg?24:0;
-      const purchases=merged?e.items.map(v=>({lines:wrap(measure,clean(v.title)||'未命名商品',283,10),price:yen(v.price)})):[];
+      const purchases=merged?e.items.map(v=>({lines:wrap(measure,itemTitle(v),283,10),price:subtotal(v)})):[];
       const height=rowHeight+notes.length*14+purchases.reduce((a,v)=>a+v.lines.length*14+5,0);
       if(!first&&y+band+Math.min(height,limit-bodyTop-band)>limit)newPage();
       if(leg){
-        p.text(e.n===1?'入场':'换馆',L+3,y+12,9.5,p.accent,true);
+        p.text(e.n===1?'入场':e.visit>1?'第 '+e.visit+' 次到访':'换馆',L+3,y+12,9.5,p.accent,true,'left',60);
         p.text(leg,102,y+12,10,p.accent,true,'left',R-102);
         p.line(L,y+23,R,y+23);y+=24;
       }
@@ -142,7 +149,7 @@ function listPages(entries,opts,prefs,measure,shop){
       p.text(num(e),65,base,11,p.accent,true);
       p.text(label(e),102,base,11,p.ink,true,'left',98);
       if(shop){
-        p.text(yen(item.price),485,base,10.5,p.ink,true,'right',58);
+        p.text(subtotal(item),485,base,10.5,p.ink,true,'right',58);
         p.line(504,base+7,R,base+7,p.dim);
       }else{
         if(opts.heat)p.text(r.score??'—',462,base,10.5,p.dim);
@@ -200,7 +207,15 @@ function mapPages(entries,opts){
       p.text('虚线连接本页连续站点，按全程编号前进',R,y,9.5,p.dim,false,'right');
       const space=Math.max(3,Math.ceil(part.length/2))*22;
       const top=opts.write?716:772;
-      p.map={x:L,y:140,w:R-L,h:top-space-152};
+      // One base map serves multiple visits. Each return keeps its real stop
+      // number and preceding hall, even when the other halls aren't printed.
+      const returns=part.filter((e,i)=>e.visit>1&&part[i-1]?.visit!==e.visit);
+      returns.forEach((e,i)=>{
+        const from=e.from===hall?'馆内继续':'从'+names.get(e.from)+'返回';
+        p.text(num(e)+'  ·  第 '+e.visit+' 次到访  ·  '+from,L+(i%3)*175,143+Math.floor(i/3)*15,9.5,p.accent,true,'left',170);
+      });
+      const mapY=140+Math.ceil(returns.length/3)*15;
+      p.map={x:L,y:mapY,w:R-L,h:top-space-mapY-12};
       p.entries=part;
       p.line(L,top-space-2,R,top-space-2,p.ink,.9);
       part.forEach((e,i)=>{

@@ -9,6 +9,8 @@ import {classify,brandIPs} from './subjects.js';
 import {halls,LAYOUTS,sidesFor,objectId,rectangleFor,clean} from './atlas.js';
 import {passage} from './passages.js';
 import {openings} from './routes.js';
+import {orderedStops,totals} from './itinerary.js';
+export {visitSegments,moveStops} from './itinerary.js';
 
 export const records=[], byKey=new Map(),byHall={}, byLabel=new Map(),originCounts=new Map();
 export let lastMedia=null;
@@ -22,9 +24,10 @@ function fromStorage(){
 }
 export const user=fromStorage();
 user.visited??={};
+if(!Array.isArray(user.order))user.order=[];
 const prefsKey='C109.D3.route';
 const validStart=id=>openings.has(id)||id==='entrance'||id==='rooftop'||halls.some(a=>a.id===id);
-const validMode=m=>['balanced','popular','walk'].includes(m);
+const validMode=m=>['balanced','popular','walk','heat','manual'].includes(m);
 export const routePrefs={start:'early-east',mode:'balanced'};
 try{
   const pref=typeof window!=='undefined'&&JSON.parse(localStorage.getItem(prefsKey));
@@ -33,10 +36,23 @@ try{
 }catch{}
 export function setRoutePrefs(start,mode=routePrefs.mode){
   if(!validStart(start)||!validMode(mode))return;
+  if(mode==='manual'&&!user.order.length&&ready){
+    const list=selected();
+    user.order=orderedStops(list,planTrip(list).map(r=>r.key)).map(r=>r.key);
+    saveList();
+  }
   Object.assign(routePrefs,{start,mode});
   try{if(typeof window!=='undefined')localStorage.setItem(prefsKey,JSON.stringify(routePrefs))}catch{}
 }
 export const selected=()=>Object.keys(user.saved).map(id=>byKey.get(id)).filter(Boolean);
+// Visited booths keep their slots so unchecking one restores it in context.
+export function saveSequence(trip){
+  const pending=trip.map(r=>r.key);
+  let index=0;
+  user.order=orderedStops(selected(),user.order).map(r=>user.visited[r.key]?r.key:pending[index++]);
+  setRoutePrefs(routePrefs.start,'manual');
+  persist();
+}
 // Existing lists and imports may contain a price saved before the artist's announcement.
 // Require a matching title as well as the position to avoid repricing a different book.
 function refreshSavedPrices(){
@@ -53,9 +69,15 @@ function refreshSavedPrices(){
     }
   }
 }
-export function persist(){
+function saveList(){
+  if(ready&&(user.order.length||routePrefs.mode==='manual')){
+    user.order=orderedStops(selected(),user.order).map(r=>r.key);
+  }
   refreshSavedPrices();
   try{localStorage.setItem(localKey,JSON.stringify(user))}catch{document.getElementById('storage-note').textContent='浏览器不允许保存，请在关闭前导出。'}
+}
+export function persist(){
+  saveList();
   window.dispatchEvent(new CustomEvent('atlas-change'));
 }
 export function toggleSaved(id){
@@ -240,6 +262,8 @@ function firstLeg(start,r){
 }
 export function planTrip(list,start=routePrefs.start,mode=routePrefs.mode){
   const todo=list.filter(r=>!user.visited[r.key]);
+  if(mode==='manual')return orderedStops(todo,user.order);
+  if(mode==='heat')return todo.sort((a,b)=>(b.score??-1)-(a.score??-1));
   let current={hall:start,x:.5,y:.5};
   const result=[],opening=openings.get(start);
   const urgency=mode==='walk'?0:mode==='popular'?180:42;
@@ -261,4 +285,4 @@ export function planTrip(list,start=routePrefs.start,mode=routePrefs.mode){
   }
   return result;
 }
-export const budget=()=>Object.values(user.items).flatMap(o=>Object.values(o)).reduce((a,b)=>({sum:a.sum+(b.price||0),pending:a.pending+(typeof b.price!=='number'),n:a.n+1}),{sum:0,pending:0,n:0});
+export const budget=()=>totals(Object.values(user.items).flatMap(o=>Object.values(o)));

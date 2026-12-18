@@ -9,8 +9,10 @@ import {evidenceLine,matchHeading} from './book-search.js';
 import {bookContext,matchChips,initFacets,updateFacets,resetFilters,addFilter,matches,snapshot,countFilters,countQuery} from './facets.js';
 import {$,icon,html,pressed} from './ui.js';
 import {halls,objectId} from './atlas.js';
-import {records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,selected,rankOrder,persist,planTrip,budget,toggleSaved,routePrefs,setRoutePrefs} from './guide.js';
-import {passage} from './passages.js';
+import {records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,selected,rankOrder,persist,toggleSaved,routePrefs,setRoutePrefs} from './guide.js';
+import {renderTrip,setupRouteEditor} from './route-editor.js';
+import {emptyFavorites,favorites,purchases,fundsView,setupShopping,readFunds} from './shopping.js';
+import {quantity,validYen,orderedStops} from './itinerary.js';
 import {openings} from './routes.js';
 
 const dlg=$('catalog'),results=$('results'),filters=$('filters');
@@ -34,7 +36,7 @@ export function row(r,number=0,kind='browse',value='',desc=''){
       (value||heatLabel(r))+
     '</button>'+(saved?'<button class="done" title="标记已去" aria-label="到过 '+html(r.label)+'" data-done="'+r.key+'"'+on(user.visited[r.key])+'>'+icon('check')+'</button>':heart(r.key))+'</article>';
 }
-const state={annual:'2025',event:'',xScope:'all',top100:false,pickMin:'',pickMax:'',pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',withMenu:false,withImage:false};
+const state={bag:'route',annual:'2025',event:'',xScope:'all',top100:false,pickMin:'',pickMax:'',pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',withMenu:false,withImage:false};
 let shown=70,batch=[],batchScroll=0,batchKey='';
 export const fromBatch=r=>batchKey===r.key;
 function pickRange(){
@@ -72,7 +74,7 @@ let lastGate=openings.get(routePrefs.start)?.gate||'east',indoorStart=openings.h
 function planControls(hallOptions){
   const {start,mode}=routePrefs,opening=openings.get(start);
   const ticket=[['early','提前票 · 10:30 起'],['am','上午手环 · 约 11:00'],['inside','已在馆内']];
-  const modes=[['balanced','兼顾距离和热度'],['walk','少走路优先'],['popular','热门优先']];
+  const modes=[['balanced','兼顾距离和热度'],['walk','少走路优先'],['popular','热门优先 · 兼顾距离'],['heat','按热度降序'],['manual','手动排序']];
   const top='<div class="tag-controls plan-selects"><select aria-label="入场时段" data-plan-ticket>'+options(ticket,opening?.group||'inside')+'</select>'+
     '<select aria-label="规划偏好" data-plan-mode>'+options(modes,mode)+'</select></div>';
   if(!opening){
@@ -92,7 +94,8 @@ function head(){
   dlg.dataset.catalogView=state.section;
   $('browse-title').innerHTML=catalogTitle(state.section);
   const choices=[['hall','分馆榜'],['ip','IP 榜'],['social','平台榜'],['random','随机'],['tags','搜索'],['plan','路线']];
-  const tabs='<div class="explore-tabs">'+choices.map(([v,t])=>'<button data-section="'+v+'"'+on(state.section===v)+'>'+t+'</button>').join('')+'</div>';
+  const tools=[['saved','收藏列表'],['route','路线'],['shop','购买清单'],['budget','预算']];
+  const tabs=plan?'<div class="explore-tabs bag-tabs" role="group" aria-label="我的清单">'+tools.map(([v,t])=>'<button data-bag="'+v+'"'+on(state.bag===v)+'>'+t+'</button>').join('')+'</div>':'<div class="explore-tabs">'+choices.map(([v,t])=>'<button data-section="'+v+'"'+on(state.section===v)+'>'+t+'</button>').join('')+'</div>';
   const hallOptions=halls.map(a=>[a.id,a.name]);
   const circleOptions=[['','全部社团馆'],...hallOptions.filter(([id])=>halls.find(a=>a.id===id).category==='circle')];
   const platformOptions=state.platform==='x'?[['','全部账号 · 社团与企业'],['brands','企业账号'],['circles','全部社团馆'],...circleOptions.slice(1)]:circleOptions;
@@ -109,15 +112,15 @@ function head(){
   if(state.section==='tags')controls='<div class="facet-query"><label class="search">'+icon('search')+'<input type="search" aria-label="模糊搜索摊位" placeholder="摊号、作者、IP，或描述剧情和角色" id="tag-keyword" value="'+html(state.query)+'"></label>'+
    '<select data-setting="browseHall" aria-label="筛选场馆">'+options([['','全场'],...hallOptions],state.browseHall)+'</select></div>'+
    '<div class="search-guide" id="query-guide"></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'><span id="menu-hint">有本届商品或品书</span></label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
-  if(plan)controls=planControls(hallOptions);
+  if(plan&&state.bag==='route')controls=planControls(hallOptions);
   if(state.section==='social')controls+='<label class="search within-search">'+icon('search')+'<input type="search" id="within-keyword" aria-label="在当前列表中搜索" placeholder="在当前列表中模糊搜索" value="'+html(state.inside)+'"></label>';
-  filters.innerHTML=tabs+'<div class="browse-controls">'+controls+'</div>';
+  filters.innerHTML=tabs+(controls?'<div class="browse-controls">'+controls+'</div>':'');
   if($('within-keyword'))$('within-keyword').oninput=e=>{state.inside=e.target.value;shown=70;render();results.scrollTop=0};
   if($('facets'))initFacets(state,()=>{shown=70;render();results.scrollTop=0});
   if($('tag-keyword'))$('tag-keyword').oninput=e=>{state.query=e.target.value;shown=70;updateFacets();render();results.scrollTop=0};
   if($('image-only'))$('image-only').onchange=e=>{state.withImage=e.target.checked;updateFacets();render();results.scrollTop=0};
   if($('menu-only'))$('menu-only').onchange=e=>{state.withMenu=e.target.checked;updateFacets();render();results.scrollTop=0};
-  $('storage-note').innerHTML=plan?'<span>清单保存在此浏览器。</span><button data-export>导出</button><button data-import>导入</button><input hidden type="file" id="read-list" accept=".json,application/json">':'';
+  $('storage-note').innerHTML=plan?'<span role="status">清单保存在此浏览器。</span><button data-export>导出</button><button data-import>导入</button><input hidden type="file" id="read-list" accept=".json,application/json">':'';
   if(plan)$('read-list').onchange=importList;
 }
 const examples=['东7 A21','黄发蓝眼睛','白毛猫耳','青梅竹马','女仆 双马尾'];
@@ -210,41 +213,33 @@ function render(){
       (state.withMenu?'没有符合描述的本届商品。取消上方勾选，可查看投稿和过往作品。':'已收录的标题和标签里没有符合全部条件的记录。可减少描述词，或换个说法。'):
       '暂无匹配记录，可调整条件或查看其他分类。')+'</p>':'');
 }
+let clearUndo=()=>{},noticeTimer;
+function announce(text){
+  const status=$('storage-note').querySelector('span');
+  if(!status)return;
+  status.textContent=text;clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>{status.textContent='清单保存在此浏览器。'},3000);
+}
 function renderPlan(){
-  const {start}=routePrefs,opening=openings.get(start);
-  const favs=selected(),done=favs.filter(r=>user.visited[r.key]),trip=planTrip(favs),b=budget();
-  const text='<div class="summary"><b>'+trip.length+' 个待逛 · 已去 '+done.length+' 个</b><small>已选 '+b.n+' 件商品，已知合计 ¥'+fmt(b.sum)+(b.pending?' · 另有 '+b.pending+' 件待核价':'')+'</small></div>';
-  if(!favs.length){
-    results.innerHTML=text+'<div class="empty-guide">'+icon('heart')+'<h3>先收藏想逛的摊位</h3><p>点开社团或企业展位，按爱心加入路线。</p><button class="primary" data-section="tags">按商品找摊位</button></div>';return;
-  }
-  let prev=start;
-  const first=trip[0];
-  const crossing=opening&&first&&((opening.gate==='east')!==first.hall.startsWith('e'));
-  const hint=crossing?'<p class="crossing-note">'+(user.saved[first.key]===2?'优先前往跨区的必去摊位。':'本区没有待逛摊位。')+'入场后按现场指引跨区。</p>':'';
-  const info=opening?'同等优先级下，首站优先选入场区内的摊位。开场路线按待机区位置估算，放行门以现场为准。'+(opening.gate==='east'?'12:00 后请改由西南区入场。':''):'';
-  results.innerHTML=text+hint+'<details class="explain"><summary>路线依据与注意事项</summary><p>必去摊位优先。'+info+'按馆间通道、换层和馆内图上距离逐站选择。热门优先和兼顾模式使用你设置的热度权重。发券及活动时间需另行核对。路线是顺序建议，不含步行分钟数。限行以当天现场为准。</p></details>'+
-    weightsButton()+trip.map((r,i)=>{
-      const transfer=prev!==r.hall?passage(prev,r.hall):null;
-      const segment=transfer?'<details class="leg"><summary>'+icon('nodes')+html(transfer.label)+'</summary><ol>'+transfer.steps.map(t=>'<li>'+html(t)+'</li>').join('')+'</ol><button data-jump-path="'+prev+','+r.hall+'">查看这段通路 '+icon('arrow')+'</button></details>':'';
-      prev=r.hall;
-      const list=Object.values(user.items[r.key]||{});
-      return segment+row(r,i+1,'plan')+
-      '<div class="plan-actions"><button data-priority="'+r.key+'"'+on(user.saved[r.key]===2)+'>'+(user.saved[r.key]===2?'★ 必去':'☆ 设为必去')+'</button>'+
-      '<button data-trail="'+r.hall+'">馆内顺序</button><button data-favorite="'+r.key+'">移出收藏</button></div>'+
-      (list.length?'<div class="pick-list">'+list.map(v=>'<span>'+html(v.title)+'<b>'+(v.price==null?'待核价':'¥'+fmt(v.price))+'</b></span>').join('')+'</div>':'')+
-      (user.notes[r.key]?.text?'<p class="line-note">'+html(user.notes[r.key].text)+'</p>':'')
-    }).join('')+(done.length?'<h3 class="done-title">已去过</h3>'+done.map(r=>row(r,0,'plan')).join(''):'');
+  const list=selected();
+  dlg.dataset.bagView=state.bag;
+  const mode=filters.querySelector('[data-plan-mode]');
+  if(mode)mode.value=routePrefs.mode;
+  results.innerHTML=state.bag==='saved'?favorites(list,row):
+    state.bag==='shop'?purchases():state.bag==='budget'?fundsView():
+    list.length?renderTrip(list,row):emptyFavorites();
 }
 let lastScroll=0,lastShown=70,origin='';
 export function openCatalog(section='hall',props={}){
   if(!ready)return;
   if(section!==state.section||!dlg.open)state.inside='';
+  if(section==='plan')state.bag=props.bag||'route';
   Object.assign(state,props,{section});shown=70;
   if(!dlg.open)dlg.showModal();
   head();render();results.scrollTop=0;
 }
 function exportList(){
-  const data=JSON.stringify({version:1,event:'C109-D3',...user},null,2);
+  const data=JSON.stringify({version:2,event:'C109-D3',...user,route:{...routePrefs}},null,2);
   const blob=new Blob([data],{type:'application/json;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='C109-D3-我的路线.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2500);
@@ -254,19 +249,28 @@ async function importList(e){
   try{
     const data=JSON.parse(await file.text());
     if(data.event!=='C109-D3'||!data.saved||file.size>12000000)throw Error();
-    for(const [key,r] of byKey){
+    for(const key of new Set([...Object.keys(data.saved),...Object.keys(data.notes||{})])){
+      if(!byKey.has(key))continue;
       if(data.saved[key]){
         user.saved[key]=data.saved[key]===2?2:1;
         if(data.visited?.[key])user.visited[key]=true;
         const items=data.items?.[key];
         if(items)for(const [k,v] of Object.entries(items)){
-          if(!/^\d+$/.test(k)||typeof v?.title!=='string'||(v.price!=null&&!Number.isFinite(v.price)))continue;
-          (user.items[key]??={})[k]={title:v.title.slice(0,300),price:v.price};
+          if(!/^\d{1,6}$/.test(k)||typeof v?.title!=='string'||(v.price!=null&&!validYen(v.price)))continue;
+          (user.items[key]??={})[k]={title:v.title.slice(0,300),price:v.price??null,qty:quantity(v),
+            ...(validYen(v.estimate)?{estimate:v.estimate}:{})};
         }
       }
       if(typeof data.notes?.[key]?.text==='string')user.notes[key]={text:data.notes[key].text.slice(0,2000)};
     }
-    persist();$('storage-note').querySelector('span').textContent='已合并有效记录';
+    if(Array.isArray(data.order)&&data.order.length){
+      const keys=data.order.filter(k=>typeof k==='string'&&byKey.has(k)&&data.saved[k]);
+      user.order=orderedStops(selected(),keys.concat(user.order)).map(r=>r.key);
+    }
+    if(data.funds)user.funds={...readFunds(user.funds),...readFunds(data.funds)};
+    if(data.route)setRoutePrefs(data.route.start,data.route.mode);
+    clearUndo();head();persist();announce('已合并有效记录');
+    window.dispatchEvent(new CustomEvent('route-change'));
   }catch{$('storage-note').querySelector('span').textContent='请选择从本站导出的路线 JSON 文件'}
 }
 export function updateCount(){
@@ -307,7 +311,9 @@ export function initDiscover(openRecord,showPath){
   results.addEventListener('error',e=>{
     if(e.target.matches?.('.pick-preview img'))e.target.parentElement.replaceChildren(e.target.parentElement.firstElementChild);
   },true);
-  $('open-bag').onclick=()=>openCatalog('plan');
+  $('open-bag').onclick=()=>openCatalog('plan',{bag:'saved'});
+  clearUndo=setupRouteEditor(results,renderPlan,announce);
+  setupShopping(results,announce);
   window.addEventListener('atlas-change',updateCount);updateCount();
   function showXPage(n){shown=Number(n)*70;render();results.scrollTop=0}
   results.addEventListener('change',e=>{
@@ -320,6 +326,7 @@ export function initDiscover(openRecord,showPath){
     nextBatch();render();results.scrollTop=0;
   };
   function changePlan(start,mode,focus){
+    if(routePrefs.mode!==mode)clearUndo();
     setRoutePrefs(start,mode);
     if(openings.has(start))lastGate=openings.get(start).gate;
     else indoorStart=start;
@@ -344,6 +351,12 @@ export function initDiscover(openRecord,showPath){
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
+    if(d.bag){
+      openCatalog('plan',{bag:d.bag});
+      if(d.shopKey)results.querySelector('[data-shop="'+CSS.escape(d.shopKey)+'"]')?.scrollIntoView({block:'start'});
+      else filters.querySelector('[data-bag="'+d.bag+'"]')?.focus({preventScroll:true});
+      return;
+    }
     if(d.opening)return changePlan(d.opening,routePrefs.mode,'[data-opening="'+d.opening+'"]');
     if(d.arrival){
       dlg.close();if($('interior').open)$('interior').close();

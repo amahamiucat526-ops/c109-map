@@ -358,6 +358,9 @@ function entryPoint(){
   if(spot.has(hash)){ui.food=false;play3D('stop',spot.get(hash));return}
   if(!ready)return;
   if(hash==='plan')openCatalog('plan');
+  else if(hash==='favorites')openCatalog('plan',{bag:'saved'});
+  else if(hash==='shopping')openCatalog('plan',{bag:'shop'});
+  else if(hash==='budget')openCatalog('plan',{bag:'budget'});
   else if(hash==='random')openCatalog('random');
   else if(hash==='weights'){openCatalog('hall');tune('')}
   else if(hash==='rank')openCatalog('hall');

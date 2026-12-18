@@ -31,8 +31,12 @@
   <link rel="stylesheet" href="./boards.css?v=1215d1">
   <link rel="stylesheet" href="./feedback.css?v=1216h1">
   <link rel="stylesheet" href="./print.css?v=1216h1">
+  <link rel="stylesheet" href="./bag.css?v=1218r1">
   <script type="importmap">
     {"imports": {
+      "./shopping.js": "./shopping.js?v=1218r1",
+      "./itinerary.js": "./itinerary.js?v=1218r1",
+      "./route-editor.js": "./route-editor.js?v=1218r1",
       "./book-data.js": "./book-data.js?v=1216q2",
       "./book-terms.js": "./book-terms.js?v=1216q2",
       "./book-search.js": "./book-search.js?v=1216q1",
@@ -48,7 +52,7 @@
       "./social.js": "./social.js?v=1215d1",
       "./three-lib.js": "./three-lib.js?v=1215p1",
       "./wayfinding.js": "./wayfinding.js?v=1215p1",
-      "./directions.js": "./directions.js?v=1215e1",
+      "./directions.js": "./directions.js?v=1218r1",
       "./streetscape.js": "./streetscape.js?v=1215p1",
       "./escalator.js": "./escalator.js?v=1215p1",
       "./food-tents.js": "./food-tents.js?v=1215p1",
@@ -89,16 +93,16 @@
       "./sale-data.js": "./sale-data.js?v=1215p1",
       "./location.js": "./location.js?v=1215p1",
       "./shop-layer.js": "./shop-layer.js?v=1215d1",
-      "./discover.js": "./discover.js?v=1216q2",
-      "./print.js": "./print.js?v=1216a1",
-      "./print-pages.js": "./print-pages.js?v=1216a1",
+      "./discover.js": "./discover.js?v=1218r1",
+      "./print.js": "./print.js?v=1218r1",
+      "./print-pages.js": "./print-pages.js?v=1218r1",
       "./print-map.js": "./print-map.js?v=1216a1",
       "./print-pdf.js": "./print-pdf.js?v=1216a1",
       "./x-avatars.js": "./x-avatars.js?v=1215x2",
       "./x-portraits.js": "./x-portraits.js?v=1215x2",
-      "./profiles.js": "./profiles.js?v=1216q1",
-      "./guide.js": "./guide.js?v=1215k1",
-      "./plan-layers.js": "./plan-layers.js?v=1215k1",
+      "./profiles.js": "./profiles.js?v=1218r1",
+      "./guide.js": "./guide.js?v=1218r1",
+      "./plan-layers.js": "./plan-layers.js?v=1218r1",
       "./interior.js": "./interior.js?v=1216q1",
       "./social-data.js": "./social-data.js?v=1215p1",
       "./heat.js": "./heat.js?v=1215k1",
@@ -108,7 +112,7 @@
       "./facets.js": "./facets.js?v=1216q2"
     }}
   </script>
-  <script type="module" src="./app.js?v=1215k1"></script>
+  <script type="module" src="./app.js?v=1218r1"></script>
   <script type="module" src="./feedback.js?v=1216h1"></script>
 </head>
 <body>
@@ -131,7 +135,7 @@
     <div class="quick">
       <button id="open-search" disabled title="模糊搜索 · Ctrl / ⌘ K" aria-label="模糊搜索"><span data-icon="search"></span><span>搜索</span></button>
       <button id="open-explore" title="浏览和排行"><span data-icon="rank"></span>排行</button>
-      <button id="open-bag" title="收藏与路线"><span data-icon="heart"></span>收藏<span id="fav-count">0</span></button>
+      <button id="open-bag" title="收藏、路线、购买清单和预算"><span data-icon="heart"></span>收藏<span id="fav-count">0</span></button>
       <button type="button" id="home-pdf" aria-label="下载 PDF" title="下载 PDF" aria-haspopup="dialog" aria-controls="print-panel" disabled>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>下载</span>
       </button>

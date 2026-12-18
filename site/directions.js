@@ -1,6 +1,7 @@
 import {diningPins} from './shop-layer.js';
 import {eventFood,eventStops} from './event-food.js';
-import {records,selected,fold} from './guide.js';
+import {records,selected,fold,planTrip,user} from './guide.js';
+import {visitSegments} from './itinerary.js';
 import {frames,placement,facing} from './booth-model.js';
 import {exhibitionFront} from './expo-model.js';
 import {sitePoint} from './architecture.js';
@@ -29,6 +30,25 @@ export function boothGoal(r){
   const face=p.clone(),d=(front?front.D/2:0)+1.52;
   p.x+=d*Math.sin(turn+yaw);p.z+=d*Math.cos(turn+yaw);
   return {name:r.label+' · '+r.name,sub:r.area.name+' · '+(r.enterprise?'4F':'1F'),p,face,radius:front?6:2.6};
+}
+
+function savedGoals(){
+  const saved=selected(),trip=planTrip(saved);
+  const goals=trip.map((r,i)=>{
+    const goal=boothGoal(r);
+    goal.name=String(i+1).padStart(2,'0')+'　'+goal.name;
+    return goal;
+  });
+  for(const {start,visit} of visitSegments(trip)){
+    if(visit>1)goals[start].sub='返回'+goals[start].sub;
+  }
+  // Keep completed stops available for a return trip, outside the numbered route.
+  for(const r of saved)if(user.visited[r.key]){
+    const goal=boothGoal(r);
+    goal.sub='已去 · '+goal.sub;
+    goals.push(goal);
+  }
+  return goals;
 }
 
 export function makeDirections(nav,spots,foot,begin){
@@ -61,7 +81,7 @@ export function makeDirections(nav,spots,foot,begin){
     const val=fold(q.value);
     tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(!val&&tab===i)));
     const items=val?places.filter(d=>d.linked&&fold(d.name+d.sub+(d.tags||"")).includes(val)):
-      tab===0?group.map(i=>places[i]):tab===4?selected().map(boothGoal):places.filter(d=>d.category===tab&&d.linked);
+      tab===0?group.map(i=>places[i]):tab===4?savedGoals():places.filter(d=>d.category===tab&&d.linked);
     if(val){
       const matches=records.filter(r=>r.search.includes(val)||fold(r.area.name+r.label).includes(val));
       const exact=r=>fold(r.label)===val||fold(r.name)===val;

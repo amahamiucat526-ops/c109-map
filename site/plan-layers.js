@@ -3,7 +3,7 @@ import {heatBands,HOT_HEAT,MAX_HEAT} from './scoring.js';
 import {band,heatLayer,heatFocus,hotList} from './heat.js';
 import {$,html,icon,pressed} from './ui.js';
 import {trail} from './aisle-route.js';
-import {planTrip,routePrefs,selected,byKey,byHall,user,cosZones,ready,accent,descriptor,colorForIP,ipName,genreName,genreColor} from './guide.js';
+import {planTrip,visitSegments,selected,byKey,byHall,user,cosZones,ready,accent,descriptor,colorForIP,ipName,genreName,genreColor} from './guide.js';
 
 let heatRange="",showTrail=false,mode='ip',focusIP='',current,rects=[],subset=null,focusKey="";
 const percent=n=>(n*100).toFixed(4)+'%';
@@ -66,13 +66,14 @@ function colorize(){
       picture+(preview?flagshipTile(r):'')+
       (saved?'<i></i>':''));
   }).join('');
-  const trip=showTrail?planTrip(selected(),routePrefs.start,routePrefs.mode):[];
+  const trip=showTrail?planTrip(selected()):[];
+  if(showTrail)updateTrail(trip);
   $('badges').innerHTML=avatars+(showTrail?trail(trip,current.id):'');
   if(mode==='flagship')showPreviews();
   watchTiles();
   if(pictures){$('plan-hint').textContent='点摊位看大图 · 金色边框为本届社团图 · 空白处尚缺图';return}
   if(filtered){$('plan-hint').textContent=visible.length+' 个匹配摊位 · 点选高亮位置查看详情';return}
-  if(showTrail){$('plan-hint').textContent='数字为全程访问顺序 · 虚线仅按摊位空隙推算，现场可能限行';return}
+  if(showTrail){$('plan-hint').textContent='数字为全程序号 · 虚线只连接本馆连续两站，实际通行以现场为准';return}
   if(mode==='plain')$('plan-hint').textContent='原图 · 点选摊位查看资料';
   else if(mode==='flagship')$('plan-hint').textContent='放大查看作品名与展位号 · 代表图仅供识别，现场商品请看展位详情';
   else $('plan-hint').textContent=mode==='heat'?'热度满分 '+MAX_HEAT+' · 放大可显示更多分数':'深色为关联 IP · 浅色为题材 · 火焰为 '+HOT_HEAT+' 分及以上';
@@ -140,7 +141,6 @@ export function setupLayer(a,route=false,view='',scope=null){
   $('interior').classList.toggle('has-layers',!!visible);
   if(!visible){$('interior').classList.remove('filtered-view');return}
   controls();
-  updateTrail();
   for(const node of $('regions').querySelectorAll('rect[data-key]')){
     const key=node.dataset.key;
     const r=byKey.get(key)||byKey.get(key+'a');
@@ -152,18 +152,22 @@ export function setupLayer(a,route=false,view='',scope=null){
 window.addEventListener('local-pictures-ready',()=>{if(mode==='pictures')colorize()});
 window.addEventListener('atlas-change',colorize);
 
-function updateTrail(){
-  if(showTrail){
-    const trip=planTrip(selected(),routePrefs.start,routePrefs.mode);
-    $('legend-detail').innerHTML='<p><b>我的馆内顺序</b> · 数字为全程序号。虚线按摊位间隙推算，未考虑临时封路。请遵守现场指引。</p>'+
-      trip.map((r,i)=>r.hall===current.id?'<button class="sequence" data-record="'+r.key+'">'+(i+1)+'　'+html(r.label)+' · '+html(r.name)+'</button>':'').join('')+'<button data-section="plan">返回我的路线 '+icon('arrow')+'</button>';
-  }
+function updateTrail(trip){
+  const visits=visitSegments(trip).filter(s=>s.hall===current.id);
+  const list=visits.map(({start,end,visit})=>{
+    const previous=trip[start-1],next=trip[end];
+    const heading=visits.length>1?'<p><b>第 '+visit+' 次到访</b>'+(previous?' · 从'+html(previous.area.name)+'过来':'')+'</p>':'';
+    const stops=trip.slice(start,end).map((r,i)=>'<button class="sequence" data-record="'+r.key+'">'+(start+i+1)+'　'+html(r.label)+' · '+html(r.name)+'</button>').join('');
+    const onward=next?'<button class="sequence" data-trail="'+next.hall+'">'+icon('arrow')+'下一站 '+(end+1)+' · '+html(next.area.name)+' '+html(next.label)+'</button>':'';
+    return heading+stops+onward;
+  }).join('');
+  $('legend-detail').innerHTML='<p><b>我的馆内顺序</b> · '+(visits.length?'按全程编号前进，虚线仅供参考。':'本馆没有待逛摊位。')+'</p>'+
+    list+'<button data-section="plan">返回我的路线 '+icon('arrow')+'</button>';
 }
 window.addEventListener('route-change',()=>{
-  if(showTrail&&$('interior').open){updateTrail();colorize()}
+  if(showTrail&&$('interior').open)colorize();
 });
 window.addEventListener('heat-change',()=>{
   if(!$('interior').open)return;
-  updateTrail();
   colorize();
 });

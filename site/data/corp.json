@@ -128,15 +128,121 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=16",
       "https://zonbies.jp/",
-      "https://shop.zonbies.net/"
+      "https://shop.zonbies.net/",
+      "https://x.com/zonbiesofficial/status/2132688122450440592"
     ],
     "social": [
       "https://x.com/zonbiesofficial/"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 16,
-    "items": []
+    "items": [
+      {
+        "name": "20cm ぬいぐるみ",
+        "price": 2000,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "ぬいぐるみマスコット",
+        "price": 1000,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "クリアポーチ",
+        "price": 300,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "ミニポーチ",
+        "price": 400,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "カバー付きA5ノート",
+        "price": 300,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "マスキングテープ",
+        "price": 100,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "ダイカットふせん",
+        "price": 200,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "ミニトートバッグ",
+        "price": 800,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "ミニメモパッド",
+        "price": 300,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "ヘアゴム（2個セット）",
+        "price": 500,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "ヘアクリップ（2個セット）",
+        "price": 500,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "ラバーマスコットキーホルダー",
+        "price": 500,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "Tシャツ S/M/L",
+        "price": 4000,
+        "url": "https://x.com/zonbiesofficial/status/2132688122450440592",
+        "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      }
+    ]
   },
   "122": {
     "name": "日本ファルコム創立45周年展 supported by BBSHOP",
@@ -2025,16 +2131,106 @@
       "https://x.com/AKEndfieldJP",
       "https://www.youtube.com/@arknightsendfieldJP",
       "https://plus.yostar.co.jp/goods_c109/",
-      "https://x.com/AKEndfieldJP/status/2124118019731505306"
+      "https://x.com/AKEndfieldJP/status/2124118019731505306",
+      "https://x.com/GLStore_JP/status/2124125682078990446"
     ],
     "social": [
       "https://x.com/AKEndfieldJP",
       "https://www.youtube.com/@arknightsendfieldJP"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 18,
-    "items": [],
+    "items": [
+      {
+        "name": "明日方舟 终末地 B2タペストリー",
+        "price": 3300,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "明日方舟 终末地 アクリルスタンド",
+        "price": 2200,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "明日方舟 终末地 ちびキャラアクリルスタンド",
+        "price": 1650,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "明日方舟 终末地 キラキラ缶バッジ · 单品",
+        "price": 660,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "明日方舟 终末地 キラキラ缶バッジ · 整套",
+        "price": 5280,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "明日方舟 终末地 サークル参加！アクリルキーホルダー · 单品",
+        "price": 1100,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "明日方舟 终末地 サークル参加！アクリルキーホルダー · 整套",
+        "price": 8800,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "明日方舟 终末地 リストバンド",
+        "price": 1100,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "明日方舟 终末地 イベント参加勲章",
+        "price": 1650,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "明日方舟 终末地 アクリルヘアクリップセット",
+        "price": 1100,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "明日方舟 终末地 なかよし団子ぬいストラップ",
+        "price": 2500,
+        "url": "https://x.com/GLStore_JP/status/2124125682078990446",
+        "image": "https://pbs.twimg.com/media/HXjGzAibwAAcDE6.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-11-21"
+      }
+    ],
     "notices": [
       {
         "type": "notice",
@@ -2563,15 +2759,953 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=19",
-      "https://www.p-animestore.com/"
+      "https://www.p-animestore.com/",
+      "https://x.com/p_animestore/status/2133396787092427005"
     ],
     "social": [
       "https://twitter.com/p_animestore"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 19,
-    "items": []
+    "items": [
+      {
+        "name": "薬屋のひとりごと ラバーバンドセット",
+        "price": 2000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "薬屋のひとりごと 緑青館の豆皿",
+        "price": 1400,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "薬屋のひとりごと タペストリー",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "薬屋のひとりごと フレームアクリルスタンド",
+        "price": 1800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "薬屋のひとりごと トレーディングイニシャルキーホルダー · 随机",
+        "price": 800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "薬屋のひとりごと トレーディングイニシャルキーホルダー · 整套",
+        "price": 12000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "薬屋のひとりごと アクリル小物入れ Vol.2",
+        "price": 1500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "薬屋のひとりごと クリアしおりセット Vol.2",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "薬屋のひとりごと ミニ熊手キーホルダー",
+        "price": 2000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "劇場版 薬屋のひとりごと ミニキャンバス",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "劇場版 薬屋のひとりごと アクリルブロックキーホルダー",
+        "price": 1400,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "劇場版 薬屋のひとりごと タペストリー",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "劇場版 薬屋のひとりごと フレームアクリルスタンド",
+        "price": 1800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "劇場版 薬屋のひとりごと トレーディングキラキラステッカー · 随机",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "劇場版 薬屋のひとりごと トレーディングキラキラステッカー · 整套",
+        "price": 7200,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "劇場版 薬屋のひとりごと アクリル小物入れ",
+        "price": 1500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "劇場版 薬屋のひとりごと メダル型ミラーキーホルダー",
+        "price": 2300,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "劇場版 薬屋のひとりごと 宝物入れ",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "劇場版 薬屋のひとりごと パラコードハンドストラップ",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "鬼滅の刃 場面写クリアファイル 無限城編 Vol.2",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "鬼滅の刃 ミニブロマイド 無限城編 Vol.2 · 随机",
+        "price": 500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "鬼滅の刃 ミニブロマイド 無限城編 Vol.2 · 整套",
+        "price": 6000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "鬼滅の刃 ミニプレートスタンド 無限城編 Vol.2 · 随机",
+        "price": 800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "鬼滅の刃 ミニプレートスタンド 無限城編 Vol.2 · 整套",
+        "price": 11200,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "鬼滅の刃 アクリルブロック",
+        "price": 1000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "鬼滅の刃 タペストリー",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 クリアファイル 鬼國隊ビジュアル",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 アクリルスタンド",
+        "price": 2000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 鬼國隊 ピンズ",
+        "price": 2000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 トレーディングミニブロマイド Vol.3 · 随机",
+        "price": 500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 トレーディングミニブロマイド Vol.3 · 整套",
+        "price": 2500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 トレーディング缶バッジ Vol.3 · 随机",
+        "price": 700,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 トレーディング缶バッジ Vol.3 · 整套",
+        "price": 7000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 等々力颯 イメージピアス",
+        "price": 2700,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 等々力颯 ピアス風チャーム",
+        "price": 2200,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 ロックグラス",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 Tシャツ",
+        "price": 4500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 前髪クリップ",
+        "price": 700,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 アイマスク",
+        "price": 1800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 トレーディングイニシャルキーホルダー Vol.2 · 随机",
+        "price": 900,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 トレーディングイニシャルキーホルダー Vol.2 · 整套",
+        "price": 9000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "桃源暗鬼 熊手キーホルダー",
+        "price": 2200,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが 紋章刺繍バッジ",
+        "price": 1600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが クリアファイル 描き下ろし",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが アクリルスタンド 描き下ろし",
+        "price": 1800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが チェンジングマグカップ",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが トレーディングブロマイド · 随机",
+        "price": 200,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが トレーディングブロマイド · 整套",
+        "price": 1200,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが トレーディングクリアカード · 随机",
+        "price": 700,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが トレーディングクリアカード · 整套",
+        "price": 4200,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが クリアファイル ミニキャラ",
+        "price": 500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが ステッカーセット",
+        "price": 700,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが トレーディング缶バッジ · 随机",
+        "price": 500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが トレーディング缶バッジ · 整套",
+        "price": 4000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが トレーディングミニアクリルスタンド · 随机",
+        "price": 700,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ふつつかな悪女ではございますが トレーディングミニアクリルスタンド · 整套",
+        "price": 5600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRSyxagAAuyo7.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ CHEERアクリルスタンド",
+        "price": 1600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ CHEERステッカーセット",
+        "price": 1500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ ショットグラスセット",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ クリアファイル CHEERver.",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ FUSHIふわふわおかおポーチ",
+        "price": 3500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ トレーディングFANfanキーホルダー · 随机",
+        "price": 900,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ トレーディングFANfanキーホルダー · 整套",
+        "price": 5400,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ トレーディングミニブロマイド · 随机",
+        "price": 400,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ トレーディングミニブロマイド · 整套",
+        "price": 4400,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ ぬいぐるみ",
+        "price": 3900,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ マルチポケットトート",
+        "price": 3300,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ ミニペンライトキーホルダー",
+        "price": 2000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "超かぐや姫！ 超ビッグアクリルスタンド",
+        "price": 5300,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ホタルの嫁入り クリアファイル",
+        "price": 500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ホタルの嫁入り フレームアクリルスタンド",
+        "price": 1800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ホタルの嫁入り アクリルブロック",
+        "price": 1500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "ホタルの嫁入り メタルしおり",
+        "price": 2200,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "THE RIBBON HERO クリアファイル",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "THE RIBBON HERO タペストリー",
+        "price": 3500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "THE RIBBON HERO アクリルブロック",
+        "price": 1800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "THE RIBBON HERO ロックグラス",
+        "price": 2500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "THE RIBBON HERO トレーディングアクリルカード · 随机",
+        "price": 800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "THE RIBBON HERO トレーディングアクリルカード · 整套",
+        "price": 4800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "THE RIBBON HERO リボン付きトートバッグ",
+        "price": 3800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "THE RIBBON HERO トレーディング場面写ミニブロマイド · 随机",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "THE RIBBON HERO トレーディング場面写ミニブロマイド · 整套",
+        "price": 4800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "日本三國 クリアファイル",
+        "price": 500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "日本三國 ブックカバー",
+        "price": 1800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "日本三國 トートバッグ",
+        "price": 2000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "日本三國 ステンレスサーモタンブラー",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "日本三國 アクリルブロック",
+        "price": 2000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "きみが死ぬまで恋をしたい 出席番号キーホルダー",
+        "price": 1200,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "きみが死ぬまで恋をしたい アクリルブロック",
+        "price": 1500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "きみが死ぬまで恋をしたい タペストリー（B2）",
+        "price": 3500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "きみが死ぬまで恋をしたい ジオラマアクリルスタンド",
+        "price": 2600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ 熊手キーホルダー 無名",
+        "price": 2000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ クリアファイル 10周年Ver.",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ クリアファイル",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ アクリルプレート",
+        "price": 2000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ クリアファイル 描きおろし",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ タペストリー 描きおろし",
+        "price": 4000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ Tシャツ 描きおろし",
+        "price": 5000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ ブックマーカー",
+        "price": 3000,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ 豆皿",
+        "price": 1600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ チェンジングマグカップ",
+        "price": 2500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "甲鉄城のカバネリ ブックカバー",
+        "price": 1800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ クリアファイル 描きおろし",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ アクリルプレート",
+        "price": 1800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ アクリルスタンド",
+        "price": 1800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ ステッカーセット",
+        "price": 800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ トレーディング缶バッジ · 随机",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ トレーディング缶バッジ · 整套",
+        "price": 3600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ トレーディングアクリルカード · 随机",
+        "price": 800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ トレーディングアクリルカード · 整套",
+        "price": 4800,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ 三角帽子マグカップ",
+        "price": 3500,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ クリアファイル ミニキャラ",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ ぷっくりシール",
+        "price": 1200,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ トレーディングミニアクリルスタンド · 随机",
+        "price": 700,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ トレーディングミニアクリルスタンド · 整套",
+        "price": 4900,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ フデムシ キラキラダイカットステッカー",
+        "price": 700,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "とんがり帽子のアトリエ 場面写クリアファイル",
+        "price": 600,
+        "url": "https://x.com/p_animestore/status/2133396787092427005",
+        "image": "https://pbs.twimg.com/media/HZtRVGBbMAAJnZy.jpg?name=orig",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-17"
+      }
+    ]
   },
   "1174": {
     "name": "ツインエンジン",
@@ -2587,13 +3721,41 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=19",
       "https://twinengine.jp/news/21588",
-      "https://twinengine.jp/"
+      "https://twinengine.jp/",
+      "https://x.com/Twin_engine/status/2132309633704599816",
+      "https://x.com/Twin_engine/status/2132309705917882600",
+      "https://x.com/Twin_engine/status/2133396981259399535"
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 19,
-    "items": []
+    "items": [
+      {
+        "name": "超かぐや姫！原案アクリルスタンド 第2弾（3种）",
+        "price": 1780,
+        "url": "https://x.com/Twin_engine/status/2132309633704599816",
+        "image": "https://pbs.twimg.com/media/HZd8T1VbkAA5pyq.png",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "超かぐや姫！Tシャツ かぐやの注意書きver.",
+        "price": 4400,
+        "url": "https://x.com/Twin_engine/status/2132309705917882600",
+        "image": "https://pbs.twimg.com/media/HZd8YENa0AAbTWt.png",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "THE RIBBON HERO リボンヒーロー お疲れ様本",
+        "price": 3000,
+        "url": "https://x.com/Twin_engine/status/2133396981259399535",
+        "image": "https://pbs.twimg.com/media/HZtZP0SaMAA4cnP.jpg",
+        "detail": "望月けい绘制封面，收录制作团队插画和寄语",
+        "date": "2026-12-17"
+      }
+    ]
   },
   "1221": {
     "name": "神姫PROJECT",
@@ -3803,15 +4965,241 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=24",
-      "https://www.kogado.com/sw/"
+      "https://www.kogado.com/sw/",
+      "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm"
     ],
     "social": [
       "https://twitter.com/KOGADO_STUDIO"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 24,
-    "items": []
+    "items": [
+      {
+        "name": "ナノカのパン缶 ブルーベリー味",
+        "price": 900,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/k01.png",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "ネオスフィア：レガシー アクリル色紙",
+        "price": 2200,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/k02.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "ネオスフィア：レガシー ICカードステッカー6種セット",
+        "price": 1800,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/k03.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "蒼い空のネオスフィア オリジナル・キャラスタンド パナビア",
+        "price": 1500,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/k04.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "シンフォニック＝レイン パン缶20周年ver. オレンジ味",
+        "price": 900,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/k05.png",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "One-inch Tactics 木製コースター",
+        "price": 1000,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/k06.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "Sugar Lies アクリル色紙",
+        "price": 2200,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/k07.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "シンフォニック＝レイン 限定版 【Switch】",
+        "price": 7400,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/kizon/kp01.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "シンフォニック=レイン 20周年 メモリアル・オルゴール【復刻】",
+        "price": 15000,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/kizon/kp02.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "One-inch Tactics Switch版/Steam版",
+        "price": 2500,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/kizon/kp03.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "トリスティア トレーディング #ゆる～くた アクリルキーホルダー（全5種）",
+        "price": 700,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/kizon/kp04.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "蒼い空のネオスフィア オリジナル・キャラスタンド（5種）",
+        "price": 1500,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/kizon/kp05.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "蒼い空のネオスフィア B2タペストリー（Prelude / Poster Art）",
+        "price": 4000,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/kizon/kp06_01.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "空の軌跡 the 2nd トレーディング 缶バッジ 3D Ver.（全17種）",
+        "price": 400,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/f01.png",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "空の軌跡 the 2nd パン缶 チョコレート味",
+        "price": 900,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/f02_2nd.png",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "英雄伝説 空の軌跡 SC パン缶 抹茶味",
+        "price": 900,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/f02_sc.png",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "亰都ザナドゥ カード型アクリルスタンド（5種）",
+        "price": 1200,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/f03.png",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "軌跡シリーズ お正月イラスト アクリル色紙",
+        "price": 2200,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/f04.png",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "お膝にみっしぃブランケット",
+        "price": 4500,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/new/f05.png",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "空の軌跡 the 2nd ステンドグラス風アクリルキーホルダー第１弾（全10種）",
+        "price": 700,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/kizon/fp01_01.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "空の軌跡 the 2nd ステンドグラス風アクリルキーホルダー第２弾（全10種）",
+        "price": 700,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/kizon/fp01_02.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "空の軌跡 the 2nd アクリルダイカットスマホスタンド（5種）",
+        "price": 1500,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/kizon/fp02.jpg",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "ZEMURIA GRAND ODYSSEY",
+        "price": 3000,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/itaku/falcom01.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "空の軌跡 the 1st オリジナルサウンドトラック【通常版】",
+        "price": 3000,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/itaku/falcom02.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "Falcom アクースティックス 3",
+        "price": 3000,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/itaku/falcom03.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "亰都ザナドゥ オリジナルサウンドトラック",
+        "price": 3000,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/itaku/falcom04.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "軌跡20th マウスパッド 閃の軌跡/空の軌跡3rd",
+        "price": 1600,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/itaku/falcom05_01.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "軌跡20th アクスタ リィン/クロウ/ルーファス＆ラピス",
+        "price": 1300,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/itaku/falcom06_01.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "「界の軌跡」アクスタ ヴァン/アニエス/エレイン/リィン/アルティナ/クロウ/フィー",
+        "price": 1300,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/itaku/falcom07_01.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "「身喰らう蛇」アクスタ レオンハルト(フルVer.)/シメオン(フルVer.)/クルーガー(フルVer.)/ヨシュア(フルVer.)/レン(フルVer.)",
+        "price": 1300,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/itaku/falcom08_01.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "空の軌跡 the 2nd 卓上カレンダー2027",
+        "price": 1800,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/itaku/falcom09.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "Falcoｍオリジナル和風絵馬 イース/空の軌跡/閃の軌跡",
+        "price": 900,
+        "url": "https://www.kogado.com/sw/contents/hotnews/26winter_c109_ver1.2.htm",
+        "image": "https://www.kogado.com/sw/contents/hotnews/img/26winter_c109/itaku/falcom10_01.webp",
+        "detail": "C109 会场价，含税"
+      }
+    ]
   },
   "1422": {
     "name": "アイマリンプロジェクト＋＋ by SANYO",
@@ -3877,16 +5265,26 @@
       "https://x.com/iMarine_Project/status/2129863495089037498",
       "https://akihabara-bc.jp/comiket-stage-guide/",
       "https://x.com/ayunochan_/status/2130965847439299009",
-      "https://www.sanyobussan.co.jp/fan/seagirls/index.html"
+      "https://www.sanyobussan.co.jp/fan/seagirls/index.html",
+      "https://x.com/iMarine_Project/status/2129863505847504972"
     ],
     "social": [
       "https://x.com/iMarine_Project",
       "https://www.youtube.com/@imarine_project"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 25,
-    "items": [],
+    "items": [
+      {
+        "name": "SEAガールズ 2027卓上カレンダー",
+        "price": 2000,
+        "url": "https://x.com/iMarine_Project/status/2129863505847504972",
+        "image": "https://pbs.twimg.com/media/HY7LkeqbgAAUUCC.jpg",
+        "detail": "2027 年台历，限量 500 册",
+        "date": "2026-12-07"
+      }
+    ],
     "notices": [
       {
         "type": "notice",
@@ -4518,13 +5916,87 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=26",
-      "https://chronua.com/"
+      "https://chronua.com/",
+      "https://x.com/chronua/status/2130845706680410438"
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 26,
-    "items": []
+    "items": [
+      {
+        "name": "Re:ステージ！ 10th Anniversary LIVE!! -Remembers- B2ポスター",
+        "price": 1100,
+        "url": "https://x.com/chronua/status/2130845706680410438",
+        "image": "",
+        "detail": "C109 先行销售",
+        "date": "2026-12-10"
+      },
+      {
+        "name": "Re:ステージ！立体シール",
+        "price": 1300,
+        "url": "https://x.com/chronua/status/2130845706680410438",
+        "image": "https://pbs.twimg.com/media/HZFSwgGbgAAS0hQ.jpg",
+        "detail": "C109 特价",
+        "date": "2026-12-10"
+      },
+      {
+        "name": "PRISM☆FESTA!! vol.1 -Resistance- Blu-ray",
+        "price": 12100,
+        "url": "https://x.com/chronua/status/2130845706680410438",
+        "image": "https://pbs.twimg.com/media/HZFSwgGbgAAS0hQ.jpg",
+        "detail": "C109 特价",
+        "date": "2026-12-10"
+      },
+      {
+        "name": "CD Re:frain",
+        "price": 4100,
+        "url": "https://x.com/chronua/status/2130845706680410438",
+        "image": "https://pbs.twimg.com/media/HZFSwgGbgAAS0hQ.jpg",
+        "detail": "C109 特价",
+        "date": "2026-12-10"
+      },
+      {
+        "name": "CD 青春アバンダンス",
+        "price": 2200,
+        "url": "https://x.com/chronua/status/2130845706680410438",
+        "image": "https://pbs.twimg.com/media/HZFSwgGbgAAS0hQ.jpg",
+        "detail": "C109 特价",
+        "date": "2026-12-10"
+      },
+      {
+        "name": "CD カラリコロリ",
+        "price": 2200,
+        "url": "https://x.com/chronua/status/2130845706680410438",
+        "image": "https://pbs.twimg.com/media/HZFSwgGbgAAS0hQ.jpg",
+        "detail": "C109 特价",
+        "date": "2026-12-10"
+      },
+      {
+        "name": "CD No Rock, No Life",
+        "price": 1800,
+        "url": "https://x.com/chronua/status/2130845706680410438",
+        "image": "https://pbs.twimg.com/media/HZFSwgGbgAAS0hQ.jpg",
+        "detail": "C109 特价",
+        "date": "2026-12-10"
+      },
+      {
+        "name": "CD アイシング・ドリーム",
+        "price": 1800,
+        "url": "https://x.com/chronua/status/2130845706680410438",
+        "image": "https://pbs.twimg.com/media/HZFSwgGbgAAS0hQ.jpg",
+        "detail": "C109 特价",
+        "date": "2026-12-10"
+      },
+      {
+        "name": "CD オンステージ！",
+        "price": 1800,
+        "url": "https://x.com/chronua/status/2130845706680410438",
+        "image": "https://pbs.twimg.com/media/HZFSwgGbgAAS0hQ.jpg",
+        "detail": "C109 特价",
+        "date": "2026-12-10"
+      }
+    ]
   },
   "1914": {
     "name": "Chillweeb",
@@ -4541,16 +6013,51 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=26",
       "https://weebing.net/",
       "https://x.com/chillweeb_tokyo",
-      "https://www.instagram.com/chillweeb_harajuku"
+      "https://www.instagram.com/chillweeb_harajuku",
+      "https://x.com/chillweeb_tokyo/status/2132309608983380477",
+      "https://x.com/chillweeb_tokyo/status/2133034402615595237"
     ],
     "social": [
       "https://x.com/chillweeb_tokyo",
       "https://www.instagram.com/chillweeb_harajuku"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 26,
-    "items": []
+    "items": [
+      {
+        "name": "とらドラ！原作版 TPT Tシャツ",
+        "price": 12650,
+        "url": "https://x.com/chillweeb_tokyo/status/2132309608983380477",
+        "image": "https://pbs.twimg.com/media/HZbtwwNa8AEUqjy.jpg",
+        "detail": "白色，M / L / XL",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "とらドラ！漫画版 Friends Tシャツ",
+        "price": 12650,
+        "url": "https://x.com/chillweeb_tokyo/status/2132309608983380477",
+        "image": "https://pbs.twimg.com/media/HZbtwwNa8AAh3-9.jpg",
+        "detail": "炭黑色，M / L / XL",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "Angel Beats! GDM BEST ALBUM Tシャツ",
+        "price": 12650,
+        "url": "https://x.com/chillweeb_tokyo/status/2133034402615595237",
+        "image": "https://pbs.twimg.com/media/HZfeBrMakAA3suw.jpg",
+        "detail": "黑色，M / L / XL",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "Angel Beats! Angel ジップパーカー",
+        "price": 22000,
+        "url": "https://x.com/chillweeb_tokyo/status/2133034402615595237",
+        "image": "https://pbs.twimg.com/media/HZfeBrOaQAAMPll.jpg",
+        "detail": "黑色，M / L / XL",
+        "date": "2026-12-16"
+      }
+    ]
   },
   "1921": {
     "name": "株式会社日創クリエイティブ",
@@ -4611,13 +6118,74 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=27",
-      "https://www.gonzo.co.jp/"
+      "https://www.gonzo.co.jp/",
+      "https://x.com/GONZO30th/status/2132747495155564783",
+      "https://x.com/GONZO30th/status/2129848388263019005",
+      "https://x.com/GONZO30th/status/2130210788564419011",
+      "https://x.com/GONZO30th/status/2130573163746480610"
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 27,
-    "items": []
+    "items": [
+      {
+        "name": "フルメタル・パニック！ 宗介＆ガウルン 複製原画",
+        "price": 5000,
+        "url": "https://x.com/GONZO30th/status/2132747495155564783",
+        "image": "https://pbs.twimg.com/media/HZOYPnGbkAAJQgD.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "フルメタル・パニック！ かなめ＆テッサ アクリルスタンド",
+        "price": 3000,
+        "url": "https://x.com/GONZO30th/status/2132747495155564783",
+        "image": "https://pbs.twimg.com/media/HZOYNZVbsAAbR_e.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "フルメタル・パニック！ ミスリルマーク キーホルダー",
+        "price": 2000,
+        "url": "https://x.com/GONZO30th/status/2132747495155564783",
+        "image": "https://pbs.twimg.com/media/HZOYOjvb0AAJITo.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-15"
+      },
+      {
+        "name": "蒼の彼方のフォーリズム EDCDジャケット 複製原画",
+        "price": 5000,
+        "url": "https://x.com/GONZO30th/status/2129848388263019005",
+        "image": "https://pbs.twimg.com/media/HYasntRbAAAv43T.png",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-07"
+      },
+      {
+        "name": "蒼の彼方のフォーリズム 最終回レイアウト 複製原画",
+        "price": 5000,
+        "url": "https://x.com/GONZO30th/status/2129848388263019005",
+        "image": "https://pbs.twimg.com/media/HYaspaKaUAAfi_X.png",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-07"
+      },
+      {
+        "name": "ロザリオとバンパイア OSTジャケット 複製原画",
+        "price": 5000,
+        "url": "https://x.com/GONZO30th/status/2130210788564419011",
+        "image": "",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-08"
+      },
+      {
+        "name": "ヴァンドレッド 複製原画",
+        "price": 5000,
+        "url": "https://x.com/GONZO30th/status/2130573163746480610",
+        "image": "https://pbs.twimg.com/media/HY-8zefbAAATUze.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-09"
+      }
+    ]
   },
   "1931": {
     "name": "アニメスタイル",
@@ -4671,7 +6239,7 @@
     "image": "",
     "imageType": "",
     "offerings": [
-      "海报架、展陈设备和铝制散热底座"
+      "第三日仅展示海报架、展陈设备和散热底座，当天不售卖。"
     ],
     "prices": [],
     "experiences": [
@@ -4682,13 +6250,22 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=27",
       "https://www.marudai-corp.com/",
       "https://www.marudai.shop/",
-      "https://www.sunokotan.com/"
+      "https://www.sunokotan.com/",
+      "https://x.com/marudai_main/status/2132418671612186990"
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 27,
-    "items": []
+    "items": [],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "12 月 31 日仅展示，不销售。",
+        "url": "https://x.com/marudai_main/status/2132418671612186990",
+        "source": "X 原帖"
+      }
+    ]
   },
   "1941": {
     "name": "デジタル熊野筆",
@@ -4726,15 +6303,25 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=28",
       "https://gp-inc.biz/items/hitster-anison/",
       "https://gp-inc.biz/items/hitstar/",
-      "https://gp-inc.biz/"
+      "https://gp-inc.biz/",
+      "https://x.com/gpinc_jp/status/2133414451072446837"
     ],
     "social": [
       "https://x.com/gpinc_jp"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 28,
-    "items": []
+    "items": [
+      {
+        "name": "HITSTER（ヒットスター）アニソン",
+        "price": null,
+        "url": "https://x.com/gpinc_jp/status/2133414451072446837",
+        "image": "https://pbs.twimg.com/media/HZtn-srasAAcQkc.jpg",
+        "detail": "展商确认现场销售，未公布会场价",
+        "date": "2026-12-17"
+      }
+    ]
   },
   "1943": {
     "name": "ねこのて推し活部",
@@ -5020,15 +6607,234 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=28",
-      "https://www.aniplex.co.jp/"
+      "https://www.aniplex.co.jp/",
+      "https://www.aniplex.co.jp/comike/no109/"
     ],
     "social": [
       "https://x.com/aniplex_info"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 28,
-    "items": []
+    "items": [
+      {
+        "name": "上伊那ぼたん、酔へる姿は百合の花 アクリルスタンド（全6種）",
+        "price": 1500,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12952_main",
+        "detail": "含税会场价，每人限购每款3件"
+      },
+      {
+        "name": "上伊那ぼたん、酔へる姿は百合の花 ランダムグラスマーカーチャーム（全6種） · 单品",
+        "price": 700,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12951_main",
+        "detail": "含税会场价，每人限购单品12件或整盒2件"
+      },
+      {
+        "name": "上伊那ぼたん、酔へる姿は百合の花 ランダムグラスマーカーチャーム（全6種） · 整盒",
+        "price": 4200,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12951_main",
+        "detail": "含税会场价，每人限购单品12件或整盒2件"
+      },
+      {
+        "name": "上伊那ぼたん、酔へる姿は百合の花 デスクラバーマット",
+        "price": 3300,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12950_main",
+        "detail": "含税会场价，每人限购3件"
+      },
+      {
+        "name": "生徒会にも穴はある! オープニング場面写 アクリルスタンド（全6種）",
+        "price": 1200,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12949_main",
+        "detail": "含税会场价，每人限购每款3件"
+      },
+      {
+        "name": "生徒会にも穴はある! オープニング場面写 ランダム缶バッジ（全6種）",
+        "price": 500,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12948_main",
+        "detail": "含税会场价，每人限购10件"
+      },
+      {
+        "name": "生徒会にも穴はある! エンディング場面写 アクリルスタンド（全10種）",
+        "price": 1200,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12947_main",
+        "detail": "含税会场价，每人限购每款3件"
+      },
+      {
+        "name": "生徒会にも穴はある! エンディング場面写 ランダム缶バッジ（全10種）",
+        "price": 500,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12946_main",
+        "detail": "含税会场价，每人限购10件"
+      },
+      {
+        "name": "生徒会にも穴はある! ミニクッション（全6種）",
+        "price": 3300,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12945_main",
+        "detail": "含税会场价，每人限购每款3件"
+      },
+      {
+        "name": "生徒会にも穴はある! ランダム規制解除レイヤーアクリルチャーム（全5種）",
+        "price": 900,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12944_main",
+        "detail": "含税会场价，每人限购10件"
+      },
+      {
+        "name": "ビルディバイド -ブライト- プレミアムブースターパック Fate/Grand Order サマーイベントスペシャル · 单品",
+        "price": 550,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12943_main",
+        "detail": "含税会场价"
+      },
+      {
+        "name": "ビルディバイド -ブライト- プレミアムブースターパック Fate/Grand Order サマーイベントスペシャル · 整盒",
+        "price": 5500,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12943_main",
+        "detail": "含税会场价"
+      },
+      {
+        "name": "ビルディバイド -ブライト- ブースターパック TVアニメ『上伊那ぼたん、酔へる姿は百合の花』 · 单品",
+        "price": 400,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12942_main",
+        "detail": "含税会场价"
+      },
+      {
+        "name": "ビルディバイド -ブライト- ブースターパック TVアニメ『上伊那ぼたん、酔へる姿は百合の花』 · 整盒",
+        "price": 6400,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12942_main",
+        "detail": "含税会场价"
+      },
+      {
+        "name": "ビルディバイド -ブライト- プレミアムブースターパック 『劇場版 魔法少女まどか☆マギカ〈ワルプルギスの廻天〉』 · 单品",
+        "price": 550,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12941_main",
+        "detail": "含税会场价"
+      },
+      {
+        "name": "ビルディバイド -ブライト- プレミアムブースターパック 『劇場版 魔法少女まどか☆マギカ〈ワルプルギスの廻天〉』 · 整盒",
+        "price": 5500,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12941_main",
+        "detail": "含税会场价"
+      },
+      {
+        "name": "魔法少女まどか☆マギカ Magia Exedra メタリッククリアファイル（全2種）",
+        "price": 600,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12940_main",
+        "detail": "含税会场价，每人限购每款3件"
+      },
+      {
+        "name": "魔法少女まどか☆マギカ Magia Exedra 箔押しビッグクリアカードセット",
+        "price": 1000,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12939_main",
+        "detail": "含税会场价，每人限购3件"
+      },
+      {
+        "name": "魔法少女まどか☆マギカ Magia Exedra B2タペストリー（全2種）",
+        "price": 3000,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12938_main",
+        "detail": "含税会场价，每人限购每款3件"
+      },
+      {
+        "name": "魔法少女まどか☆マギカ Magia Exedra アクリルチャーム（全4種）",
+        "price": 800,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12937_main",
+        "detail": "含税会场价，每人限购每款3件"
+      },
+      {
+        "name": "魔法少女まどか☆マギカ Magia Exedra ステッカーセット",
+        "price": 1200,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12936_main",
+        "detail": "含税会场价，每人限购3件"
+      },
+      {
+        "name": "魔法少女まどか☆マギカ Magia Exedra デビルほむらTシャツ",
+        "price": 3800,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12935_main",
+        "detail": "含税会场价，每人限购每款3件"
+      },
+      {
+        "name": "魔法少女まどか☆マギカ〈ワルプルギスの廻天〉 開運！ランダムお守り風カード（全12種） · 单品",
+        "price": 400,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12934_main",
+        "detail": "含税会场价，每人限购单品24件或整盒2件"
+      },
+      {
+        "name": "魔法少女まどか☆マギカ〈ワルプルギスの廻天〉 開運！ランダムお守り風カード（全12種） · 整盒",
+        "price": 4800,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12934_main",
+        "detail": "含税会场价，每人限购单品24件或整盒2件"
+      },
+      {
+        "name": "魔法少女まどか☆マギカ〈ワルプルギスの廻天〉 あったかお役立ちセット",
+        "price": 2600,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12933_main",
+        "detail": "含税会场价，每人限购3件"
+      },
+      {
+        "name": "魔法少女まどか☆マギカ〈ワルプルギスの廻天〉 × 魔法使いの夜 【コミックマーケット109セット】",
+        "price": 4800,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12932_main",
+        "detail": "含税会场价，每人限购3件"
+      },
+      {
+        "name": "魔法使いの夜 三咲町年越しセット(4点セット)",
+        "price": 7000,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12931_main",
+        "detail": "含税会场价，每人限购2件"
+      },
+      {
+        "name": "魔法童女よつぎ☆ピース Tシャツ（全2種）",
+        "price": 3500,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12930_main",
+        "detail": "含税会场价，每人限购每款3件"
+      },
+      {
+        "name": "魔法童女よつぎ☆ピース スタンド付きアクリルチャーム（全4種）",
+        "price": 800,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12929_main",
+        "detail": "含税会场价，每人限购每款3件"
+      },
+      {
+        "name": "魔法童女よつぎ☆ピース フレークシール",
+        "price": 1000,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12928_main",
+        "detail": "含税会场价，每人限购3件"
+      },
+      {
+        "name": "魔法童女よつぎ☆ピース ランダムステッカー（全12種）",
+        "price": 400,
+        "url": "https://www.aniplex.co.jp/comike/no109/",
+        "image": "https://www.aniplex.co.jp/comike/no109/SYS/CONTENTS/goods_12927_main",
+        "detail": "含税会场价，每人限购12件"
+      }
+    ]
   },
   "2222": {
     "name": "ユーフォーテーブル",
@@ -6263,13 +8069,71 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=30",
-      "https://www.chugai-contents.jp/blog/event/c109/"
+      "https://www.chugai-contents.jp/blog/event/c109/",
+      "https://x.com/chugaionline/status/2133109876180021289"
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 30,
-    "items": []
+    "items": [
+      {
+        "name": "シャイニーカラーズ 応援垂れ幕",
+        "price": 4400,
+        "url": "https://x.com/chugaionline/status/2133109876180021289",
+        "image": "https://pbs.twimg.com/media/HZJ7BKKboAAQhUl.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "シャイニーカラーズ ブリスター風アクリルチャーム",
+        "price": 990,
+        "url": "https://x.com/chugaionline/status/2133109876180021289",
+        "image": "https://pbs.twimg.com/media/HZJ7BKKboAAQhUl.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "シャイニーカラーズ 3連ホロアクリルキーホルダー",
+        "price": 1650,
+        "url": "https://x.com/chugaionline/status/2133109876180021289",
+        "image": "https://pbs.twimg.com/media/HZJ7BKKboAAQhUl.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "シャイニーカラーズ アクリルリング",
+        "price": 660,
+        "url": "https://x.com/chugaionline/status/2133109876180021289",
+        "image": "https://pbs.twimg.com/media/HZJ7BKKboAAQhUl.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "283プロ ポータブルスリッパ",
+        "price": 3850,
+        "url": "https://x.com/chugaionline/status/2133109876180021289",
+        "image": "https://pbs.twimg.com/media/HZJ7BKKboAAQhUl.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "283プロ スマホポシェット",
+        "price": 3300,
+        "url": "https://x.com/chugaionline/status/2133109876180021289",
+        "image": "https://pbs.twimg.com/media/HZJ7BKKboAAQhUl.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "フルホンズ アクリルブックエンド",
+        "price": 3300,
+        "url": "https://x.com/chugaionline/status/2133109876180021289",
+        "image": "https://pbs.twimg.com/media/HZJ7BKKboAAQhUl.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-16"
+      }
+    ]
   },
   "2242": {
     "name": "二次元コスパ",
@@ -6294,7 +8158,7 @@
       "https://x.com/cospa_inc"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 30,
     "items": [
       {
@@ -6776,6 +8640,160 @@
         "price": 3190,
         "image": "",
         "url": "https://www.cospa.com/nijigencospa/detail/id/00000107241"
+      },
+      {
+        "name": "爆裂道 マグナムウェイトTシャツ WHITE",
+        "price": 4730,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "爆裂道 マグナムウェイトTシャツ BLACK",
+        "price": 4730,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "ちょむすけ 蓄光Tシャツ",
+        "price": 4400,
+        "image": "https://www.cospa.com/images/items/pc/202611/4rJbUCp9Pu3Y.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "使い魔ちょむすけ ぬいぐるみ",
+        "price": 4950,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "バニル＆銀髪盗賊団 アイマスク",
+        "price": 1540,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "めぐみんアイマスク",
+        "price": 1320,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "アクシズ教 ピンズ",
+        "price": 1210,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "冴えない英梨々のショルダートート",
+        "price": 2200,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "加藤恵のなんだかなぁ リールキーホルダー",
+        "price": 1980,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "加藤恵 パスケース（ナスカン付き）",
+        "price": 1650,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "GOD CAT ネコアルク 手帳型スマホケースLL",
+        "price": 4950,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "ネコアルクがいっぱい 手帳型スマホケースLL",
+        "price": 4950,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "ネコアルク ネックストラップ",
+        "price": 1540,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "ネコアルク メタルカラビナ",
+        "price": 1430,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "ロキシー・M・グレイラット 刺繍ジップパーカー",
+        "price": 15950,
+        "image": "https://www.cospa.com/images/items/pc/202608/EAAvR6viPgNY.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "ロキシー 両面プリントクッションカバー 添い寝Ver.",
+        "price": 3300,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "ロキシー・M・グレイラット リップストップナップサック",
+        "price": 2530,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "シルフィエット・グレイラット アクリルスタンド",
+        "price": 1650,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "ロキシー アクリルスタンド 添い寝Ver.",
+        "price": 1650,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "シルフィエット・グレイラット グラフィックタグ",
+        "price": 1430,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "ロキシー・M・グレイラット グラフィックタグ",
+        "price": 1430,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "エリス・グレイラット グラフィックタグ",
+        "price": 1430,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
       }
     ]
   },
@@ -6803,7 +8821,7 @@
       "https://x.com/geestore"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 30,
     "items": [
       {
@@ -7093,6 +9111,195 @@
         "price": 5500,
         "image": "",
         "url": "https://www.cospa.com/nijigencospa/detail/id/00000149860"
+      },
+      {
+        "name": "Keyロゴ 薄手ドライパーカー",
+        "price": 6380,
+        "image": "https://www.cospa.com/images/items/pc/202611/uPEMmXGeflmP.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "Keyロゴ Tシャツ BLACK",
+        "price": 3300,
+        "image": "https://www.cospa.com/images/items/pc/202611/x9vSNClm6s60.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "Keyロゴ ラージトート",
+        "price": 1980,
+        "image": "https://www.cospa.com/images/items/pc/202611/TbX5hJN0CAac.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "Keyロゴ Tシャツ WHITE",
+        "price": 3300,
+        "image": "https://www.cospa.com/images/items/pc/202607/jSxPMK9IMhvK.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "リムル様カレッジ 蓄光Tシャツ",
+        "price": 4400,
+        "image": "https://www.cospa.com/images/items/pc/202611/HNsNdCkVzaIC.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "リムル様 二層ステンレスマグカップ（塗装）",
+        "price": 3630,
+        "image": "https://www.cospa.com/images/items/pc/202402/RtO0Djk9CTvE.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "リムル様フェイス Tシャツ",
+        "price": 3190,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "魔国連邦 Tシャツ",
+        "price": 3190,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "リムル様の「状態異常無効・自然影響無効」 ステンレスサーモタンブラー",
+        "price": 2750,
+        "image": "https://www.cospa.com/images/items/pc/202202/Yz8lv2Am4jO3.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "リムル＆ランガ アイマスク",
+        "price": 1540,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "御坂美琴 蓄光Tシャツ",
+        "price": 4400,
+        "image": "https://www.cospa.com/images/items/pc/202611/GpDB8HiBHmtw.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "御坂美琴Ｔシャツ",
+        "price": 3190,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "アーリャ フルグラフィックTシャツ",
+        "price": 6930,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "アーリャ 薄手ドライパーカー",
+        "price": 6380,
+        "image": "https://www.cospa.com/images/items/pc/202611/b2oVolXOBAC5.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "アーリャ ウォーターカラー Tシャツ",
+        "price": 3300,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "アーリャ ショルダートート",
+        "price": 2200,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "アーリャ ラージトート",
+        "price": 1980,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "黄前久美子 刺繍ジップパーカー BLACK",
+        "price": 15950,
+        "image": "https://www.cospa.com/images/items/pc/202612/IHrongqD8rmI.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "黄前久美子 刺繍ジップパーカー COYOTE",
+        "price": 15950,
+        "image": "https://www.cospa.com/images/items/pc/202612/ofkjdmUBze6X.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "響け！ユーフォニアム 手帳型スマホケースLL",
+        "price": 4950,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "響け！ユーフォニアム ニュースペーパーバッグ",
+        "price": 3960,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "黄前久美子 パスケース（ナスカン付き）",
+        "price": 1650,
+        "image": "https://www.cospa.com/images/items/pc/202611/fIMITJmnNeUg.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "高坂麗奈 パスケース（ナスカン付き）",
+        "price": 1650,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "黄前久美子 グラフィックタグ",
+        "price": 1430,
+        "image": "https://www.cospa.com/images/items/pc/202611/5S49QnLRc7YM.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "高坂麗奈 グラフィックタグ",
+        "price": 1430,
+        "image": "",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "久美子＆麗奈 クリーナークロス フローラルVer.",
+        "price": 660,
+        "image": "https://www.cospa.com/images/items/pc/202611/ZuHGtuYZKC7f.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
+      },
+      {
+        "name": "黄前久美子 ラージトート",
+        "price": 1980,
+        "image": "https://www.cospa.com/images/items/pc/202402/dSLvtZb5uT53.jpg",
+        "url": "https://www.cospa.com/nijigencospa/special/comiket/",
+        "detail": "C109 官方商品页，含税会场价"
       }
     ]
   },
@@ -7154,15 +9361,65 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=30",
       "https://colopl.co.jp/alicegearaegis",
       "https://www.pyramid-inc.net",
-      "https://www.youtube.com/@alicegear_official"
+      "https://www.youtube.com/@alicegear_official",
+      "https://x.com/colopl_alice/status/2132400758469652958"
     ],
     "social": [
       "https://www.youtube.com/@alicegear_official"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 30,
-    "items": []
+    "items": [
+      {
+        "name": "ピラミッド公式薄い本入りグッズセット",
+        "price": 4000,
+        "url": "https://x.com/colopl_alice/status/2132400758469652958",
+        "image": "https://pbs.twimg.com/media/HZfOVVJb0AALsFT.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "アクリルスタンド 成子坂製作所R",
+        "price": 1500,
+        "url": "https://x.com/colopl_alice/status/2132400758469652958",
+        "image": "https://pbs.twimg.com/media/HZfOVVJb0AALsFT.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "アリス・ギア・アイギス B2タペストリー",
+        "price": 3000,
+        "url": "https://x.com/colopl_alice/status/2132400758469652958",
+        "image": "https://pbs.twimg.com/media/HZfOVVJb0AALsFT.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "スレッジハンマード トートバッグ",
+        "price": 2000,
+        "url": "https://x.com/colopl_alice/status/2132400758469652958",
+        "image": "https://pbs.twimg.com/media/HZfOVVJb0AALsFT.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "アディティア限定Tシャツ",
+        "price": 4000,
+        "url": "https://x.com/colopl_alice/status/2132400758469652958",
+        "image": "https://pbs.twimg.com/media/HZfOVVJb0AALsFT.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "しんぼるアクセサリー8種セット",
+        "price": 3000,
+        "url": "https://x.com/colopl_alice/status/2132400758469652958",
+        "image": "https://pbs.twimg.com/media/HZfOVVJb0AALsFT.jpg",
+        "detail": "C109 会场价，含税",
+        "date": "2026-12-14"
+      }
+    ]
   },
   "2313": {
     "name": "ガストショップ ＆ KT SPOT 出張所 〜コーエーテクモゲームス〜",
@@ -7350,15 +9607,41 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=31",
       "https://shopping.refrear.jp/1day-cielumei/",
       "https://refrear.jp/clear/",
-      "https://www.instagram.com/cielumei_official"
+      "https://www.instagram.com/cielumei_official",
+      "https://x.com/cielumei/status/2128291878298964450"
     ],
     "social": [
       "https://www.instagram.com/cielumei_official"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 31,
-    "items": []
+    "items": [
+      {
+        "name": "カラコン（1箱）",
+        "price": 1000,
+        "url": "https://x.com/cielumei/status/2128291878298964450",
+        "image": "https://pbs.twimg.com/media/HYhV1BbakAArprL.jpg",
+        "detail": "C109 限定价",
+        "date": "2026-12-03"
+      },
+      {
+        "name": "カラコン（2箱）",
+        "price": 2000,
+        "url": "https://x.com/cielumei/status/2128291878298964450",
+        "image": "https://pbs.twimg.com/media/HYhV1BbakAArprL.jpg",
+        "detail": "C109 限定价",
+        "date": "2026-12-03"
+      },
+      {
+        "name": "白昼夢（4箱）",
+        "price": 4000,
+        "url": "https://x.com/cielumei/status/2128291878298964450",
+        "image": "https://pbs.twimg.com/media/HYhV1BbakAArprL.jpg",
+        "detail": "C109 限定价",
+        "date": "2026-12-03"
+      }
+    ]
   },
   "2333": {
     "name": "女装・変身スタジオcotton",
@@ -7636,7 +9919,7 @@
     "image": "https://www.entergram.co.jp/event/c109/assets/img/ogp.jpg",
     "imageType": "官方活动预览",
     "offerings": [
-      "青涩宝贝重制版 First Window 先行商品"
+      "《制服カノジョ》《海猫鸣泣之时》及猫又小粥等主题周边。《青涩宝贝》重制版 First Window 取消先行销售。"
     ],
     "prices": [],
     "experiences": [
@@ -7646,15 +9929,95 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=33",
       "https://www.entergram.co.jp/event/c109/",
-      "https://www.entergram.co.jp/"
+      "https://www.entergram.co.jp/",
+      "https://x.com/entergram_info/status/2133487365628797119"
     ],
     "social": [
       "https://twitter.com/entergram_info"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 33,
-    "items": []
+    "items": [
+      {
+        "name": "制服カノジョ TANIMARUクッション",
+        "price": 10000,
+        "url": "https://www.entergram.co.jp/event/c109/",
+        "image": "",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "制服カノジョ めいか熱愛BOX 抱き枕カバー＆グッズセット",
+        "price": 17000,
+        "url": "https://www.entergram.co.jp/event/c109/",
+        "image": "",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "制服カノジョ3 めいか熱愛BOX グッズセット",
+        "price": 4000,
+        "url": "https://www.entergram.co.jp/event/c109/",
+        "image": "",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "制服カノジョ めいか熱愛BOX 抱き枕カバー",
+        "price": 13000,
+        "url": "https://www.entergram.co.jp/event/c109/",
+        "image": "",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "うみねこのなく頃に咲 〜猫箱と夢想の交響曲〜ベスト版 肖像画ステッカー20枚セット付き",
+        "price": 4000,
+        "url": "https://www.entergram.co.jp/event/c109/",
+        "image": "https://www.entergram.co.jp/event/c109/assets/img/goods-img10.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "【再販】おかゆにゅ～～む！R 描きおろしB2タペストリー",
+        "price": 3000,
+        "url": "https://www.entergram.co.jp/event/c109/",
+        "image": "https://www.entergram.co.jp/event/c109/assets/img/goods-img05.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "【再販】おかゆにゅ～～む！R 描きおろしB6アクリルパネル",
+        "price": 2000,
+        "url": "https://www.entergram.co.jp/event/c109/",
+        "image": "https://www.entergram.co.jp/event/c109/assets/img/goods-img06.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "【再販】おかゆにゅ～～む！R 録りおろしASMRボイスCD",
+        "price": 3000,
+        "url": "https://www.entergram.co.jp/event/c109/",
+        "image": "https://www.entergram.co.jp/event/c109/assets/img/goods-img07.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "【再販】おかゆにゅ～～む！R F3キャンバスアート",
+        "price": 4000,
+        "url": "https://www.entergram.co.jp/event/c109/",
+        "image": "https://www.entergram.co.jp/event/c109/assets/img/goods-img08.webp",
+        "detail": "C109 会场价，含税"
+      },
+      {
+        "name": "【再販】おかゆにゅ～～む！R アクリルフィギュア",
+        "price": 2000,
+        "url": "https://www.entergram.co.jp/event/c109/",
+        "image": "https://www.entergram.co.jp/event/c109/assets/img/goods-img09.webp",
+        "detail": "C109 会场价，含税"
+      }
+    ],
+    "notices": [
+      {
+        "type": "notice",
+        "text": "First Window 已取消会场先行销售。",
+        "url": "https://x.com/entergram_info/status/2133487365628797119",
+        "source": "X 原帖"
+      }
+    ]
   },
   "2423": {
     "name": "ラストオリジン",
@@ -7926,7 +10289,7 @@
     "image": "",
     "imageType": "",
     "offerings": [
-      "Trickcal 官方商品"
+      "周边销售需事前抽选。申请时间为日本时间 12 月 18 日 12:00 至 25 日 23:59。"
     ],
     "prices": [],
     "experiences": [
@@ -7939,16 +10302,81 @@
       "https://trickcal.biligames.com/jp/",
       "https://x.com/trickcal_jp",
       "https://x.com/trickcal_jp/status/2131599928896176190",
-      "https://akihabara-bc.jp/comiket-stage-guide/"
+      "https://akihabara-bc.jp/comiket-stage-guide/",
+      "https://x.com/trickcal_jp/status/2133398557042585622",
+      "https://x.com/trickcal_jp/status/2133094783933427871"
     ],
     "social": [
       "https://x.com/trickcal_jp"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 35,
-    "items": [],
+    "items": [
+      {
+        "name": "ほっぺ引っぱりアクリルキーホルダー",
+        "price": 605,
+        "url": "https://x.com/trickcal_jp/status/2133094783933427871",
+        "image": "https://pbs.twimg.com/media/HZoQXCaa8AAstOj.jpg",
+        "detail": "物贩须事先抽选，日本时间 12/18 12:00 至 12/25 23:59 申请",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "キュウリアクリルキーホルダー（随机）",
+        "price": 605,
+        "url": "https://x.com/trickcal_jp/status/2133094783933427871",
+        "image": "https://pbs.twimg.com/media/HZoQXCaa8AAstOj.jpg",
+        "detail": "物贩须事先抽选，日本时间 12/18 12:00 至 12/25 23:59 申请",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "バニーバニー、カフェ大作戦！アクリルスタンド",
+        "price": 1100,
+        "url": "https://x.com/trickcal_jp/status/2133094783933427871",
+        "image": "https://pbs.twimg.com/media/HZoQXCaa8AAstOj.jpg",
+        "detail": "物贩须事先抽选，日本时间 12/18 12:00 至 12/25 23:59 申请",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "アクリルブロック",
+        "price": 1210,
+        "url": "https://x.com/trickcal_jp/status/2133094783933427871",
+        "image": "https://pbs.twimg.com/media/HZoQXCaa8AAstOj.jpg",
+        "detail": "物贩须事先抽选，日本时间 12/18 12:00 至 12/25 23:59 申请",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "リストレスト",
+        "price": 2530,
+        "url": "https://x.com/trickcal_jp/status/2133094783933427871",
+        "image": "https://pbs.twimg.com/media/HZoQXCaa8AAstOj.jpg",
+        "detail": "物贩须事先抽选，日本时间 12/18 12:00 至 12/25 23:59 申请",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "デスクマット",
+        "price": 3135,
+        "url": "https://x.com/trickcal_jp/status/2133094783933427871",
+        "image": "https://pbs.twimg.com/media/HZoQXCaa8AAstOj.jpg",
+        "detail": "物贩须事先抽选，日本时间 12/18 12:00 至 12/25 23:59 申请",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "マグカップ ジョアン",
+        "price": 3410,
+        "url": "https://x.com/trickcal_jp/status/2133094783933427871",
+        "image": "https://pbs.twimg.com/media/HZoQXCaa8AAstOj.jpg",
+        "detail": "物贩须事先抽选，日本时间 12/18 12:00 至 12/25 23:59 申请",
+        "date": "2026-12-16"
+      }
+    ],
     "notices": [
+      {
+        "type": "tickets",
+        "text": "购买周边须事前抽选，申请方法和入场流程见官方公告。",
+        "url": "https://x.com/trickcal_jp/status/2133398557042585622",
+        "source": "X 原帖"
+      },
       {
         "type": "notice",
         "text": "到摊可从三色黄瓜头冠中选一件，参加小游戏可领暖包。两项赠品均限量。",
@@ -10794,15 +13222,249 @@
       "https://x.com/k1nakoM",
       "https://x.com/Kasyou3roshieru",
       "https://x.com/mashironano_",
-      "https://x.com/saaya_cosplay"
+      "https://x.com/saaya_cosplay",
+      "https://x.com/BROWNDUST2_JP/status/2133517958123077654"
     ],
     "social": [
       "https://x.com/BROWNDUST2_JP"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 35,
-    "items": [],
+    "items": [
+      {
+        "name": "No.01 フルグラフィック Tシャツ",
+        "price": 6500,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.02 のれん",
+        "price": 5500,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.03–07 アクリルスマホスタンド（5款）",
+        "price": 4500,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.08 アクリル貯金＆マルチボックス",
+        "price": 8000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.09 アクリルブックエンド ティル＆ジェニス",
+        "price": 4000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.10 アクリルブックエンド ジェニス＆グレイシア",
+        "price": 4000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.11 アクリルブックエンド ヘレナ（2件套）",
+        "price": 6500,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.12 アクリルブックエンド ネクンダリア",
+        "price": 3000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.13–14 ブランケット（2款）",
+        "price": 4500,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.15 垂れ缶バッジ Vol.3 整盒",
+        "price": 5000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.16 垂れ缶バッジ Vol.3 随机",
+        "price": 500,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.17 垂れ缶バッジ Vol.4 整盒",
+        "price": 5000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.18 垂れ缶バッジ Vol.4 随机",
+        "price": 500,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.19 グリッタースクエア缶バッジ Vol.1 整盒",
+        "price": 6300,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.20 グリッタースクエア缶バッジ Vol.1 随机",
+        "price": 700,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.21 グリッタースクエア缶バッジ Vol.2 整盒",
+        "price": 5600,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.22 グリッタースクエア缶バッジ Vol.2 随机",
+        "price": 700,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.23–26 アクリルマグネット（4款）",
+        "price": 1500,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.27–28 アクリル定規（2款）",
+        "price": 3000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.29–37 BIG アクリルスタンド（9款）",
+        "price": 4000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.38–41 クッション（4款）",
+        "price": 4500,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.42–47 バースデーアクリルスタンド（6款）",
+        "price": 1000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.48 めくれる B2 タペストリー",
+        "price": 5500,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.49 ラバーデスクマット",
+        "price": 4000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.50 ハンドタオル",
+        "price": 1000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.51–52 OSR Edition 特大タペストリー（2款）",
+        "price": 10000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.53–54 OSR Edition アクリルスタンド（2款）",
+        "price": 2000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "每笔订单同款限购 3 件或 3 套",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.55–59 魔都精兵のスレイブ2 × ブラウンダスト2 アクリルスタンド（5款）",
+        "price": 2000,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "联动商品每笔订单每个角色限购 2 件",
+        "date": "2026-12-17"
+      },
+      {
+        "name": "No.60 ブルタ（カルタ）",
+        "price": 1700,
+        "url": "https://x.com/BROWNDUST2_JP/status/2133517958123077654",
+        "image": "",
+        "detail": "官方公告称尚待运抵日本",
+        "date": "2026-12-17"
+      }
+    ],
     "notices": [
       {
         "type": "tickets",
@@ -11011,15 +13673,169 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=36",
       "https://nikke-jp.com/",
       "https://x.com/nikkedailynews/status/2128293148275380282",
-      "https://akihabara-bc.jp/comiket-stage-guide/"
+      "https://akihabara-bc.jp/comiket-stage-guide/",
+      "https://x.com/NIKKE_japan/status/2132339805568544902"
     ],
     "social": [
       "https://twitter.com/NIKKE_japan"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-18",
     "page": 36,
-    "items": [],
+    "items": [
+      {
+        "name": "ぬいぐるみストラップ（收纳袋付）",
+        "price": 3200,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "楕円缶バッジ ComicMarket 109 · 随机",
+        "price": 800,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "楕円缶バッジ ComicMarket 109 · 整盒",
+        "price": 4000,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "楕円缶バッジ 4th Anniversary · 随机",
+        "price": 800,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "楕円缶バッジ 4th Anniversary · 整盒",
+        "price": 4000,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "ミニ缶バッジセット",
+        "price": 1200,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "クリアファイル",
+        "price": 550,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "お年玉袋（10枚装）",
+        "price": 1800,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "アクリルキーホルダー",
+        "price": 1000,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "デフォルメ絵馬風アクリルキーホルダー",
+        "price": 1200,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "おててが動く招き猫Doro アクリルキーホルダー",
+        "price": 1200,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "デフォルメ小型アクリルスタンド",
+        "price": 800,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "アクリルスタンド ComicMarket 109",
+        "price": 2800,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "アクリルスタンド 4th Anniversary",
+        "price": 3000,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "がま口コインケース",
+        "price": 1800,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "ハンドバッグ",
+        "price": 3500,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "アクリルパネル",
+        "price": 4000,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "Tシャツ",
+        "price": 4500,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      },
+      {
+        "name": "ウール混紡マフラー 2027年 お正月Doro",
+        "price": 5500,
+        "url": "https://x.com/NIKKE_japan/status/2132339805568544902",
+        "image": "https://pbs.twimg.com/media/HZdo0QqbMAA_PVU.jpg?name=orig",
+        "detail": "未单独注明限购的商品，每笔订单同款限 2 件",
+        "date": "2026-12-14"
+      }
+    ],
     "notices": [
       {
         "type": "notice",

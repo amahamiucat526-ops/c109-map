@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert';
 import {existsSync,readFileSync} from 'node:fs';
-import {loadCatalog,records,byKey,byHall,user,guide,originCounts,planTrip,rankOrder,fold} from '../site/guide.js';
+import {loadCatalog,records,byKey,byHall,user,guide,originCounts,planTrip,rankOrder,fold,visitSegments,moveStops,budget} from '../site/guide.js';
 import {openings,ROUTES} from '../site/routes.js';
 import {passage} from '../site/passages.js';
 import {aislePath} from '../site/aisle-route.js';
@@ -79,6 +79,55 @@ const near8={...sample('e7'),x:.62,y:.96},near7={...byHall.e7[1],x:.94,y:.59,sco
 assert.equal(planTrip([near7,near8],'early-east','walk')[0],near8);
 assert.equal(planTrip([near8,near7],'am-east','walk')[0],near7);
 console.log('Verified four opening routes to all halls, first booth order, cross-area priorities and visited stops.');
+{
+ const original={...user};
+ try{
+  const a={...byHall.e1[0],score:850},b={...byHall.w1[0],score:980};
+  const c={...byHall.e1[1],score:0},d={...byHall.w1[1],score:null};
+  const stops=[a,c,b,d],keys=rows=>rows.map(r=>r.key);
+  user.saved={[a.key]:1,[c.key]:2,[b.key]:1,[d.key]:1};
+  user.visited={};
+  // A whole hall moves as a unit. Moving just one booth can split both halls.
+  const westFirst=moveStops(stops,2,4,0);
+  assert.deepEqual(keys(westFirst),keys([b,d,a,c]));
+  assert.deepEqual(keys(moveStops(westFirst,0,2,4)),keys(stops));
+  assert.deepEqual(keys(moveStops(stops,0,2,1)),keys(stops));
+  const alternating=moveStops(stops,1,2,3);
+  assert.deepEqual(keys(alternating),keys([a,b,c,d]));
+  assert.deepEqual(keys(stops),keys([a,c,b,d]));
+  assert.deepEqual(visitSegments([]),[]);
+  assert.deepEqual(visitSegments(westFirst),[
+   {hall:'w1',start:0,end:2,visit:1},{hall:'e1',start:2,end:4,visit:1}
+  ]);
+  assert.deepEqual(visitSegments(alternating),[
+   {hall:'e1',start:0,end:1,visit:1},{hall:'w1',start:1,end:2,visit:1},
+   {hall:'e1',start:2,end:3,visit:2},{hall:'w1',start:3,end:4,visit:2}
+  ]);
+  // An old order can include stale keys and omit a newly saved booth.
+  user.order=[a.key,'missing',b.key,a.key,c.key];
+  const manual=()=>keys(planTrip(stops,'early-west','manual'));
+  const heat=()=>keys(planTrip([d,c,a,b],'early-east','heat'));
+  assert.deepEqual(manual(),keys(alternating));
+  assert.deepEqual(heat(),keys([b,a,c,d]));
+  user.visited[b.key]=true;
+  assert.deepEqual(manual(),keys([a,c,d]));
+  assert.deepEqual(heat(),keys([a,c,d]));
+  delete user.visited[b.key];
+  assert.deepEqual(manual(),keys(alternating));
+
+  // Existing single-item selections, free gifts and unpriced items can coexist.
+  user.items={
+   [a.key]:{0:{price:500,qty:2},1:{price:200},2:{price:0,qty:2}},
+   [b.key]:{0:{price:null,qty:3,estimate:750},1:{price:null}}
+  };
+  assert.deepEqual(budget(),{n:9,sum:1200,pending:4,estimated:2250,unknown:1,total:3450});
+  user.items[b.key][0].price=800;
+  assert.deepEqual(budget(),{n:9,sum:3600,pending:1,estimated:0,unknown:1,total:3600});
+ }finally{
+  Object.assign(user,original);
+ }
+}
+console.log('Verified repeated hall visits, strict heat order, manual moves and quantity-aware budgets.');
 const route=Object.values(byHall).flatMap(rs=>rs.slice(0,4));
 for(const r of route)user.saved[r.key]=1;
 for(const m of ['walk','popular','balanced']){

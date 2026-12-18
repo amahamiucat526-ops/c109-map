@@ -1,4 +1,12 @@
 .bag-tabs{gap:4px}
+#back-to-list{flex:none;min-height:38px;gap:3px;padding:0 13px 0 8px;border-radius:10px;color:#194ebc;background:#eff5ff;border:1px solid #dbe6fc;font-size:14px;font-weight:650}
+#back-to-list:hover{background:#deebff}
+#back-to-list svg{width:18px;stroke-width:2.3}
+@media(max-width:480px){
+  #back-to-list{font-size:13px;padding:0 9px 0 4px;gap:1px}
+  .room-head:has(#back-to-list:not([hidden])) .room-title{min-width:0}
+  .room-head:has(#back-to-list:not([hidden])) #room-topic{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 .bag-tabs button{min-height:37px;font-size:14px}
 .bag-tabs button[aria-pressed=true]{color:white;background:#2254ca;box-shadow:0 2px 4px #16449126}
 #catalog[data-catalog-view=plan] #results{font-variant-numeric:tabular-nums;overflow-anchor:none}

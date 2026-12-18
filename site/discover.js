@@ -281,6 +281,26 @@ export function updateCount(){
   });
   if(dlg.open&&state.section==='plan')renderPlan();
 }
+// Keep this separate from filter and random history. The map can switch to a
+// neighbouring booth while the original list is closed.
+const interior=$('interior'),backToList=$('back-to-list');
+function rememberList(button){
+  const labels={saved:'返回收藏',route:'返回路线',shop:'返回购买清单'};
+  const bag=state.bag,key=button?.dataset.record;
+  backToList.hidden=!key||!labels[bag];
+  backToList.onclick=null;
+  if(backToList.hidden)return;
+  const top=results.scrollTop,offset=button.getBoundingClientRect().top-results.getBoundingClientRect().top;
+  backToList.lastElementChild.textContent=labels[bag];
+  backToList.onclick=()=>{
+    interior.close();
+    openCatalog('plan',{bag});
+    const row=results.querySelector('[data-record="'+CSS.escape(key)+'"]');
+    // Keep the same booth in view even if a purchase changed the row heights.
+    results.scrollTop=row?results.scrollTop+row.getBoundingClientRect().top-results.getBoundingClientRect().top-offset:top;
+    (row||filters.querySelector('[data-bag="'+bag+'"]'))?.focus({preventScroll:true});
+  };
+}
 export function initDiscover(openRecord,showPath){
   $('home-pdf').disabled=false;
   $('home-pdf').onclick=$('print-plan').onclick=async({currentTarget:button})=>{
@@ -307,7 +327,9 @@ export function initDiscover(openRecord,showPath){
     e.preventDefault();openSearch();
   });
   $('open-explore').onclick=()=>openCatalog('hall');
-  $('interior').addEventListener('close',()=>{batchKey=''});
+  interior.addEventListener('close',()=>{
+    if(!interior.open){batchKey='';rememberList(null)}
+  });
   results.addEventListener('error',e=>{
     if(e.target.matches?.('.pick-preview img'))e.target.parentElement.replaceChildren(e.target.parentElement.firstElementChild);
   },true);
@@ -399,7 +421,10 @@ export function initDiscover(openRecord,showPath){
       if(dlg.open&&state.section==='random'){
         batchKey=d.record;batchScroll=results.scrollTop;
       }else batchKey='';
-      if(dlg.open){lastScroll=results.scrollTop;lastShown=shown;origin=state.section;dlg.close()}
+      if(dlg.open){
+        rememberList(state.section==='plan'&&results.contains(b)?b:null);
+        lastScroll=results.scrollTop;lastShown=shown;origin=state.section;dlg.close();
+      }
       const scope=browsing?snapshot():b.closest('#quick-results')?{books:quickBooks}:null;
       if(d.highlight){
         window.dispatchEvent(new CustomEvent('map-filter',{detail:{id:d.highlight,scope}}));
@@ -423,7 +448,7 @@ export function initDiscover(openRecord,showPath){
     if(d.done){user.visited[d.done]=!user.visited[d.done];persist()}
     if('export'in d)exportList();
     if('import'in d)$('read-list').click();
-    if(d.trail){dlg.close();window.dispatchEvent(new CustomEvent('show-trail',{detail:d.trail}))}
+    if(d.trail){rememberList(null);dlg.close();window.dispatchEvent(new CustomEvent('show-trail',{detail:d.trail}))}
     if(d.jumpPath){dlg.close();if($('interior').open)$('interior').close();showPath(...d.jumpPath.split(','))}
   });
 }

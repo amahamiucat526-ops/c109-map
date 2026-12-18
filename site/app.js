@@ -42,7 +42,7 @@ $('source-list').innerHTML=refs([...SOURCES,...links.slice(0,2),
   {label:'参展历史 · コミケラボ',url:'https://comicmarket-labo.com/labo/veterans/'},
   {label:'社团桌位与现场桌贴',url:'https://www.comiket.co.jp/info-c/C109/C109Appeal.pdf#page=6'},
   {label:'a / b 方位参考 · 历届官方说明',url:'https://www2.comiket.co.jp/info-c/C95/C95Appeal.pdf#page=16'}]);
-$('data-export').innerHTML='<b>'+counts.circle.toLocaleString('zh-CN')+' 个社团桌号 · 10,059 个社团 · '+counts.corporate+' 个企业展位</b><p>场刊核对表含社团、作者、IP、标签、人气、价格条数和来源，空白表示未核到。复制完整 ID 可定位摊位。</p><a href="./data/C109-D3-catalog.csv?v=1215b" download>下载场刊核对表 · CSV</a><br><a href="./data/C109-D3.zip" download>全部底图与分层 SVG · ZIP</a><br><a href="./data/booths.json" download="C109-D3-booths.json">摊位边界 · JSON</a> <a href="./data/booths.csv" download="C109-D3-booths.csv">CSV</a>';
+$('data-export').innerHTML='<b>'+counts.circle.toLocaleString('zh-CN')+' 个社团桌号 · 10,059 个社团 · '+counts.corporate+' 个企业展位</b><p>场刊核对表含社团、作者、IP、标签、人气、价格条数和来源，空白表示未核到。复制完整 ID 可定位摊位。</p><a href="./data/C109-D3-catalog.csv?v=1218x" download>下载场刊核对表 · CSV</a><br><a href="./data/C109-D3.zip" download>全部底图与分层 SVG · ZIP</a><br><a href="./data/booths.json" download="C109-D3-booths.json">摊位边界 · JSON</a> <a href="./data/booths.csv" download="C109-D3-booths.csv">CSV</a>';
 $('open-sources').onclick=()=>$('sources').showModal();
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}));

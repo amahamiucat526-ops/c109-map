@@ -45,8 +45,17 @@ function selectButton(r,o){
 }
 function itemRow(r,o){
   const cost=typeof o.price==='number'?price(o.price):o.shopPrice?'通販 ¥'+fmt(o.shopPrice):'价格待核';
+  const posted=o.event==='C109'&&o.date&&/^https:\/\/x\.com\/\w+\/status\/\d+/.test(o.url||'')?' · X '+o.date.slice(5).replace('-','/'):'';
   return '<div class="item"><button class="item-main" data-product="'+o.index+'">'+thumbnail(o.image,o.title)+
-    '<span><b>'+html(o.title)+'</b><small>'+labelFor(o)+' · '+cost+'</small></span></button>'+selectButton(r,o)+'</div>';
+    '<span><b>'+html(o.title)+'</b><small>'+labelFor(o)+' · '+cost+html(posted)+'</small></span></button>'+selectButton(r,o)+'</div>';
+}
+function salesPost(r){
+  const post=r.extra?.xNews;
+  if(!post||r.enterprise)return '';
+  const caption=[post.title,post.spec].filter(Boolean).join(' · ');
+  return '<div class="event-source"><div><b>'+html(post.type)+' · '+html(post.date.slice(5).replace('-','/'))+
+    '</b>'+link(post.url,'X 原帖')+'</div>'+(caption?'<p>'+html(caption)+'</p>':'')+
+    (post.image&&!r.adult?'<div class="photos">'+photoButton(post.image,post.type,post.url)+'</div>':'')+'</div>';
 }
 function contact(r){
   const links=[];
@@ -107,13 +116,15 @@ function sales(r){
       (subset.some(o=>o.shopPrice)?'<p class="sale-warning">通販参考价 · 与会场价分列</p>':'')+
       (subset.map(o=>itemRow(r,o)).join('')||(!sheets.length?note('暂未核到这一届的商品资料。'):''))+'</details>';
   }).join('');
+  if(r.extra?.xNews?.absent)return '<section class="profile-section"><h4>C109 · 第三日缺席</h4>'+salesPost(r)+'</section>'+history;
   const tags=r.tags.length;
   return '<section class="profile-section"><h4>C109 · 本届贩卖'+(current.length?' <small>'+current.length+' 条</small>':'')+'</h4>'+
+    salesPost(r)+
     (r.enterprise?(r.offerings||[]).map(s=>'<p>'+html(s)+'</p>').join(''):'')+
     (tags?note('商品分类来自品名或宣传图识别，请对照品书确认。'):'')+
     (gallery?'<div class="photos">'+gallery+'</div>':'')+
     (r.hasMenu?link(profileURL(r)+'#oshimg','查看社团原图'+(r.adult?' · 18+':'')):'')+
-    (current.length?'<div class="item-list">'+current.map(o=>itemRow(r,o)).join('')+'</div>'+note('点开查看详情，＋ 加入购物清单。通販价不计入会场预算。'):note('暂未核到逐件会场售价。可通过上方链接追踪公告。'))+
+    (current.length?'<div class="item-list">'+current.map(o=>itemRow(r,o)).join('')+'</div>'+note('点开查看详情，＋ 加入购物清单。通販价不计入会场预算。'):note(r.extra?.xNews?'逐件会场价待核，预告不计入预算。':'暂未核到逐件会场售价。可通过上方链接追踪公告。'))+
     '</section>'+history;
 }
 function personal(r){
@@ -183,7 +194,7 @@ function openProduct(index){
   const o=productList(active).find(p=>p.index===index);if(!o)return;
   zoomCard(o.title,fullImage(o.image,o.title)+
     '<div class="detail-text"><b>'+html(o.event)+' · '+labelFor(o)+' · '+price(o.price)+'</b>'+
-    (o.shopPrice?'<p>通販参考价 ¥'+fmt(o.shopPrice)+'</p>':'')+
+    (o.shopPrice?'<p>通販参考价 ¥'+fmt(o.shopPrice)+(o.shopUrl?'　'+link(o.shopUrl,'网店'):'')+'</p>':'')+
     '<p>'+html(o.detail)+'</p>'+link(o.url||active.url,'查看原始来源')+selectButton(active,o)+'</div>');
 }
 document.addEventListener('error',e=>{

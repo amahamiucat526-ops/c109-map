@@ -37,7 +37,24 @@ export function setRoutePrefs(start,mode=routePrefs.mode){
   try{if(typeof window!=='undefined')localStorage.setItem(prefsKey,JSON.stringify(routePrefs))}catch{}
 }
 export const selected=()=>Object.keys(user.saved).map(id=>byKey.get(id)).filter(Boolean);
+// Existing lists and imports may contain a price saved before the artist's announcement.
+// Require a matching title as well as the position to avoid repricing a different book.
+function refreshSavedPrices(){
+  for(const [id,items] of Object.entries(user.items)){
+    const r=byKey.get(id);
+    if(!r||r.enterprise||!items)continue;
+    for(const [index,saved] of Object.entries(items)){
+      const item=r.products[index];
+      if(!item?.date||item.event!=='C109'||!saved||typeof saved.title!=='string')continue;
+      if(saved.title!==item.title&&saved.title!==item.previousTitle)continue;
+      if(!item.url?.startsWith('https://x.com/'))continue;
+      saved.title=item.title;
+      if(Number.isFinite(item.price))saved.price=item.price;
+    }
+  }
+}
 export function persist(){
+  refreshSavedPrices();
   try{localStorage.setItem(localKey,JSON.stringify(user))}catch{document.getElementById('storage-note').textContent='浏览器不允许保存，请在关闭前导出。'}
   window.dispatchEvent(new CustomEvent('atlas-change'));
 }
@@ -61,7 +78,7 @@ export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / '+
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const versions={corp:'1215b','photo-zone':'1215c'};
+const versions={corp:'1218x',extra:'1218x','photo-zone':'1218x'};
 const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(versions[fn]?'?v='+versions[fn]:''));if(!res.ok)throw Error(fn);return res.json()};
 // The live feed can supply a new thumbnail URL for the same Pixiv work.
 const hiddenWorks=new Set(['148333958','139215084','148339741','148315518','148452536','139215628','148370574','148332057','148168677']);
@@ -151,6 +168,16 @@ export async function loadCatalog(fetchPart=read) {
         }else if(r.guests){
           r.guests=r.guests.map(g=>({...g,look:appearances[label]?.[g.name]}));
         }
+        // Shopping lists store product positions. Add new announcements after the
+        // original products, including the photo zone and Frenchletter entries.
+        if(!enterprise){
+          if(extra.xNews?.absent)r.products=r.products.map(o=>o.event==='C109'?{...o,event:'网店参考'}:o);
+          for(const item of extra.xOffers||[])r.products.push(item);
+          if(extra.xNews?.image&&!r.adult){
+            const n=extra.xNews;
+            r.previews=[{image:n.image,url:n.url,title:'C109 · '+(n.title||n.type),kind:'event'},...r.previews];
+          }
+        }
         const productNames=[...r.products.filter(p=>p.event==='C109').map(o=>o.title),...(r.items||[]).map(o=>o.name)];
         const derived=[[/アクリルスタンド|アクスタ|亚克力立牌/,'亚克力立牌'],[/アクリルキーホルダー|アクキー|亚克力挂件/,'亚克力挂件'],[/タペストリー|挂画/,'挂画'],[/ステッカー|贴纸/,'贴纸'],[/クリアファイル|文件夹/,'文件夹'],[/缶バッジ|徽章/,'徽章'],[/ぬいぐるみ|毛绒/,'毛绒'],[/ポストカード|明信片/,'明信片'],[/抱き枕|抱枕/,'抱枕套'],[/セット|套装|\bset\b/i,'套装'],[/Tシャツ|パーカー|服饰/,'服饰布艺'],[/写真集/,'写真集']];
         for(const [pat,tag] of derived)if(productNames.some(t=>pat.test(t))&&!r.tags.includes(tag))r.tags.push(tag);
@@ -171,7 +198,7 @@ export async function loadCatalog(fetchPart=read) {
         if(!enterprise&&!r.handle&&authorProfiles[r.uid]){
           [r.handle,r.profileProof]=authorProfiles[r.uid];
         }
-        r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,r.handle,genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
+        r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,r.handle,r.extra.xNews?.title,genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
           ...r.products.flatMap(o=>[o.title,...(o.contents||[])]),...productNames,r.best?.title,...(r.offerings||[]),...(r.guests||[]).map(g=>g.name)].join('•'));
         records.push(r);byKey.set(key,r);byLabel.set(label,r);byHall[hall].push(r);
       }
@@ -179,6 +206,7 @@ export async function loadCatalog(fetchPart=read) {
   }
   guide.tags=[...new Set(records.flatMap(r=>r.tags))];
   Object.entries(originTotals).sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>originCounts.set(k,n));
+  refreshSavedPrices();
   initializeScores(records);
   ready=true;return records;
 }

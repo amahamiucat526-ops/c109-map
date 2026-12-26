@@ -1,6 +1,6 @@
 import {html,icon} from './ui.js';
 import {moveStops,visitSegments,quantity} from './itinerary.js';
-import {selected,user,planTrip,routePrefs,setRoutePrefs,saveSequence,persist,fmt,withdrawn} from './guide.js';
+import {selected,user,planTrip,routePrefs,setRoutePrefs,saveSequence,persist,fmt,withdrawn,plannedItems} from './guide.js';
 import {passage} from './passages.js';
 import {openings} from './routes.js';
 import {weightsButton} from './score-editor.js';
@@ -38,7 +38,7 @@ export function renderTrip(list,row){
       '<button class="visit-map" data-trail="'+hall+'">'+icon('map')+'馆内顺序</button></header>';
     const stops=fold?'':trip.slice(i,end).map((stop,k)=>{
       const must=user.saved[stop.key]===2;
-      const items=Object.values(user.items[stop.key]||{});
+      const items=plannedItems(stop);
       const note=user.notes[stop.key]?.text;
       return '<div class="trip-stop" data-stop="'+(i+k)+'"><div class="stop-main">'+handle('stop',i+k,stop.area.name+' '+stop.label,trip.length>1)+row(stop,i+k+1,'plan')+'</div>'+
         '<div class="plan-actions"><button data-priority="'+stop.key+'" aria-pressed="'+must+'">'+(must?'★ 必去':'☆ 设为必去')+'</button>'+

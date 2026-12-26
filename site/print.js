@@ -1,5 +1,5 @@
 import {$,html,icon} from './ui.js';
-import {selected,planTrip,visitSegments,user,routePrefs,withdrawn} from './guide.js';
+import {selected,planTrip,visitSegments,user,routePrefs,withdrawn,plannedItems} from './guide.js';
 import {makePages,paintPage,totals,startText} from './print-pages.js';
 import {pdfWriter} from './print-pdf.js';
 
@@ -17,7 +17,7 @@ function currentEntries(){
   for(const segment of visitSegments(trip))visits.fill(segment,segment.start,segment.end);
   return order.map((r,i)=>({
     r,n:i+1,from:order[i-1]?.hall||routePrefs.start,visit:visits[i]?.visit,done:!!user.visited[r.key],must:user.saved[r.key]===2,
-    note:user.notes[r.key]?.text?.trim()||'',items:Object.values(user.items[r.key]||{})
+    note:user.notes[r.key]?.text?.trim()||'',items:plannedItems(r)
   }));
 }
 function option(opts,key,title,hint='',disabled=false){

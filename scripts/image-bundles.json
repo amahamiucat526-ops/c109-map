@@ -193,5 +193,10 @@
     "file": "images-39-venue.zip",
     "sha256": "05bbc278ea115b45b2fb3bb62b61412efbea70ae4ce5564072ab88bd6c4007c0",
     "count": 482
+  },
+  {
+    "file": "images-40-artists.zip",
+    "sha256": "b227f370c11915b847ee39c13c0b4034f6c1fff0f5d29596dc19ab51664dabae",
+    "count": 168
   }
 ]

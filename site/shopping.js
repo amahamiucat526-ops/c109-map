@@ -1,5 +1,5 @@
 import {html,icon} from './ui.js';
-import {user,selected,budget,fmt,persist,withdrawn} from './guide.js';
+import {user,selected,budget,fmt,persist,withdrawn,plannedItems,venueChange} from './guide.js';
 import {validYen,quantity,totals} from './itinerary.js';
 import {onlineLinks} from './online.js';
 
@@ -13,7 +13,8 @@ const groupLabel=g=>g.n?(g.n===g.unknown?'待核价':yen(g.total)+(g.unknown?' +
 function groups(){
   return selected().map(r=>{
     const items=Object.entries(user.items[r.key]||{});
-    return {r,items,amount:totals(items.map(([,o])=>o))};
+    const planned=plannedItems(r);
+    return {r,items,planned,amount:totals(planned)};
   }).filter(g=>g.items.length);
 }
 export function favorites(list,row){
@@ -36,7 +37,8 @@ function purchase([index,item],r){
   const n=quantity(item),known=Number.isFinite(item.price),cost=known?item.price:item.estimate;
   const attr=' data-shopping-key="'+html(r.key)+'" data-shopping-index="'+html(index)+'"';
   const label=html(item.title);
-  if(withdrawn(r))return '<div class="purchase"'+attr+'><div><b>'+label+' × '+n+'</b><small>保留记录 · 未计入预算</small></div><span></span><span></span><button class="drop-item" data-remove-item aria-label="移除商品 '+label+'">'+icon('close')+'</button></div>';
+  const change=venueChange(r,index,item);
+  if(withdrawn(r)||change)return '<div class="purchase"'+attr+'><div><b>'+label+' × '+n+'</b><small>'+html(change)+'保留记录 · 未计入预算</small>'+link+'</div><span></span><span></span><button class="drop-item" data-remove-item aria-label="移除商品 '+label+'">'+icon('close')+'</button></div>';
   const estimate=known?'':'<form class="set-estimate"'+attr+'>'+input('estimate','自估单价',cost,'选填')+'<button>保存</button></form>';
   const unit=(matched&&current.sameAs?'与「'+html(current.sameAs)+'」同款，请核对数量 · ':'')+
     (known?cost===0?'免费配布':'会场单价 '+yen(cost):validYen(cost)?'自估单价 '+yen(cost):'待核价');
@@ -47,8 +49,8 @@ function purchase([index,item],r){
 export function purchases(){
   const rows=groups(),b=budget();
   if(!rows.length)return '<div class="empty-guide">'+icon('box')+'<h3>还没选购商品</h3><p>打开摊位详情，在「本届贩卖」里点商品旁的 ＋。</p><button class="primary" data-bag="saved">查看收藏</button></div>';
-  const active=rows.filter(g=>!withdrawn(g.r)).length;
-  return '<div class="bag-heading"><div><strong>'+active+' 个摊位 · '+b.n+' 件商品</strong><small>'+['已标价 '+yen(b.sum),b.pending>b.unknown?'自估 '+yen(b.estimated):'',pending(b),active<rows.length?'另有 '+(rows.length-active)+' 摊缺席':''].filter(Boolean).join(' · ')+'</small></div><button data-bag="budget">预算 '+yen(b.total)+icon('arrow')+'</button></div>'+
+  const active=rows.filter(g=>g.planned.length).length,absent=rows.filter(g=>withdrawn(g.r)).length;
+  return '<div class="bag-heading"><div><strong>'+active+' 个摊位 · '+b.n+' 件商品</strong><small>'+['已标价 '+yen(b.sum),b.pending>b.unknown?'自估 '+yen(b.estimated):'',pending(b),absent?'另有 '+absent+' 摊缺席':''].filter(Boolean).join(' · ')+'</small></div><button data-bag="budget">预算 '+yen(b.total)+icon('arrow')+'</button></div>'+
     rows.map(({r,items,amount})=>'<section class="buy-group" data-shop="'+html(r.key)+'"><div><button data-record="'+html(r.key)+'"><b>'+html(r.area.name)+' '+html(r.label)+'</b><span>'+html(r.name)+'</span>'+icon('arrow')+'</button><strong>'+(withdrawn(r)?'已公告缺席':groupLabel(amount))+'</strong></div>'+
       items.map(v=>purchase(v,r)).join('')+'</section>').join('')+
     '<p class="bag-help">移除商品会保留摊位收藏。自估价只用于预算，确认会场价后自动改用会场价。</p>';
@@ -64,7 +66,7 @@ function split(title,rows,total,help){
   return '<section class="money-split"><h3>'+title+'</h3>'+(graph?'<div class="money-track" aria-hidden="true">'+graph+'</div>'+legend:'<p class="bag-help">'+help+'</p>')+'</section>';
 }
 export function fundsView(){
-  const values=readFunds(user.funds),b=budget(),rows=groups().filter(g=>!withdrawn(g.r));
+  const values=readFunds(user.funds),b=budget(),rows=groups().filter(g=>g.planned.length);
   const extra=Object.keys(expenses).slice(1).map(k=>[expenses[k],values[k]||0]);
   const total=b.total+extra.reduce((s,[,v])=>s+v,0);
   const left=values.limit==null?null:values.limit-total;
@@ -76,7 +78,7 @@ export function fundsView(){
     halls.get(name).push(g);
   }
   const detail=[...halls].map(([name,entries])=>{
-    const amounts=totals(entries.flatMap(g=>g.items.map(([,o])=>o)));
+    const amounts=totals(entries.flatMap(g=>g.planned));
     const booths=entries.map(g=>'<button data-bag="shop" data-shop-key="'+html(g.r.key)+'"><span>'+html(g.r.label+' · '+g.r.name)+'</span><b>'+groupLabel(g.amount)+'</b>'+icon('arrow')+'</button>').join('');
     return {sum:amounts.total,html:'<details class="hall-cost"><summary>'+html(name)+'<small>'+entries.length+' 摊 · '+amounts.n+' 件</small><b>'+groupLabel(amounts)+'</b></summary>'+booths+'</details>'};
   }).sort((a,b)=>b.sum-a.sum).map(d=>d.html).join('');

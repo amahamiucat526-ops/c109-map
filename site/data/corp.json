@@ -10542,7 +10542,15 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 23,
-    "items": [],
+    "items": [
+      {
+        "name": "ロコルちゃん ダイカットステッカー",
+        "price": 0,
+        "detail": "C109 限定异形贴纸，12 月 29 日至 31 日在西 4 馆 1333 展位周边发放。试玩整理券规则另列。",
+        "date": "2026-12-15",
+        "url": "https://x.com/future_ki_labs/status/2132783705512939999"
+      }
+    ],
     "notices": [
       {
         "type": "tickets",
@@ -27020,7 +27028,92 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 34,
-    "items": [],
+    "items": [
+      {
+        "name": "タレントセット",
+        "price": 12000,
+        "detail": "全 22 款，按角色选购。含两种尺寸的立牌、双连挂件、徽章套装、手铐造型徽章展示架、卡套及对应角色的拍立得风格卡。见面活动券按购买顺序发放，数量有限。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130265485585617229"
+      },
+      {
+        "name": "手錠型缶バッジディスプレイ",
+        "price": 3500,
+        "detail": "共 22 款，可放两枚徽章。仅供桌面陈列，挂在包上可能导致徽章脱落。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130263028910395652"
+      },
+      {
+        "name": "2連ワイヤーアクリルキーホルダー",
+        "price": 1500,
+        "detail": "双连钢丝亚克力挂件。共 22 款，按件计价。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130263028910395652"
+      },
+      {
+        "name": "脱獄スプーン",
+        "price": 1500,
+        "detail": "PRISON PANIC 主题汤匙。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130263028910395652"
+      },
+      {
+        "name": "アクリルスタンド",
+        "price": 2000,
+        "detail": "标准款立牌，共 22 款，单件价。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130262307959984455"
+      },
+      {
+        "name": "ミニアクリルスタンド",
+        "price": 1000,
+        "detail": "迷你立牌，共 22 款，单件价。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130262307959984455"
+      },
+      {
+        "name": "ランダムチェキ風カード（看守）",
+        "price": 500,
+        "detail": "烫印卡，看守组共 11 款，随机一张。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130262307959984455"
+      },
+      {
+        "name": "ランダムチェキ風カード（囚人）",
+        "price": 500,
+        "detail": "烫印卡，囚人组共 11 款，随机一张。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130262307959984455"
+      },
+      {
+        "name": "カードホルダー",
+        "price": 2500,
+        "detail": "卡套，共 22 款，单件价。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130262307959984455"
+      },
+      {
+        "name": "缶バッジセット",
+        "price": 1000,
+        "detail": "两种徽章为一套，共 22 款。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130262307959984455"
+      },
+      {
+        "name": "ポストカードセット",
+        "price": 5000,
+        "detail": "明信片套装，含全部 22 款。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130262307959984455"
+      },
+      {
+        "name": "デスクマット",
+        "price": 5000,
+        "detail": "活动主题桌垫。",
+        "date": "2026-12-08",
+        "url": "https://x.com/Specialite_JP/status/2130262307959984455"
+      }
+    ],
     "salesPosts": [
       {
         "url": "https://x.com/Specialite_JP/status/2136046734250021129",
@@ -27028,6 +27121,13 @@
         "type": "出席变更",
         "kind": "notice",
         "note": "「藍坂しう」已确认缺席。公告仅涉及该位嘉宾。"
+      },
+      {
+        "url": "https://x.com/Specialite_JP/status/2130265485585617229",
+        "date": "2026-12-08",
+        "type": "套装与活动券",
+        "kind": "release",
+        "note": "购买指定角色套装，拍立得风格卡的角色固定。见面活动券先到先得。藍坂しう已确认缺席，购买前请先确认活动安排及剩余名额。"
       }
     ],
     "marketChecked": "2026-12-27"

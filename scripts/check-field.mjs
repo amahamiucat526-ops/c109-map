@@ -1,17 +1,20 @@
 import {strict as assert} from 'node:assert';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {byLabel,byHall,guide,loadCatalog,records,rankOrder} from '../site/guide.js';
 import {drawPicks,pickModes,pickCandidates} from '../site/picks.js';
 import {bestPlace,config,defaults,measure,presets,rangeText,recalculate,validConfig} from '../site/scoring.js';
-import {xAccounts,xHandle,profilePath,identity,brandAccounts} from '../site/x-avatars.js';
-import {portraits} from '../site/x-portraits.js';
+import {xAccounts,xHandle,profilePath,identity,brandAccounts,localPortrait,portraitThumb} from '../site/x-avatars.js';
+import {portraits,portraitDate} from '../site/x-portraits.js';
 import {galleryFor} from '../site/gallery.js';
+import {searchBooths} from '../site/search.js';
+import {profileCandidates} from './review-profiles.mjs';
 import {facetMatch,emptyFacets,countChoices} from '../site/subjects.js';
 const read=k=>JSON.parse(readFileSync('site/data/'+k+'.json'));
 await loadCatalog(read);
 // Public X profiles are matched by account. Booth numbers repeat across days.
 const day2=Object.entries(read('d2-cos')).map(([label,r])=>({...r,label,handle:r.x}));
-const registered=new Set();
+const registered=new Set(),profileFiles=new Set();
+assert.match(portraitDate,/^\d{4}-\d{2}-\d{2}$/);
 for(const r of [...records,...day2]){
   const handles=xAccounts(r);
   const card=r.enterprise?brandAccounts(r):identity(r);
@@ -20,24 +23,84 @@ for(const r of [...records,...day2]){
     assert.match(h,/^\w{1,15}$/);
     assert(card.includes('href="https://x.com/'+h+'"'));
     registered.add(h.toLowerCase());
+    const path=localPortrait(h);
+    assert.equal(localPortrait(h.toUpperCase()),path);
+    if(!path){assert.equal(portraitThumb(h),'');continue}
+    assert.match(path,/^\.\/x-faces\/\d{2}\/\d{2,22}\.webp$/);
+    assert(card.includes('data-picture="'+path+'"'),h);
+    assert(portraitThumb(h).includes('src="'+path+'"'),h);
+    profileFiles.add(path.slice('./x-faces/'.length));
   }
 }
 for(const [h,path] of Object.entries(portraits)){
   assert(registered.has(h),h);
   const user={screen_name:h,protected:false,avatar_url:'https://pbs.twimg.com/profile_images/'+path};
   assert.equal(profilePath({code:200,user},h.toUpperCase()),path);
+  const id=path.split('/')[0];
+  assert.equal(localPortrait(h),'./x-faces/'+id.slice(-2)+'/'+id+'.webp');
   assert(!profilePath({code:200,user},h+'x'));
   assert(!profilePath({code:200,user:{...user,protected:true}},h));
 }
+const installed=readdirSync('site/x-faces',{recursive:true}).filter(f=>f.endsWith('.webp'));
+assert.deepEqual(new Set(installed),profileFiles,'Missing or unreferenced account portrait');
+for(const f of installed){
+  const data=readFileSync('site/x-faces/'+f);
+  assert.equal(data.toString('ascii',0,4),'RIFF',f);
+  assert.equal(data.toString('ascii',8,12),'WEBP',f);
+  assert.equal(data.readUInt32LE(4)+8,data.length,f);
+}
+assert(!localPortrait('../pedori3'));
+assert(!localPortrait('__proto__'));
+assert(!profilePath({code:200,user:{screen_name:'x',protected:false,avatar_url:'https://pbs.twimg.com/media/file.jpg'}},'x'));
+assert(!profilePath({code:200,user:{screen_name:'x',protected:false,avatar_url:'https://pbs.twimg.com/profile_images/42/../other.jpg'}},'x'));
 assert(!xHandle('https://x.com/guest/status/123'));
 assert(!xHandle('https://example.org/x.com/guest'));
 assert.deepEqual(xAccounts(byLabel.get('112')),['trompe_official','FerenneOfficial']);
+assert.deepEqual(xAccounts(byLabel.get('2333')),['cotton_kodame','cotton_osaka2']);
 assert.deepEqual(xAccounts(byLabel.get('2641')),['NIKKE_japan']);
 assert.deepEqual(xAccounts(byLabel.get('A21ab')),['pedori3']);
+assert.deepEqual(xAccounts(byLabel.get('ウ16ab')),['curl_Q_']);
+assert.equal(byLabel.get('ウ16ab').pixiv,'14970603');
+const post={url:'https://x.com/curl_Q_/status/2133849778387644530',displayName:'最中かーる@3日目(木)東ウ16ab',text:'C109 新刊'};
+assert.deepEqual(profileCandidates(post),[{label:'ウ16ab',handle:'curl_Q_',url:post.url,source:'displayName'}]);
+assert.equal(profileCandidates({...post,displayName:'最中かーる',text:'Ｃ１０９ 木曜日 東１ホール「ウ－１６ａｂ」'})[0].source,'text');
+for(const displayName of ['最中かーる@2日目 東ウ16ab','最中かーる@3日目 西ウ16ab','別の人@3日目 東ウ16ab']){
+  assert.deepEqual(profileCandidates({...post,displayName}),[]);
+}
+for(const text of ['RT @example C109','C109 代理で告知します','C109 友人サークルに委託します']){
+  assert.deepEqual(profileCandidates({...post,text}),[]);
+}
+assert.equal(byLabel.get('ウ16ab').name,'Chocomonaka');
+assert.equal(byLabel.get('ウ16ab').author,'最中かーる');
+assert.equal(xHandle('https://x.com/curl_Q_'),'curl_Q_');
+assert(localPortrait('curl_Q_'));
+assert.deepEqual(xAccounts(byLabel.get('あ15ab')),['uoouchan','FuwaMochiri']);
+assert.deepEqual(xAccounts(byLabel.get('ノ39b')),['furidsode_ltdex','toeisubway']);
+assert.deepEqual(xAccounts(byLabel.get('ユ16a')),['kureinkenkyujo','IZBUCHITASUKU']);
+assert.deepEqual(xAccounts(byLabel.get('ヌ35b')),['Myo58f','Mamouna_inori']);
+assert.deepEqual(xAccounts(byLabel.get('S04b')),['pquppqupchan','chayatei_']);
+assert.deepEqual(xAccounts(byLabel.get('め28a')),['girlsvampi20727','minori_chigusa','teren_mikami']);
+assert.deepEqual(new Set(searchBooths('@minori_chigusa').map(r=>r.label)),new Set(['め28a','め28b']));
+assert.deepEqual(new Set(searchBooths('@ice_to_choco').map(r=>r.label)),new Set(['め39a','め39b']));
+assert.equal(byLabel.get('め28a').audience,undefined);
+for(const query of ['@curl_Q_','https://x.com/curl_Q_','https://x.com/curl_q_?s=21']){
+  assert.deepEqual(searchBooths(query).map(r=>r.label),['ウ16ab'],query);
+}
+assert.deepEqual(searchBooths('@FuwaMochiri').map(r=>r.label),['あ15ab']);
+const authorQuery={};
+assert.equal(searchBooths('FuwaMochiri',records,authorQuery)[0].label,'あ15ab');
+assert.equal(authorQuery.account,'fuwamochiri');
+searchBooths('あ15ab',records,authorQuery);
+assert.equal(authorQuery.account,undefined);
+const sharedSeats=searchBooths('@suimya').map(r=>r.label);
+assert(sharedSeats.includes('ア11a')&&sharedSeats.includes('ア11b'));
 assert.deepEqual(xAccounts(byLabel.get('A16ab')),['YuFu_toyomimasu']);
 assert.deepEqual(xAccounts(byLabel.get('ね19b')),['yoshiku449']);
 assert.deepEqual(xAccounts(day2.find(r=>r.label==='ね19b')),['sinano_T']);
-console.log('Checked X account mapping for',registered.size,'handles and',Object.keys(portraits).length,'profile image paths.');
+assert(localPortrait('pedori3'));
+assert(localPortrait('sinano_T')&&localPortrait('yoshiku449'));
+assert.notEqual(localPortrait('sinano_T'),localPortrait('yoshiku449'));
+console.log('Checked X account mapping for',registered.size,'handles and',profileFiles.size,'profile images.');
 const subjects=read('subjects'),media=read('portfolios');
 for(const key of [...Object.keys(subjects),...Object.keys(media)])assert(byLabel.has(key),key);
 for(const r of records){
@@ -196,7 +259,7 @@ if(readFileSync('site/index.html','utf8').includes('./food-map.js')){
   const {planKey,pinData,mapData}=await import('../site/food-map.js');
   const {LAYOUTS}=await import('../site/atlas.js');
   const {annual2025}=await import('../site/annual-2025.js');
-  const {xCounts,authorProfiles,accountOnly}=await import('../site/x-counts.js');
+  const {xCounts,authorProfiles,accountOnly,profileCounts}=await import('../site/x-counts.js');
   const {xDirectory,renderPlatform}=await import('../site/social.js');
   assert.equal(new Set(diningPins.map(p=>p.number)).size,34);
   for(const [i,pin] of diningPins.entries()){
@@ -214,11 +277,67 @@ if(readFileSync('site/index.html','utf8').includes('./food-map.js')){
   }
   const {accounts,booths,ranked}=xDirectory();
   assert.equal(booths.length,records.filter(r=>xAccounts(r).length).length);
-  assert.equal(ranked,distinctFans.size+Object.keys(accountOnly).length);
-  assert.equal(distinctFans.size,604+Object.keys(xCounts).length);
+  const projects=Object.values(profileCounts).filter(s=>s.project).length;
+  assert.equal(ranked,distinctFans.size+Object.keys(accountOnly).length+projects);
+  assert.equal(distinctFans.size,604+Object.keys(xCounts).length+Object.keys(profileCounts).length-projects);
+  assert.equal(accounts.find(a=>a.key==='girlsvampi20727').sample.followers,25523);
+  assert.equal(profileCounts.piyopoyo8.followers,242282);
+  assert.equal(profileCounts.dowmansayman.followers,79760);
+  const choco=byLabel.get('ウ16ab');
+  assert.equal(choco.audience.followers,617860);
+  assert(choco.standing.followers);
+  assert(accounts.find(a=>a.key==='curl_q_').rank>0);
   for(const r of records)if(Object.hasOwn(accountOnly,r.handle?.toLowerCase()))assert(!r.standing?.followers);
-  assert.equal(xDirectory('circles').accounts.length,7725+Object.keys(authorProfiles).length);
-  assert.equal(xDirectory('brands').accounts.length,73);
+  const newCircles=records.filter(r=>!r.enterprise&&r.extra.handleEvidence);
+  for(const r of newCircles){
+    const profile='https://x.com/'+r.handle;
+    if(r.extra.handleDisplay){
+      assert.equal(r.profileProof,profile);
+      assert(r.extra.handleDisplay.includes(r.author));
+      assert(r.extra.handleDisplay.normalize('NFKC').includes(r.label));
+    }else{
+      assert((r.pixiv&&r.profileProof==='https://www.pixiv.net/users/'+r.pixiv)||
+        /^https:\/\/www\.comic1\.jp\/CM\d+_circle_list\.htm$/.test(r.profileProof)||
+        /^https:\/\/oshinagaki\.bmth\.dev\/event\/(?:C108\/day\/[12]|C102\/day\/2)\/block\/[a-zA-Zぁ-ヺ](?:\?page=\d+)?#\d+(?:ab|[ab])?$/.test(r.profileProof)||
+        (r.label==='R01ab'&&r.handle==='minashika_t'&&r.profileProof==='https://twiman.net/user/375341113')||
+        (r.label==='め28a'&&r.profileProof==='https://twiman.net/user/1877268816067203072')||
+        (r.profileProof.startsWith(profile+'/status/')&&/\/status\/\d{16,20}$/.test(r.profileProof)),r.label);
+    }
+    if(r.extra.sharedXWith){
+      const other=byLabel.get(r.extra.sharedXWith);
+      if(r.author!==other.author)assert(['め39a','g33a'].includes(r.label));
+      assert.equal(other.handle,r.handle);
+    }
+  }
+  for(const r of records.filter(r=>r.extra.xMembers)){
+    assert.equal(r.handle,r.extra.xMembers[0].handle);
+    for(const m of r.extra.xMembers){
+      if(m.role==='project')assert.equal(m.handle,r.handle);
+      else if(m.role==='circle')assert.equal(m.author,r.name);
+      else assert(r.author.includes(m.author));
+      if(m.alsoAt)assert.equal(byLabel.get(m.alsoAt).handle,m.handle);
+      assert(m.evidence.startsWith('https://x.com/'+m.handle+'/status/')||
+        (r.label==='め28a'&&m.evidence===r.profileProof));
+    }
+  }
+  const newBrands=records.flatMap(r=>Object.keys(r.accountEvidence||{}));
+  const previousHandles=new Set(records.filter(r=>!r.enterprise&&r.handle&&!r.extra.handleEvidence).map(r=>r.handle.toLowerCase()));
+  for(const r of [...records,...day2].filter(r=>r.extra?.saleAccounts)){
+    assert(!r.enterprise&&r.handle&&r.extra.saleAccounts.length);
+    const known=new Set([r.handle,...(r.extra.xMembers||[]).map(m=>m.handle)].map(h=>h.toLowerCase()));
+    for(const {handle,evidence} of r.extra.saleAccounts){
+      assert(!known.has(handle.toLowerCase()),r.label+' repeated X account');
+      assert(evidence.startsWith('https://x.com/'+handle+'/status/')&&/\/status\/\d{19}$/.test(evidence),r.label+' missing X announcement');
+      assert(xAccounts(r).includes(handle));
+      known.add(handle.toLowerCase());
+    }
+    assert.equal(xAccounts(r).length,known.size);
+  }
+  const additions=records.filter(r=>!r.enterprise&&(r.extra.handleEvidence||r.extra.xMembers||r.extra.saleAccounts));
+  const newHandles=new Set(additions.flatMap(xAccounts).map(h=>h.toLowerCase()).filter(h=>!previousHandles.has(h)));
+  assert.equal(xDirectory('circles').accounts.length,7725+Object.keys(authorProfiles).length+newHandles.size);
+  assert(accounts.find(a=>a.key==='suimya').seats.length>=2);
+  assert.equal(xDirectory('brands').accounts.length,73+new Set(newBrands).size);
   assert.deepEqual(new Set(accounts.map(a=>a.key)),new Set(records.flatMap(xAccounts).map(h=>h.toLowerCase())));
   for(const [i,a] of accounts.entries()){
     assert(a.seats.every(r=>xAccounts(r).some(h=>h.toLowerCase()===a.key)));

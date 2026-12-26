@@ -1,4 +1,4 @@
-import {xCounts,sharedProfiles} from './x-counts.js';
+import {xCounts,sharedProfiles,profileCounts} from './x-counts.js';
 import {sources,rankings,reach} from './score-data.js';
 
 export const MAX_HEAT=1000, HOT_HEAT=800;
@@ -61,6 +61,9 @@ export function initializeScores(records){
   for(const r of circles){
     const h=r.handle?.toLowerCase();
     const allow=!Object.hasOwn(sharedProfiles,h)||sharedProfiles[h].includes(String(r.uid));
+    if(allow&&Object.hasOwn(profileCounts,h)&&!profileCounts[h].project){
+      r.audience={handle:r.handle,...profileCounts[h]};
+    }
     if(allow&&!r.audience&&Number.isSafeInteger(xCounts[h])){
       r.audience={handle:r.handle,followers:xCounts[h],source:'https://api.fxtwitter.com/2/profile/'+r.handle,title:'FxTwitter · X',asOf:'2026-12-15'};
     }

@@ -1,6 +1,6 @@
 import {diningPins} from './shop-layer.js';
 import {eventFood,eventStops} from './event-food.js';
-import {records,selected,fold,planTrip,user} from './guide.js';
+import {records,selected,fold,planTrip,user,withdrawn} from './guide.js';
 import {visitSegments} from './itinerary.js';
 import {frames,placement,facing} from './booth-model.js';
 import {exhibitionFront} from './expo-model.js';
@@ -43,7 +43,7 @@ function savedGoals(){
     if(visit>1)goals[start].sub='返回'+goals[start].sub;
   }
   // Keep completed stops available for a return trip, outside the numbered route.
-  for(const r of saved)if(user.visited[r.key]){
+  for(const r of saved)if(user.visited[r.key]&&!withdrawn(r)){
     const goal=boothGoal(r);
     goal.sub='已去 · '+goal.sub;
     goals.push(goal);

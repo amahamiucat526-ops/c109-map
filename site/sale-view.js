@@ -1,3 +1,4 @@
+import {onlineLinks} from './online.js';
 import {html,icon} from './ui.js';
 
 const money=n=>'¥'+Number(n).toLocaleString('zh-CN');
@@ -25,7 +26,7 @@ function rows(s){
   if(!s.items.length)return '<p class="sheet-note">暂未核实会场价。</p>';
   const list=s.items.map(o=>'<li>'+
     (o.image?salePicture(o.image,o.title):'')+
-    '<div><b>'+html(o.title)+'</b>'+(o.detail?'<span>'+html(o.detail)+'</span>':'')+'</div>'+salePrice(o)+'</li>').join('');
+    '<div><b>'+html(o.title)+'</b>'+(o.detail?'<span>'+html(o.detail)+'</span>':'')+onlineLinks(o)+'</div>'+salePrice(o)+'</li>').join('');
   const contents=s.items.filter(t=>t.contents?.length).map(t=>'<div class="set-parts"><b>'+html(t.title)+'内容</b><ol>'+t.contents.map(v=>'<li>'+html(v)+'</li>').join('')+'</ol></div>').join('');
   return '<ul class="sheet-prices">'+list+'</ul>'+contents;
 }

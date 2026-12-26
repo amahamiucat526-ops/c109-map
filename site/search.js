@@ -1,6 +1,7 @@
 import {records,byKey,byLabel,user,ipName} from './guide.js';
 import {aliases} from './search-aliases.js';
 import {descriptionSearch} from './book-search.js';
+import {xAccounts} from './x-avatars.js';
 
 const cache=new WeakMap(),groups=new Map();
 const chars={'東':'东','館':'馆','鐵':'铁','檔':'档','藍':'蓝','學':'学','應':'应','樂':'乐','寫':'写','體':'体','廣':'广','島':'岛','葉':'叶','櫻':'桜','樱':'桜','龍':'龙','愛':'爱','壞':'坏','戰':'战','勝':'胜','絕':'绝','區':'区','團':'团','畫':'画','與':'与','銀':'银','雙':'双'};
@@ -14,7 +15,7 @@ let indexed=0;
 function isIdentifier(term){
   for(;indexed<records.length;indexed++){
     const r=records[indexed];
-    for(const n of [r.name,r.author,r.extra?.author,r.owner?.name,r.handle,...r.ips,...r.ips.map(ipName),
+    for(const n of [r.name,r.author,r.extra?.author,r.owner?.name,...xAccounts(r),...r.ips,...r.ips.map(ipName),
       ...(r.guests||[]).map(g=>g.name)])if(n)identifiers.add(normalize(n));
   }
   return identifiers.has(term);
@@ -26,7 +27,7 @@ for(const group of [...aliases,['Frenchletter','フレンチレター','藤崎�
 export const matchingTag=(name,q)=>{const text=normalize(name),term=normalize(q);return (groups.get(term)||[term]).some(t=>text.includes(t))};
 function entry(r){
   if(!cache.has(r)){
-    const main=[r.name,r.author,r.handle,r.extra?.author,r.flagship?.title,r.owner?.name,
+    const main=[r.name,r.author,...xAccounts(r),r.extra?.author,r.flagship?.title,r.owner?.name,
       ...(r.guests||[]).flatMap(g=>[g.name,g.role,g.look?.character,g.look?.ip,g.profile?.split('/').at(-1)]),...(r.ips||[]),...(r.ips||[]).map(ipName)];
     const names=[...new Set(main.filter(Boolean).map(normalize).filter(Boolean))];
     const blocks=[...names,normalize(r.label),normalize(r.extra?.ip),...r.search.split('•').map(normalize),...(r.experiences||[]).map(normalize)];
@@ -77,6 +78,7 @@ function approximate(names,t){
 export function searchBooths(raw,pool=records,context={}){
   delete context.intent;
   delete context.evidence;
+  delete context.account;
   let input=String(raw||'').normalize('NFKC').trim().slice(0,120);
   if(!input)return [];
   const direct=byKey.get(input)||byLabel.get(input);
@@ -89,7 +91,16 @@ export function searchBooths(raw,pool=records,context={}){
     if(!input)return pool;
   }
   const account=/^(?:@|https?:\/\/)/i.test(input);
-  input=input.replace(/^[@#]/,'').replace(/^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/([^/?]+).*$/i,'$1');
+  input=input.replace(/^[@#]/,'').replace(/^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/(\w{1,15})(?:[/?#].*)?$/i,'$1');
+  // Preserve underscores and numeric account names before fuzzy or seat matching.
+  if((account||input.includes('_'))&&/^\w{1,15}$/.test(input)){
+    const key=input.toLowerCase();
+    const exact=pool.filter(r=>xAccounts(r).some(h=>h.toLowerCase()===key));
+    if(exact.length){
+      context.account=key;
+      return exact;
+    }
+  }
   const key=input.replace(/[\s\-‐·号]/g,'');
   const booth=key.match(/^([a-zA-Zぁ-ヺ])(\d{1,2})(ab|a|b)?$/i);
   if(booth||/^\d{3,4}$/.test(key)){
@@ -106,6 +117,9 @@ export function searchBooths(raw,pool=records,context={}){
   }
   const term=normalize(input);
   if(!term)return [];
+  // Unprefixed names can also match a circle, a title or a tag. Keep those
+  // results while showing the right person's photo in a shared booth.
+  if(/^\w{1,15}$/.test(input))context.account=input.toLowerCase();
   if(!account&&!groups.has(term)&&pool[0]?.key?.startsWith('C109-D3-')){
     const works=descriptionSearch(input,pool,context,matchingTag,()=>isIdentifier(term));
     if(works){

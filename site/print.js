@@ -1,5 +1,5 @@
 import {$,html,icon} from './ui.js';
-import {selected,planTrip,visitSegments,user,routePrefs} from './guide.js';
+import {selected,planTrip,visitSegments,user,routePrefs,withdrawn} from './guide.js';
 import {makePages,paintPage,totals,startText} from './print-pages.js';
 import {pdfWriter} from './print-pdf.js';
 
@@ -10,7 +10,7 @@ const shortDate=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,16).rep
 const downloadIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>';
 const head='<header class="pdf-head"><div><h2 id="print-title">导出参展计划</h2><small>A4 竖版 · 210 × 297 mm</small></div><button class="close" data-pclose aria-label="关闭导出">'+icon('close')+'</button></header>';
 function currentEntries(){
-  const list=selected();
+  const list=selected().filter(r=>!withdrawn(r));
   const trip=planTrip(list),order=[...trip,...list.filter(r=>user.visited[r.key])];
   // Keep the full itinerary's visit numbers when reprinting one hall or priority stops.
   const visits=new Array(trip.length);

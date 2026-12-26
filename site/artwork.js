@@ -1,6 +1,7 @@
 import {$,html,icon} from './ui.js';
 import {galleryFor} from './gallery.js';
 import {byKey,fmt} from './guide.js';
+import {saleImage} from './sale-pictures.js';
 
 const titles={archive:'往届品书','old-product':'往届商品',personal:'我的摊图',cut:'社团摊图',current:'本届宣传',work:'作者作品',profile:'作者头像'};
 const covers=new WeakMap();
@@ -10,11 +11,11 @@ function cover(r){
   return covers.get(r);
 }
 function picture(r,p,defer=false){
-  return '<img '+(defer?'data-src':'loading="lazy" src')+'="'+html(p.image)+'" alt="" referrerpolicy="no-referrer" decoding="async"'+(r.label==='A21ab'&&p.kind==='cut'?' class="french-thumb"':'')+'>';
+  return '<img '+(defer?'data-src':'loading="lazy" src')+'="'+html(saleImage(p.image,true))+'" alt="" referrerpolicy="no-referrer" decoding="async"'+(r.label==='A21ab'&&p.kind==='cut'?' class="french-thumb"':'')+'>';
 }
 export function thumb(r){
   const p=cover(r);
-  return !p?'':'<span class="booth-thumb" title="'+html(titles[p.kind]||p.title)+'">'+picture(r,p)+'</span>';
+  return !p||p.image===r.audience?.avatar?'':'<span class="booth-thumb" title="'+html(titles[p.kind]||p.title)+'">'+picture(r,p)+'</span>';
 }
 export function tile(r){
   const p=cover(r);

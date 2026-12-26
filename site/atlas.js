@@ -57,6 +57,14 @@ export function dayTwoPhotoIndex(catalog){
       const label=marker.label+side;
       if(!Object.hasOwn(catalog,label))continue;
       const row={...catalog[label],key:'C109-D2-W1-'+label,label,side,marker,bbox:rectangleFor(marker,side)};
+      // A withdrawal is still searchable by address. Older catalog images and
+      // announcements no longer represent what can be bought on the day.
+      if(row.absent){
+        row.salesPosts=(row.salesPosts||[]).filter(p=>p.type==='缺席公告');
+        row.sales=[];
+        row.menus=[];
+      }
+      row.hasMarket=!row.absent&&!!(row.salesPosts?.length||row.sales?.length||row.menus?.some(m=>m.reviewed));
       rows.push(row);seats.set(label,row);
     }
     if(!rows.length||(rows.length>1&&rows[0].side==='ab'))throw Error('西 1 馆第二日桌号不完整 '+marker.label);

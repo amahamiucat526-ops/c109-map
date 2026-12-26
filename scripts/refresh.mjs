@@ -11,7 +11,8 @@ if (!Number.isSafeInteger(snapshot.revision) || !snapshot.sources || !snapshot.e
   throw new Error('Invalid current snapshot. Refusing to overwrite.');
 }
 
-// These four scripts identify disjoint C109 D3 blocks. Never normalize case or kana.
+// The four D3 groups and the separate D2 photo group use distinct seats.
+// Never normalize case or kana.
 const groups = {
   'east123-d3': ['東', 3907, /^[ァ-ヺ]/u],
   'east7-d3': ['東', 1777, /^[A-Z]/],
@@ -35,6 +36,29 @@ for (const [name, [, count, block]] of Object.entries(groups)) {
     throw new Error(name + ': local UID index mismatch');
   }
   expected[name] = seats;
+}
+
+// The original domain stopped resolving in December 2026. Do not contact a
+// potentially reassigned domain or advance the timestamp on cached data.
+const configured = process.env.C109_GALLERY_BASE?.trim();
+if (!configured) {
+  for (const name of requested) {
+    const saved = snapshot.sources[name];
+    if (saved?.count !== expected[name].size || !saved.data) {
+      throw new Error(name + ': incomplete saved gallery');
+    }
+    for (const [label, item] of Object.entries(saved.data)) {
+      if (String(expected[name].get(label)?.uid) !== item.uid) {
+        throw new Error(name + ': unknown booth in saved gallery');
+      }
+    }
+  }
+  console.log('No verified remote gallery configured. Checked the saved index without changing its date.');
+  process.exit(0);
+}
+const gallery = new URL(configured.endsWith('/') ? configured : configured + '/');
+if (gallery.protocol !== 'https:' || gallery.username || gallery.password || gallery.search || gallery.hash) {
+  throw new Error('C109_GALLERY_BASE must be an HTTPS directory URL.');
 }
 
 function parseGroup(name, rows) {
@@ -92,7 +116,7 @@ function parseGroup(name, rows) {
 async function update(name) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const url = 'https://comicmarket-labo.com/data/gallery/' + name + '.json';
+      const url = new URL(name + '.json', gallery);
       const response = await fetch(url, {
         headers: {
           Accept: 'application/json',

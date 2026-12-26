@@ -18,8 +18,10 @@ export function mergeImages(media,circles,companies,flagships,previews,portfolio
         if(day===3){previews[label]=[];portfolios[label]=[]}
         continue;
       }
-      c.menus=(item.menus||[]).map(id=>'https://comicmarket-labo.com/promo/'+c.uid+'/'+id+'.webp');
-      if(c.menus.length)c.hasMenu=true;
+      // Only the external catalogue could resolve its promo UUIDs. Keep
+      // independent, verified media when merging a cached snapshot.
+      c.menus=(c.menus||[]).filter(m=>!(m.url||m).startsWith('https://comicmarket-labo.com/'));
+      c.hasMenu=!!c.menus.length;
       if(day===3&&item.pixiv?.length){
         portfolios[label]=item.pixiv.map(([id,stamp])=>({image:'https://embed.pixiv.net/decorate.php?illust_id='+id+'&mdate='+stamp,url:'https://www.pixiv.net/artworks/'+id,type:'work',title:'Pixiv · 作者作品（参考）'}));
       }

@@ -14,6 +14,8 @@ export function weightSummary(){
   return dimensions.map(([field,name],i)=>config.weights[i]?name+(config[field]?'（'+config[field]+'）':'')+' '+percent(100*config.weights[i]/total(config)):'').filter(Boolean).join(' · ');
 }
 export const method='销量、收藏和粉丝数按各自样本内的百分位计分。Melonbooks 取所选范围内的最佳名次，区间取中点，按（榜单长度 + 1 − 名次）÷ 榜单长度换算。缺项权重按比例分给有记录的项目，全部缺失时不评分。将加权结果记为 p（0 到 1），热度为 500 × (p + 1 − √(1 − p))，拉开高分段的差距，最后四舍五入。';
+// A recorded percentile with any positive weight always produces a score, even 0.
+export const fansExcluded=r=>r.score==null&&!!r.standing?.followers;
 export function breakdown(r){
   const parts=measure(r,config,true)?.parts||[];
   const lines=dimensions.map(([field,name,color],i)=>{
@@ -30,13 +32,14 @@ export function breakdown(r){
     }).join('');
     return '<div class="chart-links"><strong>Melonbooks · '+(field==='annual'?'成年商业漫画年榜':'历届新刊人气榜')+'</strong>'+links+'</div>';
   }).join('');
-  return '<div class="score-split">'+lines+'</div><p class="dim">'+(r.scoreRaw==null?'当前权重下暂无可比数据。':'热度 '+r.scoreRaw.toFixed(2)+' 分。各项显示有效权重，分数按加权贡献比例分摊，显示时四舍五入。')+'</p>'+
+  const hint=fansExcluded(r)?'已收录 X 粉丝数。点「热度权重」选择「粉丝榜」，或调高 X 粉丝数的权重，就能看到评分。':'当前权重下暂无可比数据。';
+  return '<div class="score-split">'+lines+'</div><p class="dim">'+(r.scoreRaw==null?hint:'热度 '+r.scoreRaw.toFixed(2)+' 分。各项显示有效权重，分数按加权贡献比例分摊，显示时四舍五入。')+'</p>'+
     weightsButton(r.key)+charts;
 }
 function about(){
   const links=['annual','event'].map(field=>'<div class="weight-links">'+periods(field).map(p=>link(sources[field][p].url,p)).join('')+'</div>');
   return '<details class="explain"><summary>换算方法与数据来源</summary><p>'+method+'</p>'+
-   '<p>'+link('https://comicmarket-labo.com/c109/gallery/','DLsite / FANZA 历史记录')+' 截至 2026.11.21。X 粉丝为 12 月 14 至 15 日的公开账号快照，可在摊位详情核对。</p>'+
+   '<p>コミケラボ收录的 DLsite / FANZA 历史记录截至 2026.11.21。X 粉丝数来自公开记录，每个账号的核对日期和来源见摊位详情。</p>'+
    '<p>Melonbooks 成年商业漫画年榜取各年前 50，按作者匹配。链接含成人向内容。</p>'+links[0]+
    '<p>同人新刊榜取各届作品人气排序前 300 中的同人志，按社团和作者匹配，保留原位次。2026.12.15 记录，网页可能更新。</p>'+links[1]+
    '<p>热度仅供逛摊参考，不能代表现场销量。</p></details>';

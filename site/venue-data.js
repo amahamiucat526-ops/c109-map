@@ -47,8 +47,7 @@ function hall(id, theme, description, extra = {}) {
     officialPlan(corporate ? 15 : block === 'e' ? 12 : 14),
   ];
   if (!corporate) {
-    const map = {e:number === '7' ? 'east7' : 'east123', w:'west12', s:'south12'}[block];
-    links.push(link('三日目社团查询 · コミケラボ', 'https://comicmarket-labo.com/c109/map/' + map + '/day3/'));
+    links.push(link('社团查询 · 官方 WebCatalog', 'https://webcatalog.circle.ms/'));
   }
   return {
     id, code:id.toUpperCase(), name:district + number + '馆',

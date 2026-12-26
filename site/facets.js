@@ -1,6 +1,7 @@
 import {searchBooths,matchingTag} from './search.js';
 import {$,icon,html} from './ui.js';
 import {records,ipName,fmt} from './guide.js';
+import {salePictures} from './sale-pictures.js';
 import {groups,emptyFacets,countChoices,facetMatch} from './subjects.js';
 
 const buttons=(key,value,active)=>' data-'+key+'="'+html(value)+'" aria-pressed="'+active+'"';
@@ -18,8 +19,10 @@ export function addFilter(k,t){
 function baseRecords(term=scope.query.trim(),ctx){
   if(!ctx)ctx=bookContext={current:scope.withMenu};
   return (term?searchBooths(term,records,ctx):records).filter(r=>(!scope.browseHall||r.hall===scope.browseHall)&&
-    (!scope.withImage||r.myPicture||r.sheets?.length||r.cuts?.length||r.audience?.avatar&&!r.adult||r.avatar||r.previews?.length||r.menus?.length||r.portfolio.length||r.image||r.owner?.photo||r.guests?.some(g=>g.image||g.look)||r.items?.some(o=>o.image)||r.products.some(o=>o.image))&&
-    (!scope.withMenu||r.hasMenu||r.items?.length||r.prices?.length||r.products.some(p=>p.event==='C109')));
+    (!scope.withOnline||r.hasOnline)&&
+    (!scope.withSales||salePictures(r).length>0)&&
+    (!scope.withImage||salePictures(r).length||r.myPicture||r.sheets?.length||r.cuts?.length||r.audience?.avatar&&!r.adult||r.avatar||r.previews?.length||r.menus?.length||r.portfolio.length||r.image||r.owner?.photo||r.guests?.some(g=>g.image||g.look)||r.items?.some(o=>o.image||o.shopImage)||r.products.some(o=>o.image||o.shopImage)||r.shopOnly?.some(o=>o.shopImage))&&
+    (!scope.withMenu||r.hasMarket));
 }
 export function matches(){
   return baseRecords().filter(r=>facetMatch(r,choices,'',all));
@@ -31,7 +34,7 @@ export function countQuery(term){
 export function snapshot(){
   const ids=new Set(matches().map(r=>r.key));
   const label=groups.flatMap(([k])=>choices[k].map(t=>name(k,t))).join(' · ');
-  return {ids,label:[scope.query,label].filter(Boolean).join(' · ')||'匹配摊位',count:countFilters(),books:bookContext};
+  return {ids,label:[scope.query,label,scope.withOnline?'本届可网购':'',scope.withSales?'有贩卖图':''].filter(Boolean).join(' · ')||'匹配摊位',count:countFilters(),books:bookContext};
 }
 function menuOptions(){
   const k=panel;if(!k)return '';
@@ -78,8 +81,10 @@ export function initFacets(state,refresh){
     if(d.facet){panel=panel===d.facet?'':d.facet;keyword='';draw();return}
     if('facetFinish'in d){panel='';draw();return}
     if('resetFacets'in d){
-      resetFilters();scope.query='';scope.browseHall='';scope.withMenu=false;scope.withImage=false;$('image-only').checked=false;
-      $('tag-keyword').value='';$('menu-only').checked=false;document.querySelector('[data-setting="browseHall"]').value='';
+      resetFilters();scope.query='';scope.browseHall='';
+      scope.withMenu=scope.withImage=scope.withOnline=scope.withSales=false;
+      for(const id of ['menu-only','image-only','sales-only','shop-only'])$(id).checked=false;
+      $('tag-keyword').value='';document.querySelector('[data-setting="browseHall"]').value='';
     }
     if('groupClear'in d)choices[panel]=[];
     if('matchMode'in d)all=!all;

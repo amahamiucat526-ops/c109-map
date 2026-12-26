@@ -8,8 +8,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node scripts/check.mjs && node scripts/check-guide.mjs && node scripts/check-field.mjs && node scripts/check-public.mjs",
+    "test": "node scripts/check.mjs && node scripts/check-guide.mjs && node scripts/check-field.mjs && node scripts/check-sales.mjs && node scripts/check-market.mjs && node scripts/check-pictures.mjs && node scripts/check-public.mjs && node scripts/check-venue.mjs",
+    "album": "node scripts/album.mjs",
     "refresh": "node scripts/refresh.mjs",
-    "start": "node scripts/preview.mjs"
+    "start": "node scripts/preview.mjs",
+    "pretest": "node scripts/prepare-media.mjs",
+    "prestart": "node scripts/prepare-media.mjs",
+    "prealbum": "node scripts/prepare-media.mjs",
+    "prerefresh": "node scripts/prepare-media.mjs"
   }
 }

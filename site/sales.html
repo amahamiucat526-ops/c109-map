@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0e1f34">
+  <title>C109 三日目 · 场贩图册</title>
+  <link rel="stylesheet" href="./sales.css?v=1227d3a">
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <div class="identity"><svg width="40" height="38" viewBox="0 0 42 38" fill="currentColor" aria-hidden="true"><path d="M1 6 12 1l9 4.7L10 11zm21-.3L31 1 41 6 30 11ZM2 9l8 4.1 9.8-4.4-4 12L10 23zM40 9l-8 4.1-9.8-4.4 4 12L32 23z"/><path d="m1 24 7-3 2 4.7 8-3.4v10L12 36zm40 0-7-3-2 4.7-8-3.4v10l6 3.7z" opacity=".83"/></svg>
+      <div><h1>C109 <span>三日目</span></h1><small>2026.12.31 · 东京 Big Sight</small></div>
+    </div>
+    <span class="edition">场贩图册</span>
+    <a id="home" href="./" class="home"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/></svg>会场地图</a>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>在浏览器中打开图册并启用 JavaScript，即可翻看图片和价格。</noscript>
+  <section class="filters" aria-label="搜索和筛选">
+    <div class="tools">
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="q" placeholder="搜摊号、作者、商品或公告" aria-label="查找摊位、X 账号、商品和公告" autocomplete="off"></label>
+      <select id="hall" aria-label="选择展馆"><option value="">全部展馆</option></select>
+      <button id="reset" type="button">重置</button>
+    </div>
+    <div id="tabs" aria-label="筛选条件" role="group"></div>
+  </section>
+  <div class="summary"><strong id="count" aria-live="polite">正在读取图册…</strong><span id="info"></span></div>
+  <div class="grid" id="grid"></div>
+  <section id="empty" hidden><h2>没找到匹配的摊位</h2><p>试试取消「有图」筛选，或换个摊位号。</p><button id="show-all">查看全部</button></section>
+  <button id="more" hidden>查看更多</button>
+  <footer>场贩信息来自摊主及展商在 X、Pixiv、官网和网店发布的公告与品书。标为预定价的商品尚待确认。头像取自摊位对应的公开 X 账号，点账号可查看主页。价格单位为日元，库存及最终售价以现场和网店为准。</footer>
+</main>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="bar"><button class="back" data-dismiss><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>返回图册</button><a id="map" target="_blank" rel="noopener noreferrer">地图定位 ↗</a><button class="close" data-dismiss aria-label="关闭详情">×</button></div>
+  <div class="detail-title"><span id="where" class="seat"></span><div id="faces"></div><div><h2 id="detail-title"></h2><div id="creator"></div></div></div>
+  <div id="detail-body"></div>
+</dialog>
+<dialog id="viewer" aria-label="查看贩卖图">
+  <div class="bar"><button data-dismiss class="back"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>返回</button><span id="counter"></span><button id="view-details">看价格</button><button id="zoom">放大</button><button class="close" data-dismiss aria-label="关闭大图">×</button></div>
+  <div id="canvas"><button id="enlarge" title="点图放大或还原"><img id="large" alt=""></button></div>
+  <div class="viewer-info"><button data-step="-1" aria-label="上一张">‹</button><div><strong id="name"></strong><div id="caption"></div></div><button data-step="1" aria-label="下一张">›</button></div>
+</dialog>
+<!--offline-->
+<script type="module" src="./sales.js?v=1227d3a"></script>
+</body>
+</html>

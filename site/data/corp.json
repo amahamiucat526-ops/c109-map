@@ -1889,7 +1889,16 @@
         "https://www.toypla.com/event_info/c109/image/new/20261127/cash_only_web.jpg",
         "https://www.toypla.com/event_info/c109/image/new/20261211/C109_tokuten.jpg"
       ]
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/toypla_info/status/2136402106395525258",
+        "date": "2026-12-25",
+        "type": "购买特典",
+        "kind": "release",
+        "note": "西 3 馆 1124 每消费满 10,000 日元随机赠一枚御神签风格挂件。不可挑选，可能重复，送完即止。"
+      }
+    ]
   },
   "1131": {
     "name": "スーパーリアル麻雀 Venus Returns",
@@ -10866,6 +10875,14 @@
         "date": "2026-12-20",
         "url": "https://note.com/lovelive_hasu/n/n0c40198abf19",
         "image": "https://pbs.twimg.com/media/HZ4DcOXbsAAbLop.jpg?name=large"
+      },
+      {
+        "name": "蓮ノート 無料配布セット",
+        "price": 0,
+        "detail": "内含 106 期入学指南、ラブカ PR 卡和千種みのり新绘《da capo》。待人流缓解后开始，整个会期每人限领一套，送完即止。",
+        "date": "2026-12-25",
+        "url": "https://x.com/hasunosora_SIC/status/2136386718257598797",
+        "venueSource": "https://note.com/lovelive_hasu/n/n5118c415f88f"
       }
     ],
     "salesMedia": [
@@ -10913,6 +10930,13 @@
       }
     ],
     "salesPosts": [
+      {
+        "url": "https://x.com/hasunosora_SIC/status/2136386718257598797",
+        "date": "2026-12-25",
+        "type": "购买特典与限购",
+        "kind": "notice",
+        "note": "单笔含税每满 3,000 日元随机送一册特典小说，共三种，收据不可合并。三款 10,000 日元商品每单各限一件。可用现金、信用卡、交通卡、微信支付和支付宝等，网络状况可能影响电子支付。"
+      },
       {
         "url": "https://x.com/hasunosora_SIC/status/2135337252914106846",
         "date": "2026-12-22",
@@ -27293,6 +27317,15 @@
         "url": "https://x.com/ZZZ_JP/status/2134846609175269547",
         "date": "2026-12-21",
         "title": "绝区零 · 购买特典"
+      }
+    ],
+    "salesPosts": [
+      {
+        "url": "https://x.com/ZZZ_JP/status/2134846609175269547",
+        "date": "2026-12-21",
+        "type": "购买特典",
+        "kind": "release",
+        "note": "《绝区零》按单次结算金额发放。满 5,000、10,000、15,000 日元分别有随机书签、文件夹、驱动盘钥匙扣，每部作品每单最多三件，送完即止。商品销售在 2511。"
       }
     ]
   },

@@ -1,6 +1,7 @@
 import {html,icon} from './ui.js';
-import {user,selected,budget,fmt,persist} from './guide.js';
+import {user,selected,budget,fmt,persist,withdrawn} from './guide.js';
 import {validYen,quantity,totals} from './itinerary.js';
+import {onlineLinks} from './online.js';
 
 const yen=n=>'¥'+fmt(n);
 const expenses={limit:'总预算',ticket:'入场',travel:'交通',food:'餐饮',other:'其他'};
@@ -28,19 +29,27 @@ function input(name,label,value,placeholder='0'){
   return '<label>'+label+'<span>¥ <input type="number" min="0" max="99999999" step="1" inputmode="numeric" name="'+name+'" placeholder="'+placeholder+'" value="'+(validYen(value)?value:'')+'"></span></label>';
 }
 function purchase([index,item],r){
+  // Resolve against the current catalogue, never a URL in an imported list.
+  const current=(r.enterprise?r.items:r.products)?.[index];
+  const matched=current&&[current.title,current.name,current.previousTitle].includes(item.title);
+  const link=matched?onlineLinks(current):'';
   const n=quantity(item),known=Number.isFinite(item.price),cost=known?item.price:item.estimate;
   const attr=' data-shopping-key="'+html(r.key)+'" data-shopping-index="'+html(index)+'"';
   const label=html(item.title);
+  if(withdrawn(r))return '<div class="purchase"'+attr+'><div><b>'+label+' × '+n+'</b><small>保留记录 · 未计入预算</small></div><span></span><span></span><button class="drop-item" data-remove-item aria-label="移除商品 '+label+'">'+icon('close')+'</button></div>';
   const estimate=known?'':'<form class="set-estimate"'+attr+'>'+input('estimate','自估单价',cost,'选填')+'<button>保存</button></form>';
-  return '<div class="purchase"'+attr+'><div><b>'+label+'</b><small>'+(known?'会场单价 '+yen(cost):validYen(cost)?'自估单价 '+yen(cost):'待核价')+'</small></div>'+
+  const unit=(matched&&current.sameAs?'与「'+html(current.sameAs)+'」同款，请核对数量 · ':'')+
+    (known?cost===0?'免费配布':'会场单价 '+yen(cost):validYen(cost)?'自估单价 '+yen(cost):'待核价');
+  return '<div class="purchase"'+attr+'><div><b>'+label+'</b><small>'+(matched&&current.reservationOnly?'仅限预约 · ':'')+unit+'</small>'+link+'</div>'+
     '<div class="quantity"><button data-qty="-1" aria-label="减少 '+label+'" '+(n===1?'disabled':'')+'>'+icon('minus')+'</button><b>'+n+'</b><button data-qty="1" aria-label="增加 '+label+'" '+(n===99?'disabled':'')+'>'+icon('plus')+'</button></div>'+
     '<strong>'+(cost!=null?yen(n*cost):'—')+'</strong><button class="drop-item" data-remove-item aria-label="移除商品 '+label+'">'+icon('close')+'</button>'+estimate+'</div>';
 }
 export function purchases(){
   const rows=groups(),b=budget();
   if(!rows.length)return '<div class="empty-guide">'+icon('box')+'<h3>还没选购商品</h3><p>打开摊位详情，在「本届贩卖」里点商品旁的 ＋。</p><button class="primary" data-bag="saved">查看收藏</button></div>';
-  return '<div class="bag-heading"><div><strong>'+rows.length+' 个摊位 · '+b.n+' 件商品</strong><small>'+['已标价 '+yen(b.sum),b.pending>b.unknown?'自估 '+yen(b.estimated):'',pending(b)].filter(Boolean).join(' · ')+'</small></div><button data-bag="budget">预算 '+yen(b.total)+icon('arrow')+'</button></div>'+
-    rows.map(({r,items,amount})=>'<section class="buy-group" data-shop="'+html(r.key)+'"><div><button data-record="'+html(r.key)+'"><b>'+html(r.area.name)+' '+html(r.label)+'</b><span>'+html(r.name)+'</span>'+icon('arrow')+'</button><strong>'+groupLabel(amount)+'</strong></div>'+
+  const active=rows.filter(g=>!withdrawn(g.r)).length;
+  return '<div class="bag-heading"><div><strong>'+active+' 个摊位 · '+b.n+' 件商品</strong><small>'+['已标价 '+yen(b.sum),b.pending>b.unknown?'自估 '+yen(b.estimated):'',pending(b),active<rows.length?'另有 '+(rows.length-active)+' 摊缺席':''].filter(Boolean).join(' · ')+'</small></div><button data-bag="budget">预算 '+yen(b.total)+icon('arrow')+'</button></div>'+
+    rows.map(({r,items,amount})=>'<section class="buy-group" data-shop="'+html(r.key)+'"><div><button data-record="'+html(r.key)+'"><b>'+html(r.area.name)+' '+html(r.label)+'</b><span>'+html(r.name)+'</span>'+icon('arrow')+'</button><strong>'+(withdrawn(r)?'已公告缺席':groupLabel(amount))+'</strong></div>'+
       items.map(v=>purchase(v,r)).join('')+'</section>').join('')+
     '<p class="bag-help">移除商品会保留摊位收藏。自估价只用于预算，确认会场价后自动改用会场价。</p>';
 }
@@ -55,7 +64,7 @@ function split(title,rows,total,help){
   return '<section class="money-split"><h3>'+title+'</h3>'+(graph?'<div class="money-track" aria-hidden="true">'+graph+'</div>'+legend:'<p class="bag-help">'+help+'</p>')+'</section>';
 }
 export function fundsView(){
-  const values=readFunds(user.funds),b=budget(),rows=groups();
+  const values=readFunds(user.funds),b=budget(),rows=groups().filter(g=>!withdrawn(g.r));
   const extra=Object.keys(expenses).slice(1).map(k=>[expenses[k],values[k]||0]);
   const total=b.total+extra.reduce((s,[,v])=>s+v,0);
   const left=values.limit==null?null:values.limit-total;

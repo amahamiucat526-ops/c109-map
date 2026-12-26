@@ -1,10 +1,11 @@
 import {authorProfiles} from './x-counts.js';
 import {initializeScores,MAX_HEAT} from './scoring.js';
 export {rankOrder} from './scoring.js';
-import {xHandle} from './x-avatars.js';
+import {xHandle,localPortrait} from './x-avatars.js';
 import {sheets,covers} from './sale-data.js';
 import {social,weekly,announcements,appearances,brandPhotos} from './social-data.js';
 import {currentImages,mergeImages} from './updates.js';
+import {canOrder,storeReference} from './online.js';
 import {classify,brandIPs} from './subjects.js';
 import {halls,LAYOUTS,sidesFor,objectId,rectangleFor,clean} from './atlas.js';
 import {passage} from './passages.js';
@@ -45,11 +46,13 @@ export function setRoutePrefs(start,mode=routePrefs.mode){
   try{if(typeof window!=='undefined')localStorage.setItem(prefsKey,JSON.stringify(routePrefs))}catch{}
 }
 export const selected=()=>Object.keys(user.saved).map(id=>byKey.get(id)).filter(Boolean);
+// A later reversal should restore the saved order, quantities and notes intact.
+export const withdrawn=r=>!!r?.extra?.xNews?.absent;
 // Visited booths keep their slots so unchecking one restores it in context.
 export function saveSequence(trip){
   const pending=trip.map(r=>r.key);
   let index=0;
-  user.order=orderedStops(selected(),user.order).map(r=>user.visited[r.key]?r.key:pending[index++]);
+  user.order=orderedStops(selected(),user.order).map(r=>user.visited[r.key]||withdrawn(r)?r.key:pending[index++]);
   setRoutePrefs(routePrefs.start,'manual');
   persist();
 }
@@ -58,13 +61,30 @@ export function saveSequence(trip){
 function refreshSavedPrices(){
   for(const [id,items] of Object.entries(user.items)){
     const r=byKey.get(id);
-    if(!r||r.enterprise||!items)continue;
+    if(!r||!items)continue;
     for(const [index,saved] of Object.entries(items)){
-      const item=r.products[index];
-      if(!item?.date||item.event!=='C109'||!saved||typeof saved.title!=='string')continue;
-      if(saved.title!==item.title&&saved.title!==item.previousTitle)continue;
-      if(!item.url?.startsWith('https://x.com/'))continue;
-      saved.title=item.title;
+      let item=(r.enterprise?r.items:r.products)?.[index];
+      if(!item||!saved||typeof saved.title!=='string')continue;
+      let title=r.enterprise?item.name:item.title;
+      if(!title||(saved.title!==title&&saved.title!==item.previousTitle))continue;
+      // A publisher may supply the final title after two independent previews.
+      // Preserve separate quantities if a reader already selected both entries.
+      if(item.sameAs&&!r.enterprise){
+        const target=r.products.findIndex(o=>o.event==='C109'&&o.title===item.sameAs&&!o.sameAs);
+        if(target<0)continue;
+        item=r.products[target];
+        if(!items[target]){
+          items[target]=saved;
+          delete items[index];
+          title=item.title;
+        }
+      }
+      // Old exhibitor names were truncated. Their original array positions
+      // and labels identify the two variants even when the labels were equal.
+      if(r.enterprise&&item.previousTitle===saved.title)saved.title=title;
+      if(!item.date||(!r.enterprise&&item.event!=='C109'))continue;
+      if(!/^https:\/\/(?:x\.com\/\w+\/status\/|www\.pixiv\.net\/(?:artworks\/|novel\/show\.php\?id=))\d+/.test(item.url||''))continue;
+      saved.title=title;
       if(Number.isFinite(item.price))saved.price=item.price;
     }
   }
@@ -93,14 +113,14 @@ const zh=['蔚蓝档案','偶像大师','Fate / TYPE-MOON','赛马娘','东方 P
 export const ipName=ip=>zh[guide?.origins?.indexOf(ip)]||ip;
 export const colorForIP=ip=>{const idx=[...originCounts.keys()].indexOf(ip);return colors[idx]||'hsl('+Math.round(idx*137.5%360)+' 64% 42%)'};
 export const accent=r=>r.ips?.length?colorForIP(r.ips[0]):genreColor[r.genre]||'#c66c1e';
-export const profileURL=r=>'https://comicmarket-labo.com/c109/circle/'+r.uid+'/';
+export const profileURL=r=>'https://webcatalog.circle.ms/circle/'+r.uid;
 export const fmt=n=>Number(n).toLocaleString('zh-CN');
 export const price=n=>typeof n==='number'?'¥'+fmt(n):'价格待核';
 export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / '+MAX_HEAT;
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const versions={corp:'1218x',extra:'1218x','photo-zone':'1218x'};
+const versions={corp:'1227d3a',extra:'1227d3a','photo-zone':'1227s','menu-facts':'1227s',subjects:'1222g',owners:'1222g'};
 const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(versions[fn]?'?v='+versions[fn]:''));if(!res.ok)throw Error(fn);return res.json()};
 // The live feed can supply a new thumbnail URL for the same Pixiv work.
 const hiddenWorks=new Set(['148333958','139215084','148339741','148315518','148452536','139215628','148370574','148332057','148168677']);
@@ -171,6 +191,12 @@ export async function loadCatalog(fetchPart=read) {
           tags:[...new Set([...(raw?.tags||[]),...(facts.tags||[]),...(extra.tags||[])])],
           products:[...(extra.offerings||[]),...(facts.offerings||[])]};
         if(!enterprise){
+          // Additional, verified account links are also used by the downloadable catalogue.
+          if(!r.pixiv){
+            const pixiv=extra.links?.find(l=>l.label?.toLowerCase()==='pixiv');
+            const id=pixiv?.url?.match(/^https:\/\/www\.pixiv\.net\/users\/(\d+)\/?$/)?.[1];
+            if(id)r.pixiv=id;
+          }
           attachPhotoBooks(r);
           r.sheets=r.adult?[]:sheets[label]||[];
           // Preserve every existing shopping-list index. Only C109 entries can be bought.
@@ -184,7 +210,9 @@ export async function loadCatalog(fetchPart=read) {
           r.weekly=weekly[label]?.user===String(r.pixiv)?weekly[label]:null;
           if(label==='A21ab'&&r.uid==='24012320'){
             for(const title of ['《同人作家ちゃん》新刊','《同人作家ちゃん》周边','uimm 合集','豪华套装']){
-              r.products.push({event:'C109',kind:title==='豪华套装'?'set':'item',title,price:null,detail:'据 11 月 6 日参展公告。具体规格、套装内容和会场售价待品书确认。',url:r.cuts[0].url});
+              // Old descriptions keep their saved positions, without appearing as additional SKUs.
+              const retired=extra.checkedPublicMenu&&title!=='uimm 合集';
+              r.products.push({event:retired?'旧预告':'C109',kind:title==='豪华套装'?'set':'item',title,price:null,detail:extra.checkedPublicMenu?'11 月 6 日参展预告提及，12 月 23 日品书未列单品价格。':'据 11 月 6 日参展公告。具体规格、套装内容和会场售价待品书确认。',url:r.cuts[0].url});
             }
           }
         }else if(r.guests){
@@ -193,13 +221,40 @@ export async function loadCatalog(fetchPart=read) {
         // Shopping lists store product positions. Add new announcements after the
         // original products, including the photo zone and Frenchletter entries.
         if(!enterprise){
-          if(extra.xNews?.absent)r.products=r.products.map(o=>o.event==='C109'?{...o,event:'网店参考'}:o);
           for(const item of extra.xOffers||[])r.products.push(item);
+          if(r.products.some(o=>o.sameAs))r.products=r.products.map(o=>o.sameAs?{...o,event:'同款已合并'}:o);
+          if(extra.xNews?.absent)r.products=r.products.map(o=>o.event==='C109'?{...o,event:'本届已撤回'}:o);
           if(extra.xNews?.image&&!r.adult){
             const n=extra.xNews;
             r.previews=[{image:n.image,url:n.url,title:'C109 · '+(n.title||n.type),kind:'event'},...r.previews];
           }
         }
+        // The old catalogue's image host went offline. Keep the original
+        // catalogue evidence in the snapshot, out of the live image gallery.
+        if(!enterprise){
+          r.menus=(r.menus||[]).filter(u=>!u.startsWith('https://comicmarket-labo.com/'));
+          r.hasMenu=r.menus.length>0||r.previews.some(o=>o.kind==='menu');
+        }
+        const news=extra.xNews,absent=!!news?.absent;
+        r.venueCheck=r.venueCheck||extra.venueCheck;
+        r.marketChecked=r.venueCheck?.checked||r.marketChecked||extra.marketChecked||(r.enterprise&&r.items?.length?r.asOf:undefined);
+        r.salesMedia=r.adult||absent?[]:(r.salesMedia||extra.salesMedia||[]);
+        r.previews=absent?[]:[...r.salesMedia,...r.previews];
+        const current=(enterprise?r.items||[]:r.products.filter(o=>o.event==='C109')).filter(o=>!storeReference(o));
+        r.salesPosts=absent?[]:[...(r.salesPosts||extra.salesPosts||[])];
+        // Earlier announcements may precede a corrected menu or a change of plan.
+        if(news&&(absent||(!r.salesPosts.length&&!r.salesMedia.some(m=>m.date>=news.date)&&
+          !current.some(o=>o.date>=news.date&&Number.isFinite(o.price))))){
+          r.salesPosts.push({url:news.url,date:news.date,type:news.type,kind:absent?'notice':'release',
+            note:[news.title,news.spec].filter(Boolean).join(' · '),image:news.image});
+        }
+        if(absent&&extra.absenceFollowup)r.salesPosts.push(extra.absenceFollowup);
+        r.hasMenu=!absent&&(!!r.hasMenu||[...r.salesMedia,...r.salesPosts].some(p=>p.kind==='menu'));
+        r.hasMarket=!absent&&!!(r.hasMenu||current.length||r.salesPosts.length||r.prices?.length||r.salesMedia.length);
+        // Store release dates are often the day of the event, not the date of the announcement.
+        r.marketDate=[...r.salesPosts,...r.salesMedia,...current.filter(p=>/^https:\/\/(?:x\.com|www\.pixiv\.net)\//.test(p.url))].reduce((date,p)=>p.date>date?p.date:date,'');
+        r.shopOnly=r.shopOnly||extra.shopOnly||[];
+        r.hasOnline=!!(r.items||r.products).some(p=>(enterprise||p.event==='C109')&&canOrder(p))||r.shopOnly.some(canOrder);
         const productNames=[...r.products.filter(p=>p.event==='C109').map(o=>o.title),...(r.items||[]).map(o=>o.name)];
         const derived=[[/アクリルスタンド|アクスタ|亚克力立牌/,'亚克力立牌'],[/アクリルキーホルダー|アクキー|亚克力挂件/,'亚克力挂件'],[/タペストリー|挂画/,'挂画'],[/ステッカー|贴纸/,'贴纸'],[/クリアファイル|文件夹/,'文件夹'],[/缶バッジ|徽章/,'徽章'],[/ぬいぐるみ|毛绒/,'毛绒'],[/ポストカード|明信片/,'明信片'],[/抱き枕|抱枕/,'抱枕套'],[/セット|套装|\bset\b/i,'套装'],[/Tシャツ|パーカー|服饰/,'服饰布艺'],[/写真集/,'写真集']];
         for(const [pat,tag] of derived)if(productNames.some(t=>pat.test(t))&&!r.tags.includes(tag))r.tags.push(tag);
@@ -217,11 +272,16 @@ export async function loadCatalog(fetchPart=read) {
         }
         if(!enterprise)for(const ip of r.ips)originTotals[ip]=(originTotals[ip]||0)+1;
         r.handle=raw?.x||r.audience?.handle||xHandle(extra.links?.find(l=>l.label==='X')?.url);
+        if(extra.handleEvidence)r.profileProof=extra.handleEvidence;
         if(!enterprise&&!r.handle&&authorProfiles[r.uid]){
           [r.handle,r.profileProof]=authorProfiles[r.uid];
         }
-        r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,r.handle,r.extra.xNews?.title,genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
-          ...r.products.flatMap(o=>[o.title,...(o.contents||[])]),...productNames,r.best?.title,...(r.offerings||[]),...(r.guests||[]).map(g=>g.name)].join('•'));
+        if(r.audience?.avatar){
+          const same=r.handle?.toLowerCase()===r.audience.handle?.toLowerCase();
+          r.audience={...r.audience,avatar:same?localPortrait(r.handle):''};
+        }
+        r.search=fold([r.name,r.flagship?.title,r.author,r.extra?.author,r.handle,...r.salesPosts.flatMap(p=>[p.type,p.note]),...current.map(p=>p.detail),genreName(r),...r.themes,...r.tags,...r.ips,...r.ips.map(ipName),
+          ...r.products.flatMap(o=>[o.title,...(o.contents||[])]),...productNames,...r.shopOnly.map(o=>o.title),r.hasOnline?'可网购 通販':'',r.best?.title,...(r.offerings||[]),...(r.guests||[]).map(g=>g.name)].join('•'));
         records.push(r);byKey.set(key,r);byLabel.set(label,r);byHall[hall].push(r);
       }
     }
@@ -261,7 +321,7 @@ function firstLeg(start,r){
   return hallDistance(start,r.hall)+16+18*(Math.abs(x-r.x)+Math.abs(y-r.y));
 }
 export function planTrip(list,start=routePrefs.start,mode=routePrefs.mode){
-  const todo=list.filter(r=>!user.visited[r.key]);
+  const todo=list.filter(r=>!user.visited[r.key]&&!withdrawn(r));
   if(mode==='manual')return orderedStops(todo,user.order);
   if(mode==='heat')return todo.sort((a,b)=>(b.score??-1)-(a.score??-1));
   let current={hall:start,x:.5,y:.5};
@@ -285,4 +345,4 @@ export function planTrip(list,start=routePrefs.start,mode=routePrefs.mode){
   }
   return result;
 }
-export const budget=()=>totals(Object.values(user.items).flatMap(o=>Object.values(o)));
+export const budget=()=>totals(Object.entries(user.items).flatMap(([key,o])=>withdrawn(byKey.get(key))?[]:Object.values(o)));

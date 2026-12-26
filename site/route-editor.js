@@ -1,6 +1,6 @@
 import {html,icon} from './ui.js';
 import {moveStops,visitSegments,quantity} from './itinerary.js';
-import {selected,user,planTrip,routePrefs,setRoutePrefs,saveSequence,persist,fmt} from './guide.js';
+import {selected,user,planTrip,routePrefs,setRoutePrefs,saveSequence,persist,fmt,withdrawn} from './guide.js';
 import {passage} from './passages.js';
 import {openings} from './routes.js';
 import {weightsButton} from './score-editor.js';
@@ -19,7 +19,8 @@ function leg(prev,r){
 }
 export function renderTrip(list,row){
   const {start,mode}=routePrefs,opening=openings.get(start);
-  const done=list.filter(r=>user.visited[r.key]),trip=planTrip(list),first=trip[0];
+  const done=list.filter(r=>user.visited[r.key]&&!withdrawn(r)),trip=planTrip(list),first=trip[0];
+  const canceled=list.filter(withdrawn);
   const sections=visitSegments(trip),fold=compact&&sections.length>1;
   const crossing=opening&&first&&((opening.gate==='east')!==first.hall.startsWith('e'));
   const hint=crossing?'<p class="crossing-note">首站在另一区，入场后请按现场指引跨区。</p>':'';
@@ -47,7 +48,8 @@ export function renderTrip(list,row){
     }).join('');
     return '<section class="trip-visit" data-visit="'+j+'" aria-label="'+html(name)+'">'+title+(fold?'':leg(prev,r))+stops+'</section>';
   }).join('');
-  return actions+'<div class="trip-stack">'+blocks+'</div>'+
+  return (canceled.length?'<p class="crossing-note">'+canceled.length+' 个收藏摊位已公告缺席，已从路线及预算中排除。点摊位查看委托变更。</p>'+canceled.map(r=>row(r,0,'favorite')).join(''):'')+
+    actions+'<div class="trip-stack">'+blocks+'</div>'+
     (done.length?'<h3 class="done-title">已去过 · '+done.length+'</h3>'+done.map(r=>row(r,0,'plan')).join(''):'')+
     '<div class="trip-info"><details class="explain"><summary>路线依据与注意事项</summary><p>'+text+info+'热度按当前权重计算。开场路线按待机区位置估算，放行门及通行限制以现场为准。'+(opening?.gate==='east'?'12:00 后请改由西南区入场。':'')+'</p></details>'+weightsButton()+'</div>';
 }

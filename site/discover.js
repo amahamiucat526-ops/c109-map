@@ -3,13 +3,16 @@ import {openWeights,weightsButton,weightSummary,method,periodOptions} from './sc
 import {drawPicks,pickList,pickModes,shuffleIcon,catalogTitle} from './picks.js';
 import {searchBooths} from './search.js';
 import {thumb} from './artwork.js';
+import {portraitThumb,xAccounts} from './x-avatars.js';
 import {platforms,renderPlatform} from './social.js';
 import {heatLabel} from './heat.js';
+import {salePictures,saleImage} from './sale-pictures.js';
+import {onlineLinks,orderableProducts} from './online.js';
 import {evidenceLine,matchHeading} from './book-search.js';
 import {bookContext,matchChips,initFacets,updateFacets,resetFilters,addFilter,matches,snapshot,countFilters,countQuery} from './facets.js';
 import {$,icon,html,pressed} from './ui.js';
 import {halls,objectId} from './atlas.js';
-import {records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,selected,rankOrder,persist,toggleSaved,routePrefs,setRoutePrefs} from './guide.js';
+import {records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,fold,selected,rankOrder,persist,toggleSaved,routePrefs,setRoutePrefs} from './guide.js';
 import {renderTrip,setupRouteEditor} from './route-editor.js';
 import {emptyFavorites,favorites,purchases,fundsView,setupShopping,readFunds} from './shopping.js';
 import {quantity,validYen,orderedStops} from './itinerary.js';
@@ -23,20 +26,53 @@ export function meter(r){
   return r.score==null?'':'<span class="meter" title="当前热度"><i style="width:'+r.score*100/MAX_HEAT+'%"></i></span>';
 }
 const quickBooks={};
-export function row(r,number=0,kind='browse',value='',desc=''){
-  const evidence=(kind==='match'?bookContext:kind==='browse'?quickBooks:null)?.evidence?.get(r);
+function offersFor(r){
+  const offers=orderableProducts(r),q=fold(state.query);
+  if(!q||offers.length<2)return offers;
+  const relevance=o=>{
+    const name=fold(o.title||o.name);
+    return name===q?2:name.includes(q)?1:0;
+  };
+  return offers.sort((a,b)=>relevance(b)-relevance(a));
+}
+function offerLine(o){
+  return '<div class="offer-line"><span>'+html(o.title||o.name)+'</span><div class="shop-links">'+onlineLinks(o,true,true)+'</div></div>';
+}
+function resultOffers(r){
+  const offers=offersFor(r);
+  if(!offers.length)return '';
+  const other=offers.length-1;
+  return '<div class="result-offers">'+offerLine(offers[0])+(other?
+    '<details data-offers="'+html(r.key)+'"><summary>本摊另有 '+fmt(other)+' 件可网购</summary><div></div></details>':'')+'</div>';
+}
+export function row(r,number=0,kind='browse',value='',desc='',rankHandle=''){
+  const search=kind==='match'?bookContext:kind==='browse'?quickBooks:null;
+  const evidence=search?.evidence?.get(r);
   const saved=kind==='plan';
-  const avatar=r.avatar?'<img src="'+html(r.avatar)+'" alt="" loading="lazy">':'';
-  const place=kind==='rank'||kind==='platform'?number||((state.platform==='pixiv'&&r.weekly?.rank)||0):0;
+  const offers=kind==='match'&&state.withOnline&&r.hasOnline?resultOffers(r):'';
+  const pictures=kind==='match'?salePictures(r):[];
+  const pictureList=state.withSales&&pictures.length?'<a class="sale-matches" href="./sales.html#booth='+encodeURIComponent(r.label)+'" target="_blank" rel="noopener noreferrer">'+
+    pictures.slice(0,3).map(p=>'<img loading="lazy" src="'+html(saleImage(p.image,true))+'" alt="'+html(p.title)+'">').join('')+
+    '<b>看贩卖图 · '+pictures.length+' '+icon('arrow')+'</b></a>':'';
+  const avatar=r.avatar&&!rankHandle?'<img src="'+html(r.avatar)+'" alt="" loading="lazy">':'';
+  const art=!rankHandle&&!r.enterprise&&!evidence?thumb(r):'';
+  const handles=xAccounts(r);
+  const matched=search?.account&&handles.find(h=>h.toLowerCase()===search.account);
+  const face=portraitThumb(rankHandle||matched||(!r.enterprise||handles.length===1?handles[0]:''));
+  const visual=face&&art?'<span class="x-with-art">'+art+face+'</span>':face||art;
+  const alert=r.salesPosts.find(p=>p.kind==='notice');
+  const caption=r.extra.xNews?.absent?'已缺席':alert?.type||(r.hasMenu?'本届品书':r.salesPosts[0]?.type);
+  const salesBadge=caption?'<span class="order-badge '+(alert?'caution':'market')+'">'+html(caption)+'</span>':'';
+  const place=kind==='rank' ||kind==='platform'?number||((state.platform==='pixiv'&&r.weekly?.rank)||0):0;
   return '<article class="result-row"'+(place?' data-place="'+place+'"':'')+' style="--accent:'+accent(r)+'">'+
     (number?'<strong class="rank-no">'+String(number).padStart(2,'0')+'</strong>':'')+
     '<button class="record-link" data-record="'+html(r.key)+'">'+
       '<span class="result-code">'+avatar+html(r.area.code)+'<b>'+html(r.label)+'</b></span>'+
-      (!r.enterprise&&!evidence?thumb(r):'')+'<span class="result-label"><strong>'+html(r.name)+'</strong><small>'+html(desc||[r.author,descriptor(r)].filter(Boolean).join(' · '))+'</small>'+evidenceLine(evidence)+(kind==='match'&&countFilters()?matchChips(r):'')+'</span>'+
+      visual+'<span class="result-label"><strong>'+html(r.name)+'</strong><small>'+salesBadge+(r.hasOnline&&!offers?'<span class="order-badge">可网购</span>':'')+html(desc||[r.author,descriptor(r)].filter(Boolean).join(' · '))+'</small>'+evidenceLine(evidence)+(kind==='match'&&countFilters()?matchChips(r):'')+'</span>'+
       (value||heatLabel(r))+
-    '</button>'+(saved?'<button class="done" title="标记已去" aria-label="到过 '+html(r.label)+'" data-done="'+r.key+'"'+on(user.visited[r.key])+'>'+icon('check')+'</button>':heart(r.key))+'</article>';
+    '</button>'+(saved?'<button class="done" title="标记已去" aria-label="到过 '+html(r.label)+'" data-done="'+r.key+'"'+on(user.visited[r.key])+'>'+icon('check')+'</button>':heart(r.key))+pictureList+offers+'</article>';
 }
-const state={bag:'route',annual:'2025',event:'',xScope:'all',top100:false,pickMin:'',pickMax:'',pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',withMenu:false,withImage:false};
+const state={bag:'route',annual:'2025',event:'',xScope:'all',top100:false,pickMin:'',pickMax:'',pickMode:'featured',section:'hall',inside:'',platform:'x',socialHall:'',hall:'e1',ip:'',browseHall:'',query:'',withMenu:false,withImage:false,withOnline:false,withSales:false};
 let shown=70,batch=[],batchScroll=0,batchKey='';
 export const fromBatch=r=>batchKey===r.key;
 function pickRange(){
@@ -111,7 +147,7 @@ function head(){
   if(state.section==='ip'||state.section==='hall')controls='<div class="rank-control">'+controls+weightsButton()+'</div>';
   if(state.section==='tags')controls='<div class="facet-query"><label class="search">'+icon('search')+'<input type="search" aria-label="模糊搜索摊位" placeholder="摊号、作者、IP，或描述剧情和角色" id="tag-keyword" value="'+html(state.query)+'"></label>'+
    '<select data-setting="browseHall" aria-label="筛选场馆">'+options([['','全场'],...hallOptions],state.browseHall)+'</select></div>'+
-   '<div class="search-guide" id="query-guide"></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'><span id="menu-hint">有本届商品或品书</span></label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label></div>';
+   '<div class="search-guide" id="query-guide"></div><div id="facets"></div><div class="filter-extras"><label class="menu-only"><input type="checkbox" id="menu-only" '+(state.withMenu?'checked':'')+'><span id="menu-hint">有本届场贩信息</span></label><label class="menu-only"><input type="checkbox" id="sales-only" '+(state.withSales?'checked':'')+'>有贩卖图</label><label class="menu-only"><input type="checkbox" id="image-only" '+(state.withImage?'checked':'')+'>有图可看</label><label class="menu-only"><input type="checkbox" id="shop-only" '+(state.withOnline?'checked':'')+'>本届可网购</label></div>';
   if(plan&&state.bag==='route')controls=planControls(hallOptions);
   if(state.section==='social')controls+='<label class="search within-search">'+icon('search')+'<input type="search" id="within-keyword" aria-label="在当前列表中搜索" placeholder="在当前列表中模糊搜索" value="'+html(state.inside)+'"></label>';
   filters.innerHTML=tabs+(controls?'<div class="browse-controls">'+controls+'</div>':'');
@@ -119,6 +155,8 @@ function head(){
   if($('facets'))initFacets(state,()=>{shown=70;render();results.scrollTop=0});
   if($('tag-keyword'))$('tag-keyword').oninput=e=>{state.query=e.target.value;shown=70;updateFacets();render();results.scrollTop=0};
   if($('image-only'))$('image-only').onchange=e=>{state.withImage=e.target.checked;updateFacets();render();results.scrollTop=0};
+  if($('sales-only'))$('sales-only').onchange=e=>{state.withSales=e.target.checked;updateFacets();render();results.scrollTop=0};
+  if($('shop-only'))$('shop-only').onchange=e=>{state.withOnline=e.target.checked;updateFacets();render();results.scrollTop=0};
   if($('menu-only'))$('menu-only').onchange=e=>{state.withMenu=e.target.checked;updateFacets();render();results.scrollTop=0};
   $('storage-note').innerHTML=plan?'<span role="status">清单保存在此浏览器。</span><button data-export>导出</button><button data-import>导入</button><input hidden type="file" id="read-list" accept=".json,application/json">':'';
   if(plan)$('read-list').onchange=importList;
@@ -183,7 +221,7 @@ function render(){
     guide.scrollLeft=0;
     summary=fmt(list.length)+' 个匹配摊位';
     const {intent,evidence}=bookContext;
-    $('menu-hint').textContent=intent?'只看命中的本届商品':'有本届商品或品书';
+    $('menu-hint').textContent=intent?'只看命中的本届商品':'有本届场贩信息';
     if(intent){
       const count=list.reduce((n,r)=>n+evidence.get(r).length,0);
       summary=fmt(list.length)+' 个摊位 · '+fmt(count)+' 条匹配';
@@ -193,7 +231,7 @@ function render(){
         '按标题和标签匹配。投稿、过往作品和摊位线索仅供参考。';
       tip=matchHeading(bookContext)+'<span class="query-note">'+note+'</span>';
     }else tip='按摊位匹配，含过往作品与题材推定。';
-    if(list.length&&(countFilters()||state.query||state.withMenu||state.withImage||state.browseHall)){
+    if(list.length&&(countFilters()||state.query||state.withMenu||state.withImage||state.withOnline||state.withSales||state.browseHall)){
       const tally=new Map();
       list.forEach(r=>tally.set(r.hall,(tally.get(r.hall)||0)+1));
       tip+='<div class="map-matches">'+[...tally].map(([id,n])=>'<button data-highlight="'+id+'">'+icon('map')+halls.find(a=>a.id===id).code+' · '+n+'</button>').join('')+'</div>';
@@ -333,6 +371,13 @@ export function initDiscover(openRecord,showPath){
   results.addEventListener('error',e=>{
     if(e.target.matches?.('.pick-preview img'))e.target.parentElement.replaceChildren(e.target.parentElement.firstElementChild);
   },true);
+  // Large exhibitors can have hundreds of items. Build their extra links on demand.
+  results.addEventListener('toggle',e=>{
+    const el=e.target;
+    if(!el.open||!el.matches('details[data-offers]')||el.lastElementChild.childElementCount)return;
+    const r=byKey.get(el.dataset.offers);
+    if(r)el.lastElementChild.innerHTML=offersFor(r).slice(1).map(offerLine).join('');
+  },true);
   $('open-bag').onclick=()=>openCatalog('plan',{bag:'saved'});
   clearUndo=setupRouteEditor(results,renderPlan,announce);
   setupShopping(results,announce);
@@ -412,6 +457,9 @@ export function initDiscover(openRecord,showPath){
       openCatalog('social',{platform:'event',event:d.edition,top100:true,socialHall:'',inside:''});return;
     }
     if(d.platform){
+      if(d.accountQuery){
+        openCatalog('social',{platform:'x',socialHall:'',inside:d.accountQuery,xScope:'all'});return;
+      }
       const hall=dlg.open&&state.section==='social'?state.socialHall:'';
       openCatalog('social',{platform:d.platform,socialHall:['brands','circles'].includes(hall)?'':hall,xScope:'all'});return;
     }
@@ -438,11 +486,11 @@ export function initDiscover(openRecord,showPath){
     if(d.section)openCatalog(d.section);
     if(d.filterTag||d.filterTheme||d.filterIp){
       addFilter(d.filterTheme?'themes':d.filterIp?'ips':'tags',d.filterTag||d.filterTheme||d.filterIp);
-      openCatalog('tags',{browseHall:'',query:'',withMenu:false,withImage:false});
+      openCatalog('tags',{browseHall:'',query:'',withMenu:false,withImage:false,withOnline:false,withSales:false});
     }
     if(d.rankIp)openCatalog('ip',{ip:d.rankIp});
     if(d.rankHall)openCatalog('hall',{hall:d.rankHall});
-    if(d.findAll){resetFilters();openCatalog('tags',{browseHall:'',query:d.findAll,withMenu:false,withImage:false})}
+    if(d.findAll){resetFilters();openCatalog('tags',{browseHall:'',query:d.findAll,withMenu:false,withImage:false,withOnline:false,withSales:false})}
     if('more' in d){const top=results.scrollTop;shown+=70;render();results.scrollTop=top}
     if(d.priority){user.saved[d.priority]=user.saved[d.priority]===2?1:2;persist()}
     if(d.done){user.visited[d.done]=!user.visited[d.done];persist()}
@@ -458,7 +506,7 @@ export function globalMatches(raw){
 }
 export function openSearch(query=''){
   resetFilters();
-  openCatalog('tags',{query,browseHall:'',withMenu:false,withImage:false});
+  openCatalog('tags',{query,browseHall:'',withMenu:false,withImage:false,withOnline:false,withSales:false});
   const input=$('tag-keyword');
   if(input){input.focus();input.select()}
 }

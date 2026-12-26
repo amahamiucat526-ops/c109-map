@@ -4,7 +4,7 @@ import {loadPersonal} from './personal-art.js';
 import {diningPins as shopPins} from './shop-layer.js';
 import {openPlaces,openShop} from './places.js';
 import {initPhotos,openPhotos,openDayTwo} from './photos.js';
-import { loadCatalog,lastMedia,ready,byLabel,byKey,byHall,routePrefs,setRoutePrefs } from './guide.js';
+import { loadCatalog,ready,byLabel,byKey,byHall,routePrefs,setRoutePrefs,records } from './guide.js';
 import { openSearch,openCatalog,tune,initDiscover,globalMatches,row } from './discover.js';
 import { AREAS,CATEGORIES,FLOORS,SOURCES,isCity } from './venue-data.js';
 import { createVenueMap } from './map-renderer.js';
@@ -18,6 +18,7 @@ const byId=Object.fromEntries(AREAS.map(a=>[a.id,a]));
 const models=AREAS.filter(a=>a.category!=='food');
 const buildingLinks=new Map([['3d','outside'],['walk3d','walk'],['cut3d','inside']]);
 const initialHash=location.hash.slice(1);
+document.getElementById('open-sale-book').addEventListener('click',()=>window.open('./sales.html','_blank','noopener,noreferrer'));
 let requestedModel=buildingLinks.get(initialHash)||'outside';
 const initialOpening=ROUTES.find(r=>r.id===routePrefs.start)||ROUTES[0];
 const ui={food:false,gate:initialOpening.gate,station:'walk-rinkai',detour:false,view:'venues',mode:['map2d','east','west','dining'].includes(initialHash)?'2d':'3d',floor:'all',category:null,q:'',selected:null,route:initialOpening,from:'e7',to:'w1'};
@@ -25,8 +26,7 @@ let visible=[],route=null;
 const search=$('area-search');
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 $('source-list').innerHTML=refs([...SOURCES,...links.slice(0,2),
-  {label:'社团整桌与分桌核对 · コミケラボ（非官方）',url:'https://comicmarket-labo.com/c109/genre/'},
-  {label:'社团壁位与布局依据 · コミケラボ',url:'https://comicmarket-labo.com/articles/c109-kabe/'},
+  {label:'C109 社团目录 · 官方 WebCatalog',url:'https://webcatalog.circle.ms/'},
   {label:'东京 Big Sight · 展示设施全图与尺寸',url:'https://www.bigsight.jp/organizer/download/pdf/Facility_all_page.pdf'},
   {label:'会议塔各层布局',url:'https://www.bigsight.jp/organizer/download/pdf/C_layout.pdf'},
   {label:'分层图和实景全景',url:'https://www.bigsight.jp/organizer/floormap/'},
@@ -35,14 +35,11 @@ $('source-list').innerHTML=refs([...SOURCES,...links.slice(0,2),
   {label:'会场餐饮营业表 · 12 月',url:'https://www.bigsight.jp/visitor/shop/pdf/shops_openhours.pdf'},
   {label:'公园步道与やぐら桥 · 海上公園なび',url:'https://www.tptc.co.jp/park/01_04/point'},
   {label:'东京 Big Sight 周边图',url:'https://www.bigsight.jp/download/pdf/moyorimap.pdf'},
-  {label:'第二日 · Cosplay 写真专区',url:'https://comicmarket-labo.com/c109/genre/911/'},
   {label:'题材分类参考 · DLsite 全年龄',url:'https://www.dlsite.com/home/genre/list/'},
   {label:'第三日各票种入场时间',url:'https://www.comiket.co.jp/info-a/C109/C109EntryTicket2.html'},
-  {label:'作品与销售数据 · コミケラボ',url:'https://comicmarket-labo.com/c109/gallery/'},
-  {label:'参展历史 · コミケラボ',url:'https://comicmarket-labo.com/labo/veterans/'},
   {label:'社团桌位与现场桌贴',url:'https://www.comiket.co.jp/info-c/C109/C109Appeal.pdf#page=6'},
   {label:'a / b 方位参考 · 历届官方说明',url:'https://www2.comiket.co.jp/info-c/C95/C95Appeal.pdf#page=16'}]);
-$('data-export').innerHTML='<b>'+counts.circle.toLocaleString('zh-CN')+' 个社团桌号 · 10,059 个社团 · '+counts.corporate+' 个企业展位</b><p>场刊核对表含社团、作者、IP、标签、人气、价格条数和来源，空白表示未核到。复制完整 ID 可定位摊位。</p><a href="./data/C109-D3-catalog.csv?v=1218x" download>下载场刊核对表 · CSV</a><br><a href="./data/C109-D3.zip" download>全部底图与分层 SVG · ZIP</a><br><a href="./data/booths.json" download="C109-D3-booths.json">摊位边界 · JSON</a> <a href="./data/booths.csv" download="C109-D3-booths.csv">CSV</a>';
+$('data-export').innerHTML='<b>'+counts.circle.toLocaleString('zh-CN')+' 个社团桌号 · 10,059 个社团 · '+counts.corporate+' 个企业展位</b><p>场刊核对表含社团、作者、X、Pixiv、IP、标签、人气和价格条数。多个 X 账号用空格分隔，空白表示待核对。复制完整 ID 可定位摊位。</p><a href="./data/C109-D3-catalog.csv?v=1227d3a" download>下载场刊核对表 · CSV</a><br><a href="./data/C109-D3.zip" download>全部底图与分层 SVG · ZIP</a><br><a href="./data/booths.json" download="C109-D3-booths.json">摊位边界 · JSON</a> <a href="./data/booths.csv" download="C109-D3-booths.csv">CSV</a>';
 $('open-sources').onclick=()=>$('sources').showModal();
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}));
@@ -325,8 +322,8 @@ loadCatalog().then(()=>{
   initDiscover(openHit,jumpPath);initPhotos(openHit,enterArea);
   $('open-bag').disabled=$('open-explore').disabled=false;
   $('catalog-state').hidden=true;
-  const stamps=Object.values(lastMedia?.sources||{}).map(v=>new Date(v.checked).getTime());
-  $('last-check').textContent=stamps.length===5?'品书与作品图 · 各馆最近均已核对至 '+new Date(Math.min(...stamps)).toLocaleString('zh-CN',{timeZone:'Asia/Tokyo',hour12:false})+'（东京时间）。图片能否显示取决于原站。':'目前使用 12 月 14 日的本地图片索引。';
+  const latest=records.reduce((date,r)=>r.marketDate>date?r.marketDate:date,'');
+  $('last-check').textContent='场贩公告收录至 '+latest.slice(5).replace('-','/')+'。可在摊位详情核对摊主原帖。会场价与网购价分别列出，库存和限购以现场为准。';
   document.querySelectorAll('.home-tools button').forEach(b=>b.disabled=false);
   $('facet-total').textContent='IP · 题材 · 商品';
   if(ui.view==='venues')refresh();
@@ -386,13 +383,21 @@ function entryPoint(){
   else if(hash==='followers'||hash==='fans'||hash==='pixiv')openCatalog('social',{platform:hash==='pixiv'?'pixiv':'x',socialHall:'',xScope:'all',inside:''});
   else if(hash.startsWith('line=')){
     const r=byLabel.get(new URLSearchParams(hash).get('line'));
-    if(r){if($('catalog').open)$('catalog').close();openHit(r)}
+    if(r){
+      if($('zoom-card').open)$('zoom-card').close();
+      if($('catalog').open)$('catalog').close();
+      openHit(r);
+    }
   }
   else if(hash==='search'||hash.startsWith('search='))openSearch(new URLSearchParams(hash).get('search')||'');
   else if(hash==='filters')openCatalog('tags');
   else if(hash.startsWith('booth=')){
     const r=byLabel.get(new URLSearchParams(hash).get('booth'));
-    if(r){if($('catalog').open)$('catalog').close();openHit(r,'')}
+    if(r){
+      if($('zoom-card').open)$('zoom-card').close();
+      if($('catalog').open)$('catalog').close();
+      openHit(r,'');
+    }
   }
 }
 window.addEventListener('hashchange',entryPoint);

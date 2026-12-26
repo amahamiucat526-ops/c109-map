@@ -32,6 +32,7 @@ body:has(.building) #open-feedback{color:var(--mint)}
   outline:3px solid #5e86ff;outline-offset:2px;
 }
 .feedback-caption{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 9px}
+#feedback #feedback-account{margin:14px 0 0;background:#eff5ff;border-radius:9px;padding:10px 12px;color:#234d94;overflow-wrap:anywhere}
 #feedback-count{font-size:13px;color:var(--feedback-note);font-variant-numeric:tabular-nums}
 #feedback-text{
   font:inherit;font-size:16px;color:inherit;line-height:1.6;

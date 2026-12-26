@@ -23,8 +23,27 @@ const robot='C109-D3-W1-ぬ24a';
 user.items[robot]={0:{title:'原创机器人画集',price:null,qty:2}};
 const ramen='C109-D3-S2-c06a';
 user.items[ramen]={0:{title:'スパイシービリアビーフ味って何味...？',price:600,qty:3}};
+// A retraction must invalidate a stored amount without losing the shopping list.
+const colorBoard='C109-D3-E2-ニ41b';
+user.saved[colorBoard]=1;
+user.items[colorBoard]={0:{title:'鯖の缶詰 イラスト色紙',qty:2,price:1000,estimate:850}};
 const read=f=>JSON.parse(readFileSync('site/data/'+f+'.json','utf8'));
 await loadCatalog(read);
+const updatedBoard=byLabel.get('ニ41b').products[0];
+assert.equal(updatedBoard.title,user.items[colorBoard][0].title);
+if(updatedBoard.priceWithdrawn){
+  assert.deepEqual(user.items[colorBoard][0],{title:updatedBoard.title,qty:2,price:null,estimate:850});
+  assert.match(purchases(),/原报价已撤回 · 自估单价 ¥850/);
+  const estimated=budget();
+  delete user.items[colorBoard][0].estimate;
+  assert.equal(estimated.total-budget().total,1700);
+  assert.match(purchases(),/原报价已撤回 · 待核价/);
+}else{
+  assert(Number.isFinite(updatedBoard.price));
+  assert.equal(updatedBoard.price,user.items[colorBoard][0].price);
+}
+delete user.items[colorBoard];
+delete user.saved[colorBoard];
 assert.deepEqual(user.items[robot],{1:{title:'BARBARIANS AT THE GATE',price:1000,qty:2}});
 delete user.items[robot];
 assert.deepEqual(user.items[ramen],{0:{title:'アメリカのカップラーメン本',price:600,qty:3}});

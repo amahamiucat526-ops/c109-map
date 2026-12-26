@@ -52,7 +52,7 @@ export function openPhotos(){
 }
 
 async function loadDayTwo(){
-  const res=await fetch('./data/d2-cos.json?v=1227art1');
+  const res=await fetch('./data/d2-cos.json?v=1227art2');
   if(!res.ok)throw Error('d2-cos');
   const catalog=await res.json();
   mergeImages(lastMedia,catalog,null,null,null,null,2);
@@ -194,7 +194,7 @@ function mountDayTwo(initial){
         identity(r)+pair+
         '<small>'+(r.side==='ab'?'整桌参展':r.marker.aSide?'a / b 朝向为推算，以桌贴为准':'左右待核实，图中标出整桌')+'</small>'+
         note+join(r.salesPosts||[],p=>'<div class="pb-notice'+(p.kind==='notice'?' pb-alert':'')+'"><strong>'+html(p.type)+' · '+html(p.date.slice(5).replace('-','/'))+'</strong><p>'+html(p.note||'')+' '+external(p.url,'原始公告')+'</p></div>')+
-        pics+join(r.sales||[],o=>'<div class="web-offer"><b>'+html(o.title)+'</b><p>'+(o.price===0?'免费配布':Number.isFinite(o.price)?'会场 ¥'+fmt(o.price):o.proposedPrice?'预定价 ¥'+fmt(o.proposedPrice):'会场价待核')+' · '+external(o.url,'原始公告')+'</p>'+(o.detail?'<p>'+html(o.detail)+'</p>':'')+onlineLinks(o,true)+'</div>')+'<div class="pb-contacts">'+refs(links)+'</div>'+
+        pics+join(r.sales||[],o=>'<div class="web-offer"><b>'+html(o.title)+'</b><p>'+(o.soldOut?'会场份额已售罄'+(Number.isFinite(o.price)?' · 原价 ¥'+fmt(o.price):''):o.price===0?'免费配布':Number.isFinite(o.price)?'会场 ¥'+fmt(o.price):o.proposedPrice?'预定价 ¥'+fmt(o.proposedPrice):'会场价待核')+' · '+external(o.url,'原始公告')+'</p>'+(o.detail?'<p>'+html(o.detail)+'</p>':'')+onlineLinks(o,true)+'</div>')+'<div class="pb-contacts">'+refs(links)+'</div>'+
         (third?'<button class="pb-cross" data-pb-d3="'+third.label+'">'+icon('map')+'同一账号 · 第三日 '+html(third.area.name)+' '+third.label+icon('arrow')+'</button>':'');
     }
     mountAvatars(chosen);

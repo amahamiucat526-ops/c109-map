@@ -40,7 +40,8 @@ function purchase([index,item],r){
   const change=venueChange(r,index,item);
   if(withdrawn(r)||change)return '<div class="purchase"'+attr+'><div><b>'+label+' × '+n+'</b><small>'+html(change)+'保留记录 · 未计入预算</small>'+link+'</div><span></span><span></span><button class="drop-item" data-remove-item aria-label="移除商品 '+label+'">'+icon('close')+'</button></div>';
   const estimate=known?'':'<form class="set-estimate"'+attr+'>'+input('estimate','自估单价',cost,'选填')+'<button>保存</button></form>';
-  const unit=(matched&&current.sameAs?'与「'+html(current.sameAs)+'」同款，请核对数量 · ':'')+
+  const unit=(matched&&current.priceWithdrawn&&!known?'原报价已撤回 · ':'')+
+    (matched&&current.sameAs?'与「'+html(current.sameAs)+'」同款，请核对数量 · ':'')+
     (known?cost===0?'免费配布':'会场单价 '+yen(cost):validYen(cost)?'自估单价 '+yen(cost):'待核价');
   return '<div class="purchase"'+attr+'><div><b>'+label+'</b><small>'+(matched&&current.reservationOnly?'仅限预约 · ':'')+unit+'</small>'+link+'</div>'+
     '<div class="quantity"><button data-qty="-1" aria-label="减少 '+label+'" '+(n===1?'disabled':'')+'>'+icon('minus')+'</button><b>'+n+'</b><button data-qty="1" aria-label="增加 '+label+'" '+(n===99?'disabled':'')+'>'+icon('plus')+'</button></div>'+

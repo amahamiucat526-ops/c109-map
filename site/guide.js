@@ -96,6 +96,8 @@ function refreshSavedPrices(){
       if(!/^https:\/\/(?:x\.com\/\w+\/status\/|www\.pixiv\.net\/(?:artworks\/|novel\/show\.php\?id=))\d+/.test(item.url||''))continue;
       saved.title=title;
       if(Number.isFinite(item.price))saved.price=item.price;
+      // The seller explicitly retracted the previous venue price. Keep estimates and quantities.
+      else if(item.priceWithdrawn)saved.price=null;
     }
   }
 }
@@ -130,7 +132,7 @@ export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / '+
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const versions={corp:'1227d3a',extra:'1227art1','photo-zone':'1227s','menu-facts':'1227art1',subjects:'1222g',owners:'1222g'};
+const versions={corp:'1227d3a',extra:'1227art2','photo-zone':'1227s','menu-facts':'1227art2',subjects:'1222g',owners:'1222g'};
 const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(versions[fn]?'?v='+versions[fn]:''));if(!res.ok)throw Error(fn);return res.json()};
 // The live feed can supply a new thumbnail URL for the same Pixiv work.
 const hiddenWorks=new Set(['148333958','139215084','148339741','148315518','148452536','139215628','148370574','148332057','148168677']);

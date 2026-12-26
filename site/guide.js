@@ -48,6 +48,16 @@ export function setRoutePrefs(start,mode=routePrefs.mode){
 export const selected=()=>Object.keys(user.saved).map(id=>byKey.get(id)).filter(Boolean);
 // A later reversal should restore the saved order, quantities and notes intact.
 export const withdrawn=r=>!!r?.extra?.xNews?.absent;
+// An item can move to another day even if its booth is still attending.
+// Preserve the saved copy. Ignore it only when both the slot and title match.
+export function venueChange(r,index,saved){
+  const item=(r?.enterprise?r.items:r?.products)?.[index];
+  return item?.venueChange&&saved?.title&&[item.title,item.name,item.previousTitle].includes(saved.title)?item.venueChange:'';
+}
+export function plannedItems(r,items=user.items[r?.key]){
+  if(withdrawn(r))return [];
+  return Object.entries(items||{}).filter(([i,o])=>!venueChange(r,i,o)).map(([,o])=>o);
+}
 // Visited booths keep their slots so unchecking one restores it in context.
 export function saveSequence(trip){
   const pending=trip.map(r=>r.key);
@@ -120,7 +130,7 @@ export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / '+
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const versions={corp:'1227d3a',extra:'1227d3a','photo-zone':'1227s','menu-facts':'1227s',subjects:'1222g',owners:'1222g'};
+const versions={corp:'1227d3a',extra:'1227art1','photo-zone':'1227s','menu-facts':'1227art1',subjects:'1222g',owners:'1222g'};
 const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(versions[fn]?'?v='+versions[fn]:''));if(!res.ok)throw Error(fn);return res.json()};
 // The live feed can supply a new thumbnail URL for the same Pixiv work.
 const hiddenWorks=new Set(['148333958','139215084','148339741','148315518','148452536','139215628','148370574','148332057','148168677']);
@@ -345,4 +355,4 @@ export function planTrip(list,start=routePrefs.start,mode=routePrefs.mode){
   }
   return result;
 }
-export const budget=()=>totals(Object.entries(user.items).flatMap(([key,o])=>withdrawn(byKey.get(key))?[]:Object.values(o)));
+export const budget=()=>totals(Object.entries(user.items).flatMap(([key,o])=>plannedItems(byKey.get(key),o)));

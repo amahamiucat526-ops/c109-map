@@ -6,3 +6,7 @@ node_modules/
 *.pem
 *.key
 *.log
+
+# Local WebP files restored from versioned sale and avatar bundles.
+/site/x-faces/**/*.webp
+/site/sale-photos/**/*.webp

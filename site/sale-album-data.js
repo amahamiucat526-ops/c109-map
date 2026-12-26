@@ -16,7 +16,7 @@ export function makeAlbum(records){
   for(const r of records){
     if(r.extra?.xNews?.absent)continue;
     const scans=salePictures(r);
-    const images=scans.map(s=>({id:s.id,kind:s.kind,label:s.variant?'款式 '+s.variant:kinds[s.kind]+(partial(s.image)?' · 局部预览':''),title:s.title,variant:s.variant,url:source(s.url),date:s.date}));
+    const images=scans.map(s=>({id:s.id,kind:s.kind,label:s.title?.startsWith('旧版 · ')?s.title:s.variant?'款式 '+s.variant:kinds[s.kind]+(partial(s.image)?' · 局部预览':''),title:s.title,variant:s.variant,url:source(s.url),date:s.date}));
     const current=r.enterprise?r.items||[]:r.products.filter(p=>p.event==='C109'&&p.kind!=='menu');
     const project=(p,web)=>{
       const sources=web?[['网店配图',p.shopImage],['网店商品',p.image]]:itemPictures(r,p);

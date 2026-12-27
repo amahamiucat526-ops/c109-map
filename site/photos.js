@@ -52,7 +52,7 @@ export function openPhotos(){
 }
 
 async function loadDayTwo(){
-  const res=await fetch('./data/d2-cos.json?v=1227art11');
+  const res=await fetch('./data/d2-cos.json?v=1227art12');
   if(!res.ok)throw Error('d2-cos');
   const catalog=await res.json();
   mergeImages(lastMedia,catalog,null,null,null,null,2);

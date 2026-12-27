@@ -29,18 +29,31 @@ user.saved[colorBoard]=1;
 user.items[colorBoard]={0:{title:'鯖の缶詰 イラスト色紙',qty:2,price:1000,estimate:850}};
 const read=f=>JSON.parse(readFileSync('site/data/'+f+'.json','utf8'));
 await loadCatalog(read);
-const updatedBoard=byLabel.get('ニ41b').products[0];
-assert.equal(updatedBoard.title,user.items[colorBoard][0].title);
-if(updatedBoard.priceWithdrawn){
-  assert.deepEqual(user.items[colorBoard][0],{title:updatedBoard.title,qty:2,price:null,estimate:850});
-  assert.match(purchases(),/原报价已撤回 · 自估单价 ¥850/);
-  const estimated=budget();
-  delete user.items[colorBoard][0].estimate;
-  assert.equal(estimated.total-budget().total,1700);
-  assert.match(purchases(),/原报价已撤回 · 待核价/);
+const boardCircle=byLabel.get('ニ41b');
+if(withdrawn(boardCircle)){
+  // An absence keeps old selections available for reference without charging for them.
+  assert.equal(boardCircle.extra.xNews.url,'https://x.com/sabaaaa1201/status/2137014193899598161');
+  assert.equal(user.items[colorBoard][0].qty,2);
+  assert.equal(user.items[colorBoard][0].estimate,850);
+  assert.deepEqual(plannedItems(boardCircle),[]);
+  assert.match(purchases(),/鯖の缶詰 イラスト色紙 × 2<\/b><small>保留记录 · 未计入预算/);
+  const before=budget();
+  delete user.items[colorBoard];
+  assert.deepEqual(budget(),before);
 }else{
-  assert(Number.isFinite(updatedBoard.price));
-  assert.equal(updatedBoard.price,user.items[colorBoard][0].price);
+  const updatedBoard=byLabel.get('ニ41b').products[0];
+  assert.equal(updatedBoard.title,user.items[colorBoard][0].title);
+  if(updatedBoard.priceWithdrawn){
+    assert.deepEqual(user.items[colorBoard][0],{title:updatedBoard.title,qty:2,price:null,estimate:850});
+    assert.match(purchases(),/原报价已撤回 · 自估单价 ¥850/);
+    const estimated=budget();
+    delete user.items[colorBoard][0].estimate;
+    assert.equal(estimated.total-budget().total,1700);
+    assert.match(purchases(),/原报价已撤回 · 待核价/);
+  }else{
+    assert(Number.isFinite(updatedBoard.price));
+    assert.equal(updatedBoard.price,user.items[colorBoard][0].price);
+  }
 }
 delete user.items[colorBoard];
 delete user.saved[colorBoard];

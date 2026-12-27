@@ -196,8 +196,8 @@
   },
   {
     "file": "images-40-artists.zip",
-    "sha256": "af511db6e3f588cc9066a86c2185d29f26cf6498834856b0310a3e125b8f0e6b",
-    "count": 166
+    "sha256": "bb55ab5ab4ab676ed10e04e70193cdcb6f9bd6db42475ff7e6c27e706dfce1b4",
+    "count": 164
   },
   {
     "file": "images-41-artists.zip",
@@ -263,5 +263,10 @@
     "file": "images-53-artists.zip",
     "sha256": "9ac2c474aed7c607aa1b96d7a7e281d26ef7ed0c334a03c909b448ab2359b5a1",
     "count": 89
+  },
+  {
+    "file": "images-54-artists.zip",
+    "sha256": "4d60448ad571212b98875ef7a45fc9dbfdd3380b42e8849c56231c1cf3a026cd",
+    "count": 40
   }
 ]

@@ -126,8 +126,8 @@
   },
   {
     "file": "images-26-venue.zip",
-    "sha256": "597bdbdc70b6a3b262003d486ff1fba808406165307f2259473c750156f1a169",
-    "count": 90
+    "sha256": "234b3d74e5dc60d84a3c89466b1119534951df7b6556233c6f867e75b5323cec",
+    "count": 89
   },
   {
     "file": "images-27-venue.zip",
@@ -136,8 +136,8 @@
   },
   {
     "file": "images-28-venue.zip",
-    "sha256": "2003f3a3061a739e3fcc7b4172021407ce83f30103dd533d690d5074c1ee2052",
-    "count": 102
+    "sha256": "88a9460721ddb385d8230199827ad9a5bc08ef6bd23f46b8de19bbde27227ab0",
+    "count": 101
   },
   {
     "file": "images-29-venue.zip",
@@ -156,8 +156,8 @@
   },
   {
     "file": "images-32-venue.zip",
-    "sha256": "e88106995aae1f9114162a3828eacbd709c9e10cd85b6c05b7619279c56a385e",
-    "count": 515
+    "sha256": "aaa466c56669309f5dddc1ad9d9e546e02294c0f6423fefe74bb03c53e01a480",
+    "count": 513
   },
   {
     "file": "images-33-venue.zip",
@@ -273,5 +273,10 @@
     "file": "images-55-artists.zip",
     "sha256": "ca10bcbc9b015a31cf48248db6056ce1d5af5c9f742fd3c4a41015926aa02219",
     "count": 24
+  },
+  {
+    "file": "images-56-artists.zip",
+    "sha256": "9059ded345c64ec2598f8721ae63a41ecab55426067e6db7ac27f5962eddce48",
+    "count": 12
   }
 ]

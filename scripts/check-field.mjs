@@ -59,7 +59,10 @@ assert.deepEqual(xAccounts(byLabel.get('112')),['trompe_official','FerenneOffici
 assert.deepEqual(xAccounts(byLabel.get('2333')),['cotton_kodame','cotton_osaka2']);
 assert.deepEqual(xAccounts(byLabel.get('2641')),['NIKKE_japan']);
 assert.deepEqual(xAccounts(byLabel.get('A21ab')),['pedori3']);
-assert.deepEqual(xAccounts(byLabel.get('ウ16ab')),['curl_Q_']);
+assert.deepEqual(xAccounts(byLabel.get('ウ16ab')),['curl_Q_','curl_sub']);
+assert.deepEqual(byLabel.get('ウ16ab').extra.saleAccounts,[
+  {handle:'curl_sub',evidence:'https://x.com/curl_sub/status/2136386911673667722'}
+]);
 assert.equal(byLabel.get('ウ16ab').pixiv,'14970603');
 const post={url:'https://x.com/curl_Q_/status/2133849778387644530',displayName:'最中かーる@3日目(木)東ウ16ab',text:'C109 新刊'};
 assert.deepEqual(profileCandidates(post),[{label:'ウ16ab',handle:'curl_Q_',url:post.url,source:'displayName'}]);
@@ -83,7 +86,7 @@ assert.deepEqual(xAccounts(byLabel.get('め28a')),['girlsvampi20727','minori_chi
 assert.deepEqual(new Set(searchBooths('@minori_chigusa').map(r=>r.label)),new Set(['め28a','め28b']));
 assert.deepEqual(new Set(searchBooths('@ice_to_choco').map(r=>r.label)),new Set(['め39a','め39b']));
 assert.equal(byLabel.get('め28a').audience,undefined);
-for(const query of ['@curl_Q_','https://x.com/curl_Q_','https://x.com/curl_q_?s=21']){
+for(const query of ['@curl_Q_','https://x.com/curl_Q_','https://x.com/curl_q_?s=21','@curl_sub','https://x.com/curl_sub']){
   assert.deepEqual(searchBooths(query).map(r=>r.label),['ウ16ab'],query);
 }
 assert.deepEqual(searchBooths('@FuwaMochiri').map(r=>r.label),['あ15ab']);

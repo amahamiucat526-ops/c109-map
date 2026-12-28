@@ -5,7 +5,7 @@
     "image": "",
     "imageType": "",
     "offerings": [
-      "虚拟歌手原创周边"
+      "虚拟歌手互动与免费配布，现场无物贩"
     ],
     "prices": [],
     "experiences": [
@@ -14,13 +14,24 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=16",
-      "https://www.easiverse.club"
+      "https://www.easiverse.club",
+      "https://easiverse.club/events/c109/",
+      "https://easiverse.club/news/c109/"
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 16,
-    "items": []
+    "items": [],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "展商最新公告明确现场不售周边。计划免费配布，具体物品未公布。11:00–12:00 计划与一日店长远程互动。",
+      "sources": [
+        "https://easiverse.club/events/c109/",
+        "https://easiverse.club/news/c109/"
+      ],
+      "mode": "display"
+    }
   },
   "112": {
     "name": "トロンプルイユ なりたいあの子になれるコスプレレンズ",
@@ -475,9 +486,31 @@
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 16,
-    "items": []
+    "items": [
+      {
+        "name": "国産ドライフルーツ",
+        "price": null,
+        "detail": "日本国产果干，具体品种看现场。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=16",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "砂糖不使用のドライフルーツ",
+        "price": null,
+        "detail": "不加糖的果干，具体品种看现场。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=16",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "展商预告日本国产果干和不加糖的果干。品项据主办手册，单价和当日余量请现场确认。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=16"
+      ]
+    }
   },
   "912": {
     "name": "創作菓子工房 Sayabo",
@@ -499,9 +532,31 @@
       "https://www.instagram.com/sayabo_store/"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 16,
-    "items": []
+    "items": [
+      {
+        "name": "ショートブレッド",
+        "price": null,
+        "detail": "黄油酥饼。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=16",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "トフィー",
+        "price": null,
+        "detail": "太妃糖。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=16",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "展商以适合搭配酒类的烘焙点心为主题。品项据主办手册，单价和当日余量请现场确认。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=16"
+      ]
+    }
   },
   "913": {
     "name": "しあわせの珈琲・紅茶TEE HAUS MOZART",
@@ -520,9 +575,45 @@
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 17,
-    "items": []
+    "items": [
+      {
+        "name": "紅茶",
+        "price": null,
+        "detail": "品种按现场安排。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=17",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "コーヒー",
+        "price": null,
+        "detail": "品种按现场安排。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=17",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "シフォンケーキ",
+        "price": null,
+        "detail": "烘焙点心数量有限。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=17",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "アップルパイ",
+        "price": null,
+        "detail": "烘焙点心数量有限。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=17",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "烘焙点心限量。品项据主办手册，单价和当日余量请现场确认。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=17"
+      ]
+    }
   },
   "1111": {
     "name": "Yostar",
@@ -1252,15 +1343,38 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=17",
-      "https://www.fujimarukun.co.jp/"
+      "https://www.fujimarukun.co.jp/",
+      "https://x.com/fujimarukun777/status/2136295897856356519",
+      "https://x.com/fuji_kaihatsu/status/2136310977662787727"
     ],
     "social": [
-      "https://twitter.com/fujimarukun777"
+      "https://twitter.com/fujimarukun777",
+      "https://x.com/fuji_kaihatsu"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 17,
-    "items": []
+    "items": [
+      {
+        "name": "戦国†恋姫 特製カード（要フォロー）",
+        "price": 0,
+        "detail": "限年满 18 岁者，须关注官方 X。请按现场指引出示关注画面。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=17",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "限年满 18 岁者进场。新机仅供展示，不能试玩。主办手册列出关注官方 X 领取特制卡，数量以现场为准。",
+      "sources": [
+        "https://x.com/fujimarukun777/status/2136295897856356519",
+        "https://x.com/fuji_kaihatsu/status/2136310977662787727",
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=17"
+      ]
+    },
+    "accountEvidence": {
+      "fuji_kaihatsu": "https://x.com/fuji_kaihatsu/status/2136310977662787727"
+    }
   },
   "1123": {
     "name": "ケロQ&枕",
@@ -7053,13 +7167,14 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=20",
       "https://kamihime.net/",
-      "https://x.com/kamihimeproject/status/2135669244859998390"
+      "https://x.com/kamihimeproject/status/2135669244859998390",
+      "https://x.com/kamihimeproject/status/2137373727075827715"
     ],
     "social": [
       "https://x.com/kamihimeproject"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 20,
     "items": [],
     "accountEvidence": {
@@ -7073,7 +7188,15 @@
         "kind": "notice",
         "note": "企业展位 1221、1323 和 1431 联动，三处合计六款贴纸。到各摊请向工作人员说明参加贴纸收集活动，每天先到先得，发完即止。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "会场限定纪念刊约 300 页，采用抽选方式发放。与 1323、1431 的联动贴纸另领，数量有限。",
+      "sources": [
+        "https://x.com/kamihimeproject/status/2137373727075827715",
+        "https://x.com/kamihimeproject/status/2135669244859998390"
+      ]
+    }
   },
   "1222": {
     "name": "とらのあな＆Fantia／ツクルノモリ",
@@ -8322,13 +8445,43 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=21",
       "https://www.dmm.co.jp/dc/doujin/feature/comiket/index_html/=/ch_navi=none/",
-      "https://www.dmm.co.jp/dc/doujin/"
+      "https://www.dmm.co.jp/dc/doujin/",
+      "https://www.value-press.com/pressrelease/386787"
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 21,
-    "items": []
+    "items": [
+      {
+        "name": "ギャルの香り 入浴剤",
+        "price": 0,
+        "detail": "到摊即可领取。每日限量，整个会期每人限一次。",
+        "url": "https://www.value-press.com/pressrelease/386787",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "オタクに優しいFANZA同人くじ",
+        "price": 0,
+        "detail": "完成现场测试并向工作人员出示结果后领取一张抽签券。",
+        "url": "https://www.value-press.com/pressrelease/386787",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "ロゴ付き靴下 または ミラーカード（ケース付き）",
+        "price": 0,
+        "detail": "带 #オタクに優しいFANZA同人 发布测试结果或展位照片，并在前台出示发帖完成画面。截图无效，袜子和附盒镜卡只领其中一件。",
+        "url": "https://www.value-press.com/pressrelease/386787",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "FANZA 服务限 18 岁以上。会期内每人每项体验、每种赠品各限一次，每日送完为止。入浴剂到摊可领，抽签券和分享赠品另有条件。",
+      "sources": [
+        "https://www.value-press.com/pressrelease/386787"
+      ]
+    }
   },
   "1233": {
     "name": "FAVORITE",
@@ -8625,9 +8778,16 @@
       "https://x.com/WildLifeGameJP"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 21,
-    "items": []
+    "items": [],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "主办手册预告游戏介绍和周边，尚未列明具体品项、售价及取得方式。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=21"
+      ]
+    }
   },
   "1236": {
     "name": "ダイキ工業",
@@ -10642,9 +10802,24 @@
       "https://x.com/FWgames2025"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 23,
-    "items": [],
+    "items": [
+      {
+        "name": "香り付きカード（さやか・12月31日）",
+        "price": 0,
+        "detail": "三天的图案不同。当天出示已关注作品官方 X 的画面。",
+        "url": "https://www.fwinc.co.jp/event/115240/",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "ゲーム試遊特典 3点セット",
+        "price": 0,
+        "detail": "只发给现场试玩者。内含两款透明明信片（深月版、相框版）和擦汗湿巾。",
+        "url": "https://www.fwinc.co.jp/event/115240/",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
     "salesMedia": [
       {
         "image": "https://pbs.twimg.com/media/HZziJ2QbAAA3yhp.jpg?name=large",
@@ -10653,7 +10828,14 @@
         "kind": "event",
         "date": "2026-12-18"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "12 月 31 日的香味卡为さやか款，需出示已关注作品官方 X 的画面。试玩赠品另领，送完为止。",
+      "sources": [
+        "https://www.fwinc.co.jp/event/115240/"
+      ]
+    }
   },
   "1331": {
     "name": "TERBIS",
@@ -10736,16 +10918,42 @@
       "https://x.com/NekoPikoU/status/2129849539213541380",
       "https://x.com/_lilyur1/status/2129912653024043497",
       "https://x.com/usagicos/status/2129897812544680237",
-      "https://x.com/Terbis_official/status/2132400203168620788"
+      "https://x.com/Terbis_official/status/2132400203168620788",
+      "https://x.com/Terbis_official/status/2137383057548263888"
     ],
     "social": [
       "https://x.com/Terbis_official",
       "https://www.youtube.com/@Terbis_JP"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 23,
-    "items": [],
+    "items": [
+      {
+        "name": "ターポリンリュック",
+        "price": 0,
+        "detail": "到摊领取，数量有限。",
+        "url": "https://x.com/Terbis_official/status/2137383057548263888",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-28"
+      },
+      {
+        "name": "クリアファイル",
+        "price": 0,
+        "detail": "到摊领取，数量有限。",
+        "url": "https://x.com/Terbis_official/status/2137383057548263888",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-28"
+      },
+      {
+        "name": "パンフレット",
+        "price": 0,
+        "detail": "到摊领取，数量有限。",
+        "url": "https://x.com/Terbis_official/status/2137383057548263888",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-28"
+      }
+    ],
     "salesPosts": [
       {
         "url": "https://x.com/Terbis_official/status/2132400203168620788",
@@ -10754,7 +10962,15 @@
         "kind": "notice",
         "note": "TERBIS 四种活动分别对应迷你 CD 造型挂件、徽章、贴纸包和 A2 海报。关注官方 X 对应徽章，发布展位照片对应海报。全部完成还有追加抽奖机会，奖品数量有限。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "到摊可领背包、文件夹和手册，限量送完为止。徽章等四种活动奖品另有参加条件，完成全部活动可追加抽奖。",
+      "sources": [
+        "https://x.com/Terbis_official/status/2137383057548263888",
+        "https://x.com/Terbis_official/status/2132400203168620788"
+      ]
+    }
   },
   "1332": {
     "name": "ディフェンスゲームの暴君になった: LAST STAGE",
@@ -10795,16 +11011,41 @@
       "https://www.youtube.com/@TDG_LastStageJP",
       "https://x.com/TDG_LastStageJP/status/2129788089564627180",
       "https://akihabara-bc.jp/comiket-stage-guide/",
-      "https://x.com/seika_ruru/status/2132075060806684769"
+      "https://x.com/seika_ruru/status/2132075060806684769",
+      "https://x.com/TDG_LastStageJP/status/2137383058424659991"
     ],
     "social": [
       "https://x.com/TDG_LastStageJP",
       "https://www.youtube.com/@TDG_LastStageJP"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 23,
-    "items": []
+    "items": [
+      {
+        "name": "ディフェラス C109 パンフレット",
+        "price": 0,
+        "detail": "到摊领取，见官方品书。",
+        "url": "https://x.com/TDG_LastStageJP/status/2137383058424659991",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-28"
+      },
+      {
+        "name": "ディフェラス クリアファイル",
+        "price": 0,
+        "detail": "到摊领取，见官方品书。",
+        "url": "https://x.com/TDG_LastStageJP/status/2137383058424659991",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-28"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "西 4 馆 1332。到摊即可领取手册和文件夹，不要求先完成游戏任务。",
+      "sources": [
+        "https://x.com/TDG_LastStageJP/status/2137383058424659991"
+      ]
+    }
   },
   "1333": {
     "name": "全身で体感するAIエンタメ空間【LOCOL】",
@@ -14271,9 +14512,42 @@
       "https://www.youtube.com/@SilverPalace_JA"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 24,
-    "items": [],
+    "items": [
+      {
+        "name": "シルバニアオブザーバー",
+        "price": 0,
+        "detail": "到摊免费领取。",
+        "url": "https://x.com/SilverPalace_JA/status/2135193606852165681",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-22"
+      },
+      {
+        "name": "「シルバニアへようこそ！」ウェルカムグッズセット",
+        "price": 0,
+        "detail": "关注官方 X 后带 #白銀の城コミケ109 发帖。套装含纸袋、文件夹、暖贴、角色资料和杯垫。",
+        "url": "https://x.com/SilverPalace_JA/status/2135193606852165681",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-22"
+      },
+      {
+        "name": "アクリル色紙＋ファミ通『白銀の城』配信記念小冊子",
+        "price": 0,
+        "detail": "出示可辨认游戏 UID 的截图，或下载游戏。",
+        "url": "https://x.com/SilverPalace_JA/status/2135193606852165681",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-22"
+      },
+      {
+        "name": "冬コミ限定 2027年カレンダー",
+        "price": 0,
+        "detail": "参加现场解谜活动后领取。",
+        "url": "https://x.com/SilverPalace_JA/status/2135193606852165681",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-22"
+      }
+    ],
     "salesPosts": [
       {
         "url": "https://x.com/SilverPalace_JA/status/2135193606852165681",
@@ -14282,7 +14556,14 @@
         "kind": "notice",
         "note": "《白银之城》公开来场特典及嘉宾信息。12 月 29 至 31 日，西 4 馆企业展位 1361。领取办法请看原帖附图和现场公告。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "到摊、参与 X 活动、出示游戏 UID 或下载游戏、解谜分别对应不同赠品。各项送完即止。",
+      "sources": [
+        "https://x.com/SilverPalace_JA/status/2135193606852165681"
+      ]
+    }
   },
   "1421": {
     "name": "工画堂スタジオ",
@@ -14668,7 +14949,7 @@
       "https://x.com/chakuniwa"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 25,
     "items": [],
     "salesPosts": [
@@ -14679,7 +14960,14 @@
         "kind": "notice",
         "note": "《着彩の庭》在西馆企业展位 1423 计划免费派发会场限定纪念品，12 月 29 至 31 日出展。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "展商计划三天免费配布会场限定纪念品，尚未写明具体品种及每日数量。",
+      "sources": [
+        "https://x.com/chakuniwa/status/2131285537894093010"
+      ]
+    }
   },
   "1424": {
     "name": "GRANTdesign",
@@ -15883,16 +16171,35 @@
       "https://miresi.onstove.com/ja/home",
       "https://x.com/Miresi_jp",
       "https://www.youtube.com/@Miresi_jp",
-      "https://prtimes.jp/main/html/rd/p/000000248.000137745.html"
+      "https://prtimes.jp/main/html/rd/p/000000248.000137745.html",
+      "https://x.com/Miresi_jp/status/2137383051554336878",
+      "https://x.com/Miresi_jp/status/2137473635208048811"
     ],
     "social": [
       "https://x.com/Miresi_jp",
       "https://www.youtube.com/@Miresi_jp"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 26,
-    "items": [],
+    "items": [
+      {
+        "name": "MIRESI ショッパー",
+        "price": 0,
+        "detail": "须报名封闭测试并关注官方 X，建议提前保存截图。",
+        "url": "https://x.com/Miresi_jp/status/2137383051554336878",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-28"
+      },
+      {
+        "name": "MIRESI 2027年カレンダー",
+        "price": 0,
+        "detail": "须报名封闭测试并关注官方 X，建议提前保存截图。",
+        "url": "https://x.com/Miresi_jp/status/2137383051554336878",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-28"
+      }
+    ],
     "salesPosts": [
       {
         "url": "https://x.com/Miresi_jp/status/2137383051554336878",
@@ -15908,7 +16215,15 @@
         "kind": "release",
         "note": "MIRESI 官方发布展位指南，汇总赠品和 Cosplayer 活动，场次及当日安排请看公告配图。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "领取购物袋、日历和参加抽奖均需报名封闭测试并关注官方 X。主办方建议提前截图保存，以免现场信号差。",
+      "sources": [
+        "https://x.com/Miresi_jp/status/2137383051554336878",
+        "https://x.com/Miresi_jp/status/2137473635208048811"
+      ]
+    }
   },
   "1911": {
     "name": "072 Project",
@@ -15931,11 +16246,26 @@
       "https://x.com/072Project"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 26,
-    "items": [],
+    "items": [
+      {
+        "name": "C109 会場無料抽選",
+        "price": 0,
+        "detail": "免费抽奖机会，奖品以现场抽选结果为准。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=26",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
     "accountEvidence": {
       "072Project": "https://x.com/072Project/status/2126949281546575949"
+    },
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "主办手册列出现场免费抽奖。鼠标垫、布海报等为抽奖奖品，不能保证到摊即领。参与要求与剩余名额以现场为准。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=26"
+      ]
     }
   },
   "1912": {
@@ -17623,11 +17953,18 @@
       "https://x.com/no9editor"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 27,
     "items": [],
     "accountEvidence": {
       "no9editor": "https://no9.co.jp/"
+    },
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "手册列出原创作品与东方 Project 二次创作的数字发行咨询及申请。暂未查到现场商品价目。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=27"
+      ]
     }
   },
   "1923": {
@@ -18165,9 +18502,16 @@
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 27,
-    "items": []
+    "items": [],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "手册介绍免充电的 Lefude 毛笔形触控笔。现场是否销售和价格尚未确认。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=27"
+      ]
+    }
   },
   "1942": {
     "name": "ヒットスター アニソン",
@@ -22156,9 +22500,32 @@
       "https://twitter.com/mitsubachi_note"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 29,
-    "items": []
+    "items": [
+      {
+        "name": "国産天然ハチミツ",
+        "price": null,
+        "detail": "日本国产天然蜂蜜。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=29",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "手作りハチミツ飴",
+        "price": null,
+        "detail": "手工蜂蜜糖。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=29",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "展商日程列出 12 月 29 至 31 日参展。品项据主办手册，单价和当日余量请现场确认。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=29",
+        "https://mitsubachi-note.jp/"
+      ]
+    }
   },
   "2235": {
     "name": "ハッピーハッピーメロンパン秘密基地",
@@ -22174,16 +22541,36 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=29",
       "https://twitter.com/happy_melonpan",
-      "https://instagram.com/happyhappymelonpan.official"
+      "https://instagram.com/happyhappymelonpan.official",
+      "https://x.com/happy_melonpan/status/2136253809462772031",
+      "https://x.com/happy_melonpan/status/2131541140805710023"
     ],
     "social": [
       "https://twitter.com/happy_melonpan",
       "https://instagram.com/happyhappymelonpan.official"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 29,
-    "items": []
+    "items": [
+      {
+        "name": "まるごとメロンパンラスク",
+        "price": null,
+        "detail": "展商已确认带到 2235。现场售价待核。",
+        "url": "https://x.com/happy_melonpan/status/2136253809462772031",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-25"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "三天均出摊。招牌点心用一整个菠萝面包烘成，未公布会场价。",
+      "sources": [
+        "https://x.com/happy_melonpan/status/2136253809462772031",
+        "https://x.com/happy_melonpan/status/2131541140805710023",
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=29"
+      ]
+    }
   },
   "2241": {
     "name": "中外鉱業",
@@ -25430,20 +25817,47 @@
       "樱花大战 30 周年管弦乐音乐会纪念展"
     ],
     "prices": [],
-    "experiences": [],
+    "experiences": [
+      "《樱花大战》30 周年音乐会购票者可凭正场票或直播票的购买记录在此领取票根造型透明卡。"
+    ],
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=31",
       "https://sunplusinc.jp/",
-      "https://sunplusinc.jp/sakura-orchestra/"
+      "https://sunplusinc.jp/sakura-orchestra/",
+      "https://x.com/sakura30thcon/status/2137473882118410720",
+      "https://x.com/sakura30thcon/status/2137473645949935874",
+      "https://x.com/sakura30thcon/status/2135933985356452016"
     ],
     "social": [
-      "https://x.com/sunplusinc"
+      "https://x.com/sunplusinc",
+      "https://x.com/sakura30thcon"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 31,
-    "items": []
+    "items": [],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "第三日须领整理券观看 MariNa 小提琴演奏。11:00 领 12:00 场，12:30 领 13:30 场，14:00 领 15:00 场。另有购票特典，须出示 Ticket Pia 的「Myチケット」购票记录。",
+      "sources": [
+        "https://x.com/sakura30thcon/status/2137473882118410720",
+        "https://x.com/sakura30thcon/status/2137473645949935874",
+        "https://x.com/sakura30thcon/status/2135933985356452016"
+      ]
+    },
+    "accountEvidence": {
+      "sakura30thcon": "https://x.com/sakura30thcon/status/2137473882118410720"
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/sakura30thcon/status/2135933985356452016",
+        "date": "2026-12-24",
+        "kind": "notice",
+        "type": "购票特典",
+        "note": "已购《樱花大战》30 周年音乐会正场票或直播票的观众，可出示 Ticket Pia「Myチケット」购票记录领取票根造型透明卡。仅持现场演奏的整理券不符合该条件。"
+      }
+    ]
   },
   "2331": {
     "name": "GODOX",
@@ -25469,9 +25883,18 @@
       "https://x.com/GodoxYT"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 31,
-    "items": [],
+    "items": [
+      {
+        "name": "Godox A2（キャンペーン景品）",
+        "price": 0,
+        "detail": "限达标者，每天前 10 位。需发帖当日获 50 赞并经工作人员核验，活动全程仅 30 台。",
+        "url": "https://x.com/GodoxYT/status/2135582418036048316",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-23"
+      }
+    ],
     "accountEvidence": {
       "GodoxYT": "https://x.com/GodoxYT/status/2129855939448586307"
     },
@@ -25483,7 +25906,14 @@
         "kind": "notice",
         "note": "Godox A2 赠送活动每天限符合条件的前 10 人，三天合计 30 台。参加方法见官方原帖附图，企业展位 2331。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "体验产品后在 Instagram 发布照片或视频，带 #Godox 和 #c109 并提及 @godoxjapan。发帖当天须获 50 赞，工作人员核验后按先后顺序发放。每天 10 台，每人限 1 台。",
+      "sources": [
+        "https://x.com/GodoxYT/status/2135582418036048316"
+      ]
+    }
   },
   "2332": {
     "name": "Cielumei",
@@ -25682,9 +26112,16 @@
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 32,
-    "items": []
+    "items": [],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "主办手册确认江户甲胄可拍照，另有头盔试戴体验。未查到实物销售清单。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=32"
+      ]
+    }
   },
   "2341": {
     "name": "フォーカス",
@@ -26193,9 +26630,18 @@
       "https://twitter.com/denonbu"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 32,
-    "items": [],
+    "items": [
+      {
+        "name": "電音部 5th LIVE チケット",
+        "price": null,
+        "detail": "展商确认在「路地裏」区域手卖。场次与票种按现场公告。",
+        "url": "https://x.com/denonbu/status/2135942448178495604",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-24"
+      }
+    ],
     "salesPosts": [
       {
         "url": "https://x.com/denonbu/status/2135942448178495604",
@@ -26204,7 +26650,14 @@
         "kind": "release",
         "note": "电音部在南 3 馆 2343 的「路地裏」区域现场出售 5th LIVE 门票。另有大型 LED 屏幕演出。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "到南 3 馆 2343 的「路地裏」区域购买 5th LIVE 门票，现场售价待核。",
+      "sources": [
+        "https://x.com/denonbu/status/2135942448178495604"
+      ]
+    }
   },
   "2344": {
     "name": "RHIINO by LUMICA",
@@ -26220,15 +26673,31 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=32",
       "https://www.lumica.co.jp/",
-      "https://penlightstore.com/pages/rhiino-lp"
+      "https://penlightstore.com/pages/rhiino-lp",
+      "https://penlightstore.com/blogs/news/rhiino-comiket109"
     ],
     "social": [
       "https://twitter.com/lumica_JP"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 32,
-    "items": []
+    "items": [
+      {
+        "name": "防災用簡易ライト（限定パッケージ）",
+        "price": 0,
+        "detail": "限量包装防灾灯，到摊可领，每人一份。抽奖另有关注要求。",
+        "url": "https://penlightstore.com/blogs/news/rhiino-comiket109",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "12 月 31 日 10:30–16:00。到摊可领防灾灯，每人一份。另有抽奖活动，须出示已关注 @LUMICA_LIGHT 的画面，每人一次。礼品送完即止。",
+      "sources": [
+        "https://penlightstore.com/blogs/news/rhiino-comiket109"
+      ]
+    }
   },
   "2345": {
     "name": "eeo Store×竹書房STORE",
@@ -26841,15 +27310,38 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=33",
       "https://hololivepro.com/",
       "https://www.holo-jong.com/",
-      "https://x.com/hololivemahjong/status/2137111473696743431"
+      "https://x.com/hololivemahjong/status/2137111473696743431",
+      "https://hololive.hololivepro.com/events/c109/"
     ],
     "social": [
       "https://x.com/hololivemahjong"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 33,
-    "items": [],
+    "items": [
+      {
+        "name": "ホロじゃん ポケットティッシュ",
+        "price": 0,
+        "detail": "37 种随机派发，不能选款。每人限一份。",
+        "url": "https://hololive.hololivepro.com/events/c109/",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "ホロじゃん 特製ココアシガレット",
+        "price": 0,
+        "detail": "向工作人员出示已关注 @hololivemahjong 的画面，每人限一份。",
+        "url": "https://hololive.hololivepro.com/events/c109/",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "ピールオフステッカー",
+        "price": 0,
+        "detail": "计划共 6 款。可从展位指定墙面揭下一张带走，每人限一张。",
+        "url": "https://hololive.hololivepro.com/events/c109/",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
     "notices": [
       {
         "type": "notice",
@@ -26866,7 +27358,15 @@
         "kind": "notice",
         "note": "ホロじゃん发放 37 款随机纸巾。关注官方 X 可领特制可可糖，另可从展位揭下贴纸带走。12 月 29 至 31 日，发完为止。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "现场不销售新年周边，只展示样品。各赠品每人限 1 件，当天份额送完为止。官方商店的预订价不适用于现场。",
+      "sources": [
+        "https://hololive.hololivepro.com/events/c109/",
+        "https://x.com/hololivemahjong/status/2137111473696743431"
+      ]
+    }
   },
   "2421": {
     "name": "Muse Dash 2",
@@ -26885,9 +27385,16 @@
     ],
     "social": [],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 33,
-    "items": []
+    "items": [],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "展商介绍新作的节奏派对和多人模式。尚未核实第三日试玩安排或现场物贩。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=33"
+      ]
+    }
   },
   "2422": {
     "name": "エンターグラム",
@@ -27194,7 +27701,7 @@
       "https://x.com/FitBoxingInfo"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 33,
     "items": [],
     "accountEvidence": {
@@ -27208,7 +27715,14 @@
         "kind": "release",
         "note": "南 3 馆 2424 计划提供《Fit Boxing 3》试玩，并派发《Fit Boxing 刀剣乱舞》纪念品。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "现场计划提供《Fit Boxing 3》试玩，并派发《Fit Boxing 刀剣乱舞》纪念品。官方未指明具体款式或领取条件。",
+      "sources": [
+        "https://x.com/FitBoxingInfo/status/2133111357532668163"
+      ]
+    }
   },
   "2431": {
     "name": "Phase Connect",
@@ -27398,7 +27912,7 @@
     ],
     "prices": [],
     "experiences": [
-      "虚拟主播一对一聊天活动"
+      "虚拟主播与现场观众公开互动，每场约 30 分钟。"
     ],
     "guests": [],
     "sources": [
@@ -27412,9 +27926,31 @@
       "https://x.com/REALITY_app"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 34,
-    "items": [],
+    "items": [
+      {
+        "name": "リアルアバT（⭐︎ ら ん ま ⭐︎）",
+        "price": 4000,
+        "detail": "REALITY 入选主播主题 T 恤，售完为止。",
+        "url": "https://reality.app/notice/page/p7nr5hn51aas",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "リアルアバT（飴丸サク）",
+        "price": 4000,
+        "detail": "REALITY 入选主播主题 T 恤，售完为止。",
+        "url": "https://reality.app/notice/page/p7nr5hn51aas",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "リアルアバT（天綺麗 耀凰）",
+        "price": 4000,
+        "detail": "REALITY 入选主播主题 T 恤，售完为止。",
+        "url": "https://reality.app/notice/page/p7nr5hn51aas",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
     "accountEvidence": {
       "REALITY_app": "https://reality.app/"
     },
@@ -27426,7 +27962,15 @@
         "kind": "release",
         "note": "REALITY 宣布本届在南 3 馆企业展位 2433 提供原创周边，并设置与主播对话的专区。品项及领取方式见原帖所附活动页。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "三款 T 恤各 4,000 日元，售完即止。12 月 31 日嘉宾結城むすぶ在 12:30、13:30、14:30 开始互动，每场约 30 分钟。采用公开交流形式，不设单人专属时段。",
+      "sources": [
+        "https://reality.app/notice/page/p7nr5hn51aas",
+        "https://x.com/REALITY_app/status/2129904636165587366"
+      ]
+    }
   },
   "2434": {
     "name": "ハコネクト/Lilyette/e-VALT",
@@ -37863,16 +38407,32 @@
       "https://www.jmdp.or.jp/kibou-no-kakuritsu/",
       "https://www.jmdp.or.jp/",
       "https://www.instagram.com/jmdp.donors/",
-      "https://x.com/JMDP1789/status/2131227575846584474"
+      "https://x.com/JMDP1789/status/2131227575846584474",
+      "https://www.jmdp.or.jp/news/news_file/file/%E2%BE%BB%E3%81%99%E3%82%99%E3%81%84%E3%83%8F%E3%82%99%E3%83%B3%E3%82%AF%E3%80%81%E3%82%B3%E3%83%9F%E3%83%83%E3%82%AF%E3%83%9E%E3%83%BC%E3%82%B1%E3%83%83%E3%83%88109%E3%81%AB%E5%88%9D%E5%87%BA%E5%B1%95%E3%80%82.pdf"
     ],
     "social": [
       "https://www.instagram.com/jmdp.donors/",
       "https://x.com/JMDP1789"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 36,
-    "items": [],
+    "items": [
+      {
+        "name": "新ロゴ 缶バッジ",
+        "price": 0,
+        "detail": "到摊发放，数量有限。",
+        "url": "https://www.jmdp.or.jp/news/news_file/file/%E2%BE%BB%E3%81%99%E3%82%99%E3%81%84%E3%83%8F%E3%82%99%E3%83%B3%E3%82%AF%E3%80%81%E3%82%B3%E3%83%9F%E3%83%83%E3%82%AF%E3%83%9E%E3%83%BC%E3%82%B1%E3%83%83%E3%83%88109%E3%81%AB%E5%88%9D%E5%87%BA%E5%B1%95%E3%80%82.pdf",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "ポストカード",
+        "price": 0,
+        "detail": "到摊发放，数量有限。",
+        "url": "https://www.jmdp.or.jp/news/news_file/file/%E2%BE%BB%E3%81%99%E3%82%99%E3%81%84%E3%83%8F%E3%82%99%E3%83%B3%E3%82%AF%E3%80%81%E3%82%B3%E3%83%9F%E3%83%83%E3%82%AF%E3%83%9E%E3%83%BC%E3%82%B1%E3%83%83%E3%83%88109%E3%81%AB%E5%88%9D%E5%87%BA%E5%B1%95%E3%80%82.pdf",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
     "accountEvidence": {
       "JMDP1789": "https://www.jmdp.or.jp/"
     },
@@ -37884,7 +38444,15 @@
         "kind": "release",
         "note": "日本骨髓库在南 3 馆 2911 展示 MATSUDA98 新绘主视觉并派发原创周边，另有插画投票。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "日本骨髓库明确不售商品。到摊可领新标志徽章及明信片，数量有限，另有插画投票。",
+      "sources": [
+        "https://www.jmdp.or.jp/news/news_file/file/%E2%BE%BB%E3%81%99%E3%82%99%E3%81%84%E3%83%8F%E3%82%99%E3%83%B3%E3%82%AF%E3%80%81%E3%82%B3%E3%83%9F%E3%83%83%E3%82%AF%E3%83%9E%E3%83%BC%E3%82%B1%E3%83%83%E3%83%88109%E3%81%AB%E5%88%9D%E5%87%BA%E5%B1%95%E3%80%82.pdf",
+        "https://x.com/JMDP1789/status/2131227575846584474"
+      ]
+    }
   },
   "2912": {
     "name": "天竜浜名湖鉄道",
@@ -37906,7 +38474,7 @@
       "https://twitter.com/tenhamasen"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "page": 36,
     "items": [],
     "salesPosts": [
@@ -37917,7 +38485,15 @@
         "kind": "notice",
         "note": "南 3 馆 2912 天龙滨名湖铁道。购买商品可获赠 2027 年手巾日历，具体款式见原帖。"
       }
-    ]
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "展商预告天浜线原创和联名周边。购买商品可获赠 2027 年手巾日历，不单独免费发放。单品和价格待核。",
+      "sources": [
+        "https://x.com/tenhamasen/status/2135571443215900873",
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=36"
+      ]
+    }
   },
   "2913": {
     "name": "知多娘。",
@@ -38076,9 +38652,38 @@
       "https://www.instagram.com/chocolatier_kaito/"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 36,
-    "items": []
+    "items": [
+      {
+        "name": "マンディアン",
+        "price": null,
+        "detail": "果干巧克力。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=36",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "カカオヌガティーヌ",
+        "price": null,
+        "detail": "可可脆糖。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=36",
+        "verifiedOn": "2026-12-29"
+      },
+      {
+        "name": "ケークショコラ",
+        "price": null,
+        "detail": "巧克力蛋糕。",
+        "url": "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=36",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "展商预告巧克力与烘焙点心。品项据主办手册，单价和当日余量请现场确认。",
+      "sources": [
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=36"
+      ]
+    }
   },
   "2916": {
     "name": "焼き菓子ASHLEY",
@@ -38093,14 +38698,31 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=37",
-      "https://ashley-cake.com/"
+      "https://ashley-cake.com/",
+      "https://x.com/2vu6MsFMiTCRcU5/status/2137526134481039766"
     ],
     "social": [
       "https://twitter.com/2vu6MsFMiTCRcU5"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 37,
-    "items": []
+    "items": [
+      {
+        "name": "コミケ限定BOX（焼き菓子）",
+        "price": null,
+        "detail": "采用ベイクモン特别绘制的插图，内附ボンボンサブレちゃん亚克力钥匙扣。",
+        "url": "https://x.com/2vu6MsFMiTCRcU5/status/2137526134481039766",
+        "verifiedOn": "2026-12-29",
+        "date": "2026-12-28"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "展商宣布本届会场限定烘焙礼盒，附亚克力钥匙扣。未公布礼盒售价及每日库存，第三日余量请现场确认。",
+      "sources": [
+        "https://x.com/2vu6MsFMiTCRcU5/status/2137526134481039766"
+      ]
+    }
   }
 }

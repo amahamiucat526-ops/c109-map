@@ -250,6 +250,22 @@
         "image": "https://pbs.twimg.com/media/HZi-anzacAAlHKO.jpg",
         "detail": "C109 会场价，含税",
         "date": "2026-12-15"
+      },
+      {
+        "name": "ぞんびーず福招きお守りアクリルチャーム",
+        "price": null,
+        "detail": "企业展位本届新登场的御守造型亚克力挂件。",
+        "date": "2026-12-28",
+        "url": "https://x.com/zonbiesofficial/status/2137518938707931230"
+      }
+    ],
+    "salesPosts": [
+      {
+        "url": "https://x.com/zonbiesofficial/status/2137518938707931230",
+        "date": "2026-12-28",
+        "type": "周边补充",
+        "kind": "release",
+        "note": "「ぞんびーず」企业展位 121，官方公布会场新登场的招福御守亚克力挂件。单次价格请现场确认。"
       }
     ]
   },
@@ -26104,7 +26120,16 @@
       "sources": [
         "https://x.com/pikattoanime/status/2134620470716616887"
       ]
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/pikattoanime/status/2137367940546674944",
+        "date": "2026-12-28",
+        "type": "新作周边",
+        "kind": "release",
+        "note": "12 月 29 日至 31 日，南 3 馆企业展位 2342 的ピカットアニメ出售使用くれ～ぷ新绘插画的《东方 Project》挂画和亚克力立牌等。"
+      }
+    ]
   },
   "2343": {
     "name": "電音部",
@@ -27096,7 +27121,16 @@
       "sources": [
         "https://www.last-origin.com/news_view.html?no=721&pg=1"
       ]
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/lastorigin_info/status/2137571591823438139",
+        "date": "2026-12-29",
+        "type": "赠品更新",
+        "kind": "release",
+        "note": "企业展位 2423「Last Origin」12 月 29 日更新了 C109 会场限定赠品的领取说明。请先核对官方最新公告。"
+      }
+    ]
   },
   "2424": {
     "name": "「Fit Boxing」シリーズ",
@@ -27567,6 +27601,13 @@
       }
     ],
     "salesPosts": [
+      {
+        "url": "https://x.com/Specialite_JP/status/2137543138571075705",
+        "date": "2026-12-28",
+        "type": "展位提醒",
+        "kind": "notice",
+        "note": "すぺしゃりて的 12 月 28 日公告写南 4 馆，目录标为南 3 馆。请认企业展位号 2441。当日另有 WOAT POP UP 联动企划。"
+      },
       {
         "url": "https://x.com/Specialite_JP/status/2136046734250021129",
         "date": "2026-12-24",
@@ -31734,7 +31775,16 @@
       "sources": [
         "https://www.seasonal-plants.co.jp/event/C109/index.html"
       ]
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/se_pla/status/2137517196415058248",
+        "date": "2026-12-28",
+        "type": "场贩公告",
+        "kind": "release",
+        "note": "12 月 29 日至 31 日，企业展位 2521 出售新作及新绘插画商品，官方活动专页入口见原帖。"
+      }
+    ]
   },
   "2522": {
     "name": "トリッカル・もちもちほっぺ大作戦",
@@ -37355,6 +37405,13 @@
         "type": "签名活动提醒",
         "kind": "notice",
         "note": "企业展位 2541 确认 12 月 30 日的折纸登台活动也计划邀请导演スヨン参加，有机会获得两位嘉宾的签名。参加条件和签名色纸见原帖。"
+      },
+      {
+        "url": "https://x.com/BROWNDUST2_JP/status/2137517245203144926",
+        "date": "2026-12-28",
+        "type": "商品展示",
+        "kind": "release",
+        "note": "企业展位 2541，官方确认现场可看公告所指的周边样品。展示品是否单卖请先确认。"
       }
     ]
   },

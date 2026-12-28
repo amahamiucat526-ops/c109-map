@@ -15552,7 +15552,23 @@
     "date": "2026-12-31",
     "asOf": "2026-12-14",
     "page": 26,
-    "items": []
+    "items": [],
+    "salesPosts": [
+      {
+        "url": "https://x.com/Miresi_jp/status/2137383051554336878",
+        "date": "2026-12-28",
+        "type": "领取条件提醒",
+        "kind": "notice",
+        "note": "西 4 馆企业展位 1461「MIRESI」。领取购物袋、日历以及参加抽奖均需先报名封闭测试并关注官方 X。官方建议提前办好并保存截图，现场网络可能不稳定。"
+      },
+      {
+        "url": "https://x.com/Miresi_jp/status/2137473635208048811",
+        "date": "2026-12-28",
+        "type": "赠品与活动",
+        "kind": "release",
+        "note": "MIRESI 官方发布展位指南，汇总赠品和 Cosplayer 活动，场次及当日安排请看公告配图。"
+      }
+    ]
   },
   "1911": {
     "name": "072 Project",

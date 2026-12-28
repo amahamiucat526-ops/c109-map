@@ -7083,24 +7083,63 @@
     "offerings": [
       "虎之穴、Fantia、ツクルノモリ 联合展示"
     ],
-    "prices": [],
-    "experiences": [
-      "了解 Fantia 新服务"
+    "prices": [
+      "现场电子抽奖每次 3,000 日元（含税），仅限信用卡。"
     ],
-    "guests": [],
+    "experiences": [
+      "了解 Fantia 新服务",
+      "现场互动展示，限量贴纸按展位公告发放。",
+      "红包内附虎之穴网购券，指定新刊满 3,000 日元减 300 日元，至 2027 年 1 月 31 日。每人限用一次，不可叠加。"
+    ],
+    "guests": [
+      "Hane Ame（雨波）于 12 月 29 日及 31 日 10:30–14:00 在场。"
+    ],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=20",
       "https://fantia.jp/",
       "https://toranoana.jp/",
-      "https://tsukurunomori.co.jp/"
+      "https://tsukurunomori.co.jp/",
+      "https://lp.toranoana.shop/c109/",
+      "https://news.toranoana.jp/368610",
+      "https://x.com/Fanctuary_co/status/2136024081803755628"
     ],
     "social": [
-      "https://x.com/fantia_jp"
+      "https://x.com/fantia_jp",
+      "https://x.com/Fanctuary_co"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-29",
     "page": 20,
-    "items": []
+    "items": [
+      {
+        "name": "C109 デジタルガチャ・大抽選会（1 回）",
+        "price": 3000,
+        "detail": "每次含税 3,000 日元，只收信用卡。因部分奖品限成人，须在屏幕上确认年龄。奖品数量有限，参与时间按现场公告。",
+        "url": "https://news.toranoana.jp/368610",
+        "verifiedOn": "2026-12-29"
+      }
+    ],
+    "salesPosts": [
+      {
+        "url": "https://x.com/Fanctuary_co/status/2136024081803755628",
+        "date": "2026-12-24",
+        "type": "到场提醒",
+        "kind": "notice",
+        "note": "西 3 馆企业展位 1222「とらのあな」联合展位。Hane Ame（雨波）在 12 月 29 日和 31 日的 10:30–14:00 到场。30 日请去西 1 馆め52ab。企业展位本身 29、30 日开放至 17:00，31 日至 16:00。"
+      }
+    ],
+    "venueCheck": {
+      "checked": "2026-12-29",
+      "conditions": "12 月 31 日展位开放 10:30–16:00。Hane Ame 在场至 14:00。电子抽奖只收信用卡，须核验年龄。红包数量有限，内附的 300 日元优惠券仅供网购。",
+      "sources": [
+        "https://lp.toranoana.shop/c109/",
+        "https://news.toranoana.jp/368610",
+        "https://x.com/Fanctuary_co/status/2136024081803755628"
+      ]
+    },
+    "accountEvidence": {
+      "Fanctuary_co": "https://x.com/Fanctuary_co/status/2136024081803755628"
+    }
   },
   "1223": {
     "name": "カプセルトイ in ゲーマーズ出張店",

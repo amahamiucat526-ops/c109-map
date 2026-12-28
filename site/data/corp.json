@@ -7036,18 +7036,28 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=20",
-      "https://kamihime.net/"
+      "https://kamihime.net/",
+      "https://x.com/kamihimeproject/status/2135669244859998390"
     ],
     "social": [
       "https://x.com/kamihimeproject"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 20,
     "items": [],
     "accountEvidence": {
       "kamihimeproject": "https://kamihime.net/"
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/kamihimeproject/status/2135669244859998390",
+        "date": "2026-12-23",
+        "type": "联动贴纸提醒",
+        "kind": "notice",
+        "note": "企业展位 1221、1323 和 1431 联动，三处合计六款贴纸。到各摊请向工作人员说明参加贴纸收集活动，每天先到先得，发完即止。"
+      }
+    ]
   },
   "1222": {
     "name": "とらのあな＆Fantia／ツクルノモリ",
@@ -9945,15 +9955,193 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=22",
       "https://www.gift-gift.jp/event/special/202612_c109.html",
       "https://www.gift-gift.jp/",
-      "https://www.amiami.jp/"
+      "https://www.amiami.jp/",
+      "https://x.com/gift_news/status/2135618927011201360",
+      "https://x.com/gift_news/status/2135617939894362316",
+      "https://x.com/gift_news/status/2127286543874453955",
+      "https://x.com/gift_news/status/2127286218467754170",
+      "https://x.com/gift_news/status/2127285608246821070",
+      "https://x.com/gift_news/status/2127285347235336323",
+      "https://x.com/gift_news/status/2127285069006213291",
+      "https://x.com/gift_news/status/2127284482101375320",
+      "https://x.com/gift_news/status/2127283787184877942"
     ],
     "social": [
       "https://x.com/gift_news"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-26",
+    "asOf": "2026-12-28",
     "page": 22,
-    "items": [],
+    "items": [
+      {
+        "name": "学園アイドルマスター 17cm ぬいぐるみ（各）",
+        "price": 5000,
+        "detail": "共 13 款，含篠澤広、秦谷美鈴、花海佑芽等。",
+        "date": "2026-11-30",
+        "url": "https://x.com/gift_news/status/2127283787184877942",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "学園アイドルマスター 40cm ぬいぐるみ（各）",
+        "price": 17500,
+        "detail": "共 4 款，见品书下排。会场含税单价。",
+        "date": "2026-11-30",
+        "url": "https://x.com/gift_news/status/2127283787184877942",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "アズールレーン 20cm ぬいぐるみ（各）",
+        "price": 6500,
+        "detail": "《碧蓝航线》九款，含新款与再贩款，按单只计价。",
+        "date": "2026-11-30",
+        "url": "https://x.com/gift_news/status/2127284482101375320",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "ディアロジアーレ 20cm ぬいぐるみ",
+        "price": 7500,
+        "detail": "Shadowverse Worlds Beyond 新款。",
+        "date": "2026-11-30",
+        "url": "https://x.com/gift_news/status/2127285069006213291",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "マリア＝マリス／ドライツェーン／エース 20cm ぬいぐるみ（各）",
+        "price": 6500,
+        "detail": "三款玩偶，每款单价相同。",
+        "date": "2026-11-30",
+        "url": "https://x.com/gift_news/status/2127285069006213291",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "ウマ娘 プリティーダービー 20cm ぬいぐるみ（各）",
+        "price": 6500,
+        "detail": "《赛马娘》八款，角色见本组原帖。",
+        "date": "2026-11-30",
+        "url": "https://x.com/gift_news/status/2127285347235336323",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "勝利の女神：NIKKE 20cm ぬいぐるみ（各）",
+        "price": 6500,
+        "detail": "红帽等角色，含不同造型，按单只计价。",
+        "date": "2026-11-30",
+        "url": "https://x.com/gift_news/status/2127285608246821070",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "ドキドキ文芸部！ ふもふももにか。",
+        "price": 6500,
+        "detail": "莫妮卡毛绒玩偶，20 厘米。",
+        "date": "2026-11-30",
+        "url": "https://x.com/gift_news/status/2127286218467754170",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "Gift ぬいぐるみ用ソファ（各）",
+        "price": 2000,
+        "detail": "玩偶沙发，黑、棕、红三款，每人每款限 3 个。",
+        "date": "2026-11-30",
+        "url": "https://x.com/gift_news/status/2127286543874453955",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "Gift ぬいぐるみ用スタンド（約20cm用）",
+        "price": 500,
+        "detail": "适配约 20 厘米的 Gift 毛绒玩偶，每人限 10 个，不含玩偶。本次不作为赠品派发。",
+        "date": "2026-11-30",
+        "url": "https://x.com/gift_news/status/2127286543874453955",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "ふもふも東方 実写ステッカー（各）",
+        "price": 500,
+        "detail": "照片贴纸，共六款。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135617939894362316",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "ふもふも東方 布キーホルダー（各）",
+        "price": 1300,
+        "detail": "布制挂件，按款单价。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135617939894362316",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "ふもふも東方 I LOVE ふもふもTシャツ（各）",
+        "price": 4400,
+        "detail": "M、L、XL 尺码。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135617939894362316",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "ふもふも東方 総柄シャツ（各）",
+        "price": 11000,
+        "detail": "两种满版图案，L、XL 尺码。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135617939894362316",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "東方Project クリエイターズパーカー（各）",
+        "price": 11000,
+        "detail": "AKIBA-HOBBY 委托，连帽衫。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135618927011201360",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "東方Project クリエイターズTシャツ（各）",
+        "price": 5900,
+        "detail": "AKIBA-HOBBY 委托，短袖。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135618927011201360",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "東方Project アクリルキーホルダー（各）",
+        "price": 1500,
+        "detail": "AKIBA-HOBBY 委托，亚克力挂件。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135618927011201360",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "東方Project ふわもふブランケット（各）",
+        "price": 6600,
+        "detail": "AKIBA-HOBBY 委托，毛毯。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135618927011201360",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "東方Project ゆっくりトートバッグ（各）",
+        "price": 4400,
+        "detail": "AKIBA-HOBBY 委托，托特包。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135618927011201360",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "東方Project ゆっくりブランケット",
+        "price": 5900,
+        "detail": "AKIBA-HOBBY 委托，毛毯。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135618927011201360",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "東方Project BIGアクリルジオラマ（各）",
+        "price": 5900,
+        "detail": "AKIBA-HOBBY 委托，活动限定亚克力场景立牌。",
+        "date": "2026-12-23",
+        "url": "https://x.com/gift_news/status/2135618927011201360",
+        "verifiedOn": "2026-12-28"
+      }
+    ],
     "notices": [
       {
         "type": "notice",
@@ -9963,12 +10151,30 @@
       }
     ],
     "venueCheck": {
-      "checked": "2026-12-26",
-      "conditions": "每天分配库存。毛绒玩具每人合计最多 10 件、同款最多 3 件。沙发每款最多 3 件，毛绒支架最多 10 件，两者不占毛绒玩具额度。一般周边及秋叶原爱好者商品每款上限 3 件。现场可能调整。",
+      "checked": "2026-12-28",
+      "conditions": "每天分配库存。毛绒玩具每人合计最多 10 件、同款最多 3 件。沙发每款最多 3 件，毛绒支架最多 10 件，两者不占毛绒玩具额度。一般周边及AKIBA-HOBBY 寄售品每款上限 3 件。现场可能调整。",
       "sources": [
-        "https://www.gift-gift.jp/event/special/202612_c109.html"
+        "https://www.gift-gift.jp/event/special/202612_c109.html",
+        "https://x.com/gift_news/status/2135618927011201360",
+        "https://x.com/gift_news/status/2135617939894362316",
+        "https://x.com/gift_news/status/2127286543874453955",
+        "https://x.com/gift_news/status/2127286218467754170",
+        "https://x.com/gift_news/status/2127285608246821070",
+        "https://x.com/gift_news/status/2127285347235336323",
+        "https://x.com/gift_news/status/2127285069006213291",
+        "https://x.com/gift_news/status/2127284482101375320",
+        "https://x.com/gift_news/status/2127283787184877942"
       ]
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/gift_news/status/2127283787184877942",
+        "date": "2026-11-30",
+        "type": "场贩品书",
+        "kind": "menu",
+        "note": "Gift 的《学园偶像大师》毛绒玩偶有 17 厘米和 40 厘米两种尺寸。每人玩偶合计限 10 个，同款最多 3 个。价格为会场含税单价。"
+      }
+    ]
   },
   "1321": {
     "name": "アニまるっ！／TBSグロウディア",
@@ -9989,26 +10195,46 @@
       "https://x.com/maru_animaru/status/2136371386025418828",
       "https://x.com/maru_animaru/status/2136371370326110392",
       "https://x.com/maru_animaru/status/2136371376634372523",
-      "https://x.com/maru_animaru/status/2131297936793305442"
+      "https://x.com/maru_animaru/status/2131297936793305442",
+      "https://x.com/maru_animaru/status/2136371382854242323"
     ],
     "social": [
       "https://twitter.com/maru_animaru"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-27",
+    "asOf": "2026-12-28",
     "page": 22,
-    "items": [],
+    "items": [
+      {
+        "name": "けいおん！！ HTT Tシャツ",
+        "price": null,
+        "detail": "アニまるっ！限定。原帖展示两种版本，会场价格请现场确认。",
+        "date": "2026-12-25",
+        "url": "https://x.com/maru_animaru/status/2136371382854242323",
+        "verifiedOn": "2026-12-28"
+      }
+    ],
     "venueCheck": {
-      "checked": "2026-12-27",
+      "checked": "2026-12-28",
       "conditions": "展商说明部分网店预订价格与会场不同。已确认本届涉及《我的青春恋爱物语果然有问题》《魔法少女奈叶》《カリスマ》和《章鱼哔的原罪》等作品。网店预售图和标价不计入场贩。",
       "sources": [
         "https://x.com/maru_animaru/status/2136371390458564924",
         "https://x.com/maru_animaru/status/2136371386025418828",
         "https://x.com/maru_animaru/status/2136371370326110392",
         "https://x.com/maru_animaru/status/2136371376634372523",
-        "https://x.com/maru_animaru/status/2131297936793305442"
+        "https://x.com/maru_animaru/status/2131297936793305442",
+        "https://x.com/maru_animaru/status/2136371382854242323"
       ]
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/maru_animaru/status/2136371382854242323",
+        "date": "2026-12-25",
+        "type": "现场与网店价格提醒",
+        "kind": "notice",
+        "note": "アニまるっ！在 C109 发售《轻音少女！！》HTT T 恤。官方明确表示会场与网店售价不同，网店预约价不作为场贩价。"
+      }
+    ]
   },
   "1322": {
     "name": "アクアプラス",
@@ -10454,16 +10680,26 @@
       "https://x.com/como_cos/status/2129818197771833835",
       "https://x.com/NekoPikoU/status/2129849539213541380",
       "https://x.com/_lilyur1/status/2129912653024043497",
-      "https://x.com/usagicos/status/2129897812544680237"
+      "https://x.com/usagicos/status/2129897812544680237",
+      "https://x.com/Terbis_official/status/2132400203168620788"
     ],
     "social": [
       "https://x.com/Terbis_official",
       "https://www.youtube.com/@Terbis_JP"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 23,
-    "items": []
+    "items": [],
+    "salesPosts": [
+      {
+        "url": "https://x.com/Terbis_official/status/2132400203168620788",
+        "date": "2026-12-14",
+        "type": "赠品领取提醒",
+        "kind": "notice",
+        "note": "TERBIS 四种活动分别对应迷你 CD 造型挂件、徽章、贴纸包和 A2 海报。关注官方 X 对应徽章，发布展位照片对应海报。全部完成还有追加抽奖机会，奖品数量有限。"
+      }
+    ]
   },
   "1332": {
     "name": "ディフェンスゲームの暴君になった: LAST STAGE",
@@ -10656,15 +10892,45 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=24",
       "https://pearlinblue.netmarble.com/",
-      "https://x.com/Pearl_in_Blue"
+      "https://x.com/Pearl_in_Blue",
+      "https://x.com/Pearl_in_Blue/status/2133759175683629192",
+      "https://x.com/Pearl_in_Blue/status/2133396767320510741",
+      "https://x.com/Pearl_in_Blue/status/2133034383431127091",
+      "https://x.com/Pearl_in_Blue/status/2132672007489618242",
+      "https://x.com/Pearl_in_Blue/status/2131313057632784482"
     ],
     "social": [
       "https://x.com/Pearl_in_Blue"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 24,
-    "items": []
+    "items": [
+      {
+        "name": "月刊ラブコメパールインブルー C109増刊号",
+        "price": 0,
+        "detail": "企业展位 1341 免费发放的全彩 20 页特刊，收录作品介绍和嘉宾插画，发完即止。",
+        "date": "2026-12-11",
+        "url": "https://x.com/Pearl_in_Blue/status/2131313057632784482",
+        "verifiedOn": "2026-12-28"
+      }
+    ],
+    "salesPosts": [
+      {
+        "url": "https://x.com/Pearl_in_Blue/status/2133759175683629192",
+        "date": "2026-12-18",
+        "type": "嘉宾插画",
+        "kind": "release",
+        "note": "免费特刊的插画嘉宾包括桃稚ちあ、春日いづれ、カオミン和タケウチ リョースケ。"
+      },
+      {
+        "url": "https://x.com/Pearl_in_Blue/status/2131313057632784482",
+        "date": "2026-12-11",
+        "type": "免费特刊",
+        "kind": "release",
+        "note": "《パールインブルー》全彩 20 页 C109 增刊号在会场免费派发，数量有限。"
+      }
+    ]
   },
   "1351": {
     "name": "蓮ノート/ラブライブ！蓮ノ空女学院スクールアイドルクラブ",
@@ -13942,16 +14208,26 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=24",
       "https://silverpalace.elementagames.com/ja-jp/home",
       "https://x.com/SilverPalace_JA",
-      "https://www.youtube.com/@SilverPalace_JA"
+      "https://www.youtube.com/@SilverPalace_JA",
+      "https://x.com/SilverPalace_JA/status/2135193606852165681"
     ],
     "social": [
       "https://x.com/SilverPalace_JA",
       "https://www.youtube.com/@SilverPalace_JA"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 24,
-    "items": []
+    "items": [],
+    "salesPosts": [
+      {
+        "url": "https://x.com/SilverPalace_JA/status/2135193606852165681",
+        "date": "2026-12-22",
+        "type": "展位赠品提醒",
+        "kind": "notice",
+        "note": "《白银之城》公开来场特典及嘉宾信息。12 月 29 至 31 日，西 4 馆企业展位 1361。领取办法请看原帖附图和现场公告。"
+      }
+    ]
   },
   "1421": {
     "name": "工画堂スタジオ",
@@ -14337,9 +14613,18 @@
       "https://x.com/chakuniwa"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 25,
-    "items": []
+    "items": [],
+    "salesPosts": [
+      {
+        "url": "https://x.com/chakuniwa/status/2131285537894093010",
+        "date": "2026-12-11",
+        "type": "免费派发提醒",
+        "kind": "notice",
+        "note": "《着彩の庭》在西馆企业展位 1423 计划免费派发会场限定纪念品，12 月 29 至 31 日出展。"
+      }
+    ]
   },
   "1424": {
     "name": "GRANTdesign",
@@ -24890,7 +25175,16 @@
     ],
     "accountEvidence": {
       "gbc_firstriff": "https://x.com/gbc_firstriff/status/2131222454949552422"
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/gbc_firstriff/status/2137482267388006862",
+        "date": "2026-12-28",
+        "type": "免费派发提醒",
+        "kind": "notice",
+        "note": "12 月 29 至 31 日三天，国际展示场站前约 7:30 开始，南馆企业展位 2322 内 10:30 开始。附冬季新绘插画的暖贴共四款，随机发放，不可选款。可能中途暂停，发完即止。"
+      }
+    ]
   },
   "2323": {
     "name": "FaNeMa／システムサービス",
@@ -25111,7 +25405,8 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=31",
       "https://www.youtube.com/@GODOXGlobal",
       "https://www.godox.com/",
-      "https://www.instagram.com/godox_global/"
+      "https://www.instagram.com/godox_global/",
+      "https://x.com/GodoxYT/status/2135582418036048316"
     ],
     "social": [
       "https://www.instagram.com/godox_global/",
@@ -25119,12 +25414,21 @@
       "https://x.com/GodoxYT"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 31,
     "items": [],
     "accountEvidence": {
       "GodoxYT": "https://x.com/GodoxYT/status/2129855939448586307"
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/GodoxYT/status/2135582418036048316",
+        "date": "2026-12-23",
+        "type": "每日限量提醒",
+        "kind": "notice",
+        "note": "Godox A2 赠送活动每天限符合条件的前 10 人，三天合计 30 台。参加方法见官方原帖附图，企业展位 2331。"
+      }
+    ]
   },
   "2332": {
     "name": "Cielumei",
@@ -25818,15 +26122,25 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=32",
       "https://denonbu.jp/",
-      "https://denonbu.jp/live/5th_live"
+      "https://denonbu.jp/live/5th_live",
+      "https://x.com/denonbu/status/2135942448178495604"
     ],
     "social": [
       "https://twitter.com/denonbu"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 32,
-    "items": []
+    "items": [],
+    "salesPosts": [
+      {
+        "url": "https://x.com/denonbu/status/2135942448178495604",
+        "date": "2026-12-24",
+        "type": "现场售票",
+        "kind": "release",
+        "note": "电音部在南 3 馆 2343 的「路地裏」区域现场出售 5th LIVE 门票。另有大型 LED 屏幕演出。"
+      }
+    ]
   },
   "2344": {
     "name": "RHIINO by LUMICA",
@@ -26462,13 +26776,14 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=33",
       "https://hololivepro.com/",
-      "https://www.holo-jong.com/"
+      "https://www.holo-jong.com/",
+      "https://x.com/hololivemahjong/status/2137111473696743431"
     ],
     "social": [
       "https://x.com/hololivemahjong"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 33,
     "items": [],
     "notices": [
@@ -26477,6 +26792,15 @@
         "text": "纸巾随机派发。领取可可糖须出示已关注「ホロじゃん」官方 X 的画面，赠品发完即止。",
         "source": "展商",
         "url": "https://aiming-inc.com/wp-content/uploads/holojong_20261201.pdf#page=6"
+      }
+    ],
+    "salesPosts": [
+      {
+        "url": "https://x.com/hololivemahjong/status/2137111473696743431",
+        "date": "2026-12-27",
+        "type": "派发与领取提醒",
+        "kind": "notice",
+        "note": "ホロじゃん发放 37 款随机纸巾。关注官方 X 可领特制可可糖，另可从展位揭下贴纸带走。12 月 29 至 31 日，发完为止。"
       }
     ]
   },
@@ -26790,18 +27114,28 @@
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=33",
       "https://fitboxing.net/portal/",
-      "https://fitboxing.net/toukenranbu/"
+      "https://fitboxing.net/toukenranbu/",
+      "https://x.com/FitBoxingInfo/status/2133111357532668163"
     ],
     "social": [
       "https://x.com/FitBoxingInfo"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 33,
     "items": [],
     "accountEvidence": {
       "FitBoxingInfo": "https://x.com/FitBoxingInfo/status/2133111357532668163"
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/FitBoxingInfo/status/2133111357532668163",
+        "date": "2026-12-16",
+        "type": "试玩及赠品",
+        "kind": "release",
+        "note": "南 3 馆 2424 计划提供《Fit Boxing 3》试玩，并派发《Fit Boxing 刀剣乱舞》纪念品。"
+      }
+    ]
   },
   "2431": {
     "name": "Phase Connect",
@@ -26821,28 +27155,88 @@
       "https://jp.phase-connect.com/",
       "https://phase-connect.com/",
       "https://x.com/PhaseConnectJP/status/2136794162288578791",
-      "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=12"
+      "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=12",
+      "https://x.com/PhaseConnectJP/status/2137042538749923584"
     ],
     "social": [
       "https://x.com/PhaseConnectJP",
       "https://x.com/phase_shop"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-26",
+    "asOf": "2026-12-28",
     "page": 34,
-    "items": [],
+    "items": [
+      {
+        "name": "アクリルパネル",
+        "price": 4000,
+        "detail": "JP 新绘亚克力板。",
+        "date": "2026-12-27",
+        "url": "https://x.com/PhaseConnectJP/status/2137042538749923584",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "アクリルお守りキーホルダー（各）",
+        "price": 1500,
+        "detail": "御守造型亚克力挂件。",
+        "date": "2026-12-27",
+        "url": "https://x.com/PhaseConnectJP/status/2137042538749923584",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "タペストリー（各）",
+        "price": 2500,
+        "detail": "竖版挂画，按款单价。",
+        "date": "2026-12-27",
+        "url": "https://x.com/PhaseConnectJP/status/2137042538749923584",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "アクリルスタンド（各）",
+        "price": 1500,
+        "detail": "亚克力立牌，按款单价。",
+        "date": "2026-12-27",
+        "url": "https://x.com/PhaseConnectJP/status/2137042538749923584",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "缶バッジ（ランダム）",
+        "price": 500,
+        "detail": "随机徽章，单个计价。",
+        "date": "2026-12-27",
+        "url": "https://x.com/PhaseConnectJP/status/2137042538749923584",
+        "verifiedOn": "2026-12-28"
+      },
+      {
+        "name": "ミリタリーアイドル ぱぺっとぬい（各）",
+        "price": 2000,
+        "detail": "限量手偶。运输原因，本次不出售 Shiina 款。",
+        "date": "2026-12-27",
+        "url": "https://x.com/PhaseConnectJP/status/2137042538749923584",
+        "verifiedOn": "2026-12-28"
+      }
+    ],
     "accountEvidence": {
       "PhaseConnectJP": "https://jp.phase-connect.com/",
       "phase_shop": "https://jp.phase-connect.com/"
     },
     "venueCheck": {
-      "checked": "2026-12-26",
-      "conditions": "2431 位于南 3、南 4 馆交界，展商标注南 4，地图按主办方配置图定位。虽然配图列有第三天时段，正文明确说明当天 MIRARi 不举办聊天会。",
+      "checked": "2026-12-28",
+      "conditions": "2431 在南 3、南 4 馆交界。展商写南 4，按主办方配置图从南 3 侧找红色区块，在 2432 正下方、2434 左侧。第三日 MIRARi 不举办聊天会。",
       "sources": [
         "https://x.com/PhaseConnectJP/status/2136794162288578791",
-        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=12"
+        "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=12",
+        "https://x.com/PhaseConnectJP/status/2137042538749923584"
       ]
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/PhaseConnectJP/status/2137042538749923584",
+        "date": "2026-12-27",
+        "type": "场贩品书",
+        "kind": "menu",
+        "note": "Phase Connect，南 3、南 4 馆交界的 2431。每购满 5,000 日元可抽一次亲签色纸。手偶限量，Shiina 款因运输原因本次不出售。"
+      }
+    ]
   },
   "2432": {
     "name": "VEXZ",
@@ -26938,18 +27332,28 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=34",
       "https://reality.app/notice/page/p7nr5hn51aas",
       "https://reality.app/",
-      "https://app.adjust.com/257dy3z9_25kdia3q"
+      "https://app.adjust.com/257dy3z9_25kdia3q",
+      "https://x.com/REALITY_app/status/2129904636165587366"
     ],
     "social": [
       "https://x.com/REALITY_app"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 34,
     "items": [],
     "accountEvidence": {
       "REALITY_app": "https://reality.app/"
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/REALITY_app/status/2129904636165587366",
+        "date": "2026-12-07",
+        "type": "周边与活动",
+        "kind": "release",
+        "note": "REALITY 宣布本届在南 3 馆企业展位 2433 提供原创周边，并设置与主播对话的专区。品项及领取方式见原帖所附活动页。"
+      }
+    ]
   },
   "2434": {
     "name": "ハコネクト/Lilyette/e-VALT",
@@ -36943,6 +37347,15 @@
         "14:00",
         "舞台第二部"
       ]
+    ],
+    "salesPosts": [
+      {
+        "url": "https://x.com/BROWNDUST2_JP/status/2137513161989509539",
+        "date": "2026-12-28",
+        "type": "签名活动提醒",
+        "kind": "notice",
+        "note": "企业展位 2541 确认 12 月 30 日的折纸登台活动也计划邀请导演スヨン参加，有机会获得两位嘉宾的签名。参加条件和签名色纸见原帖。"
+      }
     ]
   },
   "2621": {
@@ -37353,19 +37766,29 @@
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=36",
       "https://www.jmdp.or.jp/kibou-no-kakuritsu/",
       "https://www.jmdp.or.jp/",
-      "https://www.instagram.com/jmdp.donors/"
+      "https://www.instagram.com/jmdp.donors/",
+      "https://x.com/JMDP1789/status/2131227575846584474"
     ],
     "social": [
       "https://www.instagram.com/jmdp.donors/",
       "https://x.com/JMDP1789"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 36,
     "items": [],
     "accountEvidence": {
       "JMDP1789": "https://www.jmdp.or.jp/"
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/JMDP1789/status/2131227575846584474",
+        "date": "2026-12-11",
+        "type": "纪念品派发",
+        "kind": "release",
+        "note": "日本骨髓库在南 3 馆 2911 展示 MATSUDA98 新绘主视觉并派发原创周边，另有插画投票。"
+      }
+    ]
   },
   "2912": {
     "name": "天竜浜名湖鉄道",
@@ -37380,15 +37803,25 @@
     "guests": [],
     "sources": [
       "https://www.comiket.co.jp/info-a/C109/C109kigyou/C109_Kigyou_Booth_Pamphlet.pdf#page=36",
-      "https://www.tenhama.co.jp/"
+      "https://www.tenhama.co.jp/",
+      "https://x.com/tenhamasen/status/2135571443215900873"
     ],
     "social": [
       "https://twitter.com/tenhamasen"
     ],
     "date": "2026-12-31",
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-28",
     "page": 36,
-    "items": []
+    "items": [],
+    "salesPosts": [
+      {
+        "url": "https://x.com/tenhamasen/status/2135571443215900873",
+        "date": "2026-12-23",
+        "type": "购买特典提醒",
+        "kind": "notice",
+        "note": "南 3 馆 2912 天龙滨名湖铁道。购买商品可获赠 2027 年手巾日历，具体款式见原帖。"
+      }
+    ]
   },
   "2913": {
     "name": "知多娘。",

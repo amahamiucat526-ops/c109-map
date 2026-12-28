@@ -15512,7 +15512,16 @@
       "sources": [
         "https://www.hpgames.jp/comiket/"
       ]
-    }
+    },
+    "salesPosts": [
+      {
+        "url": "https://x.com/hpgames81/status/2137111245329469645",
+        "date": "2026-12-27",
+        "type": "现场抽选",
+        "kind": "release",
+        "note": "展商在西馆 1451 举办抽选，奖品含迷你靠垫。参加办法见原帖所附活动说明。"
+      }
+    ]
   },
   "1461": {
     "name": "MIRESI：視えない未来",
@@ -16961,6 +16970,13 @@
     },
     "salesPosts": [
       {
+        "url": "https://x.com/chronua/status/2137338084371153011",
+        "date": "2026-12-28",
+        "type": "现场付款",
+        "kind": "release",
+        "note": "三天均可在西 3 馆 1913 使用现金或信用卡。展商已确认最终商品阵容，包括先行发售和旧作周边。"
+      },
+      {
         "url": "https://x.com/chronua/status/2135955845863334066",
         "date": "2026-12-24",
         "type": "场贩品书",
@@ -18330,6 +18346,15 @@
         "image": "https://event.akitashoten.co.jp/comike/109/img/goods/item_ph09-01.webp",
         "url": "https://event.akitashoten.co.jp/comike/109/"
       }
+    ],
+    "salesPosts": [
+      {
+        "url": "https://x.com/CM_akitashoten/status/2137352840591163822",
+        "date": "2026-12-28",
+        "type": "购入特典",
+        "kind": "release",
+        "note": "每消费 3,000 日元可获会场限定镭射徽章。单次结账满 30,000 日元可获全十款，送完即止。"
+      }
     ]
   },
   "2122": {
@@ -19588,6 +19613,13 @@
       }
     ],
     "salesPosts": [
+      {
+        "url": "https://x.com/trinity_goods/status/2137187418956832843",
+        "date": "2026-12-27",
+        "type": "首日签名更正",
+        "kind": "notice",
+        "note": "12 月 29 日あつまる老师的 A 场 14:30，B 场主办方与 LivePocket 均为 15:30。画师另帖写 15:00，请以本人票券和现场通知为准。现场购买的套装不附签名资格。"
+      },
       {
         "url": "https://x.com/trinity_goods/status/2135346294105256208",
         "date": "2026-12-22",

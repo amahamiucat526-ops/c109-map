@@ -59,6 +59,8 @@ export function makeAlbum(records,cart){
     const web=[...(r.shopOnly||[]),...current.filter(storeReference)].map(p=>project(p,true));
     const posts=r.salesPosts.map(p=>({kind:p.kind,type:p.type,note:p.note||undefined,date:p.date,url:source(p.url)}));
     if(!r.venueCheck&&!items.length&&!web.length&&!images.length&&!posts.length)continue;
+    // Allow an attendee to copy an item from a menu without inventing a catalogue entry.
+    if(cart&&r.hasMarket&&!items.length&&!r.venueCheck?.mode)cart[r.label]=[r.key];
     const hall=({e:'东',w:'西',s:'南'})[r.hall[0]]+r.hall.slice(1)+'馆';
     const warning=r.extra?.seatWarning;
     const check=r.venueCheck;

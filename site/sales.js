@@ -229,11 +229,106 @@ function albumCartStatus(text){
   clearTimeout(albumCartStatus.timer);
   if(text)albumCartStatus.timer=setTimeout(()=>{status.hidden=true},3400);
 }
+function cartButtons(qty,name){
+  return qty<0?'<a href="'+esc(el('map').href)+'" target="_blank" rel="noopener noreferrer">到地图核对清单 ↗</a>':
+      qty?'<button type="button" data-step-cart="-1" aria-label="'+(qty>1?'减少 ':'移除 ')+name+'">−</button>'+
+        '<output aria-label="数量">'+qty+'</output><button type="button" data-step-cart="1" aria-label="增加 '+name+'"'+(qty>=99?' disabled':'')+'>+</button>':
+      '<button type="button" data-step-cart="1" aria-label="加入购物车 '+name+'">＋ 加购</button>';
+}
+const manualID=id=>/^manual-[1-9]\d{0,5}$/.test(id);
+const priceOK=n=>Number.isSafeInteger(n)&&n>=0&&n<=99999999;
+function albumExtras(r){
+  const key=cartIndex?.[r.code]?.[0];
+  if(!key?.startsWith('C109-D3-')||r.venue?.mode)return '';
+  return '<div class="own-rows" data-own-rows></div><p class="chosen" hidden data-chosen aria-live="polite"></p>'+
+    '<details class="own-entry"'+(r.walkIn.length?'':' open')+'><summary>'+(r.walkIn.length?'补充品书上的其他商品':'手填本届商品')+'</summary>'+
+    '<form data-own-form><label>品名<input required maxlength="120" autocomplete="off" name="title" placeholder="按品书填写"></label>'+
+    '<label>自估单价<input type="number" inputmode="numeric" min="0" max="99999999" step="1" name="estimate" placeholder="¥ 选填"></label>'+
+    '<button type="submit">加购</button></form></details>';
+}
+function drawExtras(panel,list,chosen){
+  const box=panel.querySelector('[data-own-rows]');
+  if(!box)return;
+  const field=panel.querySelector('[data-own-form]');
+  for(const input of field.elements)input.disabled=!list;
+  const current=box.contains(document.activeElement)?document.activeElement:null;
+  const focus=current?.closest('[data-own]')?.dataset.own,step=current?.dataset.stepCart;
+  const items=list?.items[cartIndex[opened.code][0]]||{};
+  box.innerHTML=Object.entries(items).filter(([id,o])=>manualID(id)&&typeof o?.title==='string').map(([id,o])=>{
+    const name=esc(o.title),qty=slotQuantity(o,o);
+    chosen.push({qty,price:null,estimate:o.estimate});
+    return '<div class="own-item"><div><b>'+name+'</b><small>手填 · '+(priceOK(o.estimate)?'自估 ¥'+fmt(o.estimate):'待核价')+'</small></div>'+
+      '<span class="venue-count" data-own="'+id+'">'+cartButtons(qty,name)+'</span></div>';
+  }).join('');
+  if(focus){
+    const row=box.querySelector('[data-own="'+focus+'"]');
+    (row?.querySelector('[data-step-cart="'+step+'"]:enabled')||row?.querySelector('button')||panel.querySelector('.own-entry summary')).focus({preventScroll:true});
+  }
+  const summary=panel.querySelector('[data-chosen]');
+  let n=0,sum=0,unknown=0,estimated=false;
+  for(const {qty,price,estimate} of chosen){
+    n+=qty;
+    if(Number.isFinite(price))sum+=qty*price;
+    else if(priceOK(estimate)){estimated=true;sum+=qty*estimate}
+    else unknown+=qty;
+  }
+  summary.hidden=!n;
+  summary.textContent=n?'本页已选 '+fmt(n)+' 件'+(unknown<n?' · ¥'+fmt(sum)+(estimated?' 含自估':''):'')+(unknown?' · '+fmt(unknown)+' 件待核价':''):'';
+}
+function changeSelection(list,slot,step,item,estimate){
+  const {key,index,title,withdrawn}=slot;
+  const items=list.items[key]??={},saved=items[index];
+  const old=slotQuantity(saved,slot);
+  if(old<0||![1,-1].includes(step)||old+step<0){drawCart();albumCartStatus('清单有更新，请核对后重试。');return false}
+  if(old+step>99){albumCartStatus('每款最多记录 99 件。');return false}
+  const qty=old+step;
+  if(qty){
+    list.saved[key]??=1;
+    const price=Number.isFinite(item?.price)?item.price:withdrawn||manualID(index)?null:saved?.price??null;
+    items[index]={...saved,title,price,qty};
+    if(!saved&&price===null&&priceOK(estimate))items[index].estimate=estimate;
+  }else delete items[index];
+  localStorage.setItem(cartStorage,JSON.stringify(list));
+  drawCart();
+  albumCartStatus(qty?(old?'已更新数量 · ':'已加购 · ')+title+' × '+qty:'已移除 '+title);
+  return true;
+}
+function addOwnItem(event){
+  const form=event.target;
+  if(!form.matches('[data-own-form]'))return;
+  event.preventDefault();
+  const key=cartIndex?.[opened?.code]?.[0];
+  if(!key?.startsWith('C109-D3-')||opened.venue?.mode)return;
+  const input=form.elements.namedItem('title'),title=input.value.trim();
+  const raw=form.elements.namedItem('estimate').value,estimate=raw===''?undefined:Number(raw);
+  if(!title){input.focus();return}
+  if(title.length>120||raw!==''&&!priceOK(estimate))return;
+  try{
+    const list=readCart(),items=list.items[key]||{};
+    const product=opened.items.find(p=>p.name===title||venueSlot(opened,p)?.title===title);
+    let slot=product&&venueSlot(opened,product);
+    if(product&&!slot){albumCartStatus('该商品不能现场加购，请核对预约或库存说明。');return}
+    if(!slot){
+      let id=Object.keys(items).find(id=>manualID(id)&&items[id]?.title===title&&items[id]?.estimate===estimate);
+      if(!id){
+        let n=1;while(items['manual-'+n])n++;
+        id='manual-'+n;
+        if(!manualID(id))return;
+      }
+      slot={key,index:id,title};
+    }
+    if(changeSelection(list,slot,1,product,estimate)){
+      form.reset();
+      input.focus({preventScroll:true});
+    }
+  }catch{albumCartStatus('未能保存，请检查浏览器的本地存储权限。')}
+}
 function drawCart(){
   if(!cartIndex||!opened)return;
   const panel=el('detail-body');
   const controls=panel.querySelectorAll('[data-counter]');
-  if(!controls.length)return;
+  if(!controls.length&&!panel.querySelector('[data-own-rows]'))return;
+  const chosen=[];
   let list;
   try{list=readCart()}catch{}
   for(const control of controls){
@@ -243,31 +338,32 @@ function drawCart(){
     const name=esc(item.name);
     const was=control.contains(document.activeElement)?document.activeElement.dataset.stepCart:null;
     control.closest('.product').classList.toggle('in-cart',qty>0);
-    control.innerHTML=qty<0?'<a href="'+esc(el('map').href)+'" target="_blank" rel="noopener noreferrer">到地图核对清单 ↗</a>':
-      qty?'<button type="button" data-step-cart="-1" aria-label="'+(qty>1?'减少 ':'移除 ')+name+'">−</button>'+
-        '<output aria-label="数量">'+qty+'</output><button type="button" data-step-cart="1" aria-label="增加 '+name+'"'+(qty>=99?' disabled':'')+'>+</button>':
-      '<button type="button" data-step-cart="1" aria-label="加入购物车 '+name+'">＋ 加购</button>';
+    control.innerHTML=cartButtons(qty,name);
+    if(qty>0){
+      const saved=list.items[slot.key][slot.index],price=Number.isFinite(item.price)?item.price:slot.withdrawn?null:saved.price;
+      chosen.push({qty,price,estimate:saved.estimate});
+    }
     if(was)(control.querySelector('[data-step-cart="'+was+'"]:enabled')||control.querySelector('button:enabled'))?.focus({preventScroll:true});
   }
+  drawExtras(panel,list,chosen);
   if(!list)albumCartStatus('无法读取本机购物车，请在会场地图核对。');
 }
 function updateCart(button){
-  const item=opened.items[Number(button.closest('[data-counter]').dataset.counter)];
-  const slot=venueSlot(opened,item);
-  if(!slot)return;
+  const holder=button.closest('[data-counter],[data-own]');
+  const key=cartIndex?.[opened?.code]?.[0];
+  if(!holder||!key?.startsWith('C109-D3-'))return;
   try{
-    const list=readCart(),{key,index,title,withdrawn}=slot;
-    const items=list.items[key]??={},saved=items[index];
-    const old=slotQuantity(saved,slot),step=Number(button.dataset.stepCart);
-    if(old<0||![1,-1].includes(step)||old+step<0||old+step>99){drawCart();return}
-    const qty=old+step;
-    if(qty){
-      list.saved[key]??=1;
-      items[index]={...saved,title,price:Number.isFinite(item.price)?item.price:withdrawn?null:saved?.price??null,qty};
-    }else delete items[index];
-    localStorage.setItem(cartStorage,JSON.stringify(list));
-    drawCart();
-    albumCartStatus(qty?(old?'已更新数量 · ':'已加购 · ')+title+' × '+qty:'已移除 '+title);
+    const list=readCart(),id=holder.dataset.own;
+    let item,slot;
+    if(manualID(id)){
+      const saved=list.items[key]?.[id];
+      if(!saved?.title||saved.title!==holder.closest('.own-item').querySelector('b').textContent){drawCart();return}
+      slot={key,index:id,title:saved.title};
+    }else{
+      item=opened.items[Number(holder.dataset.counter)];
+      slot=venueSlot(opened,item);
+    }
+    if(slot)changeSelection(list,slot,Number(button.dataset.stepCart),item);
   }catch{albumCartStatus('未能保存，请检查浏览器的本地存储权限。')}
 }
 function product(p,web){
@@ -318,7 +414,7 @@ function openDetails(r,id){
   const group=(label,list)=>list.length?title(label,list.length)+list.map(p=>product(p,false)).join(''):'';
   const local=r.venue?.mode?'':r.items.length?group('本届场贩',r.walkIn)+group('仅限预约',r.reserved):'<p class="meta">暂未核到逐件会场价。'+(r.images.some(i=>i.kind==='menu')?'可点开品书查看。':'')+'</p>';
   const web=r.web.length?title('网店商品',r.web.length)+'<p class="meta">以下商品仅网售或尚未确认会场供应。</p>'+r.web.map(p=>product(p,true)).join(''):'';
-  panel.innerHTML=stageBlock+'<section class="list">'+venue+warn+announcements(posts.filter(before))+(!r.images.length&&!posts.length&&!r.venue?'<p class="meta">'+(r.adult?'本摊只收录文字和来源。':'暂未核到可展示的本届图片。')+'</p>':'')+local+announcements(posts.filter(p=>!before(p)))+web+'</section>';
+  panel.innerHTML=stageBlock+'<section class="list">'+venue+warn+announcements(posts.filter(before))+(!r.images.length&&!posts.length&&!r.venue?'<p class="meta">'+(r.adult?'本摊只收录文字和来源。':'暂未核到可展示的本届图片。')+'</p>':'')+local+albumExtras(r)+announcements(posts.filter(p=>!before(p)))+web+'</section>';
   if(r.images.length)stage(id||matchVariant(r)?.id||first?.pictures[0]?.id||r.images[0].id);
   albumCartStatus('');drawCart();
   detail.showModal();panel.scrollTop=0;hydrate(panel);
@@ -354,7 +450,7 @@ async function start(){
   if(packed){
     data=JSON.parse(packed.textContent);
   }else{
-    const resp=await fetch('./data/sale-index.json?v=1228art46');
+    const resp=await fetch('./data/sale-index.json?v=1228art47');
     if(!resp.ok)throw Error('Unable to load album');
     const index=await resp.json();
     data=index.entries;
@@ -388,6 +484,7 @@ async function start(){
     if(d.view!=null)view(data[d.view],d.pic,matching(data[d.view]));
     else if(d.id!=null)openDetails(data[d.id]);
   };
+  el('detail-body').onsubmit=addOwnItem;
   el('detail-body').onclick=e=>{
     const btn=e.target.closest('button');if(!btn)return;
     if(btn.dataset.stepCart)return updateCart(btn);

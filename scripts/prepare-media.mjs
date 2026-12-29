@@ -10,6 +10,17 @@ import {dirname,join} from 'node:path';
 const here=dirname(fileURLToPath(import.meta.url)),root=dirname(here);
 const bundles=JSON.parse(readFileSync(join(here,'image-bundles.json'),'utf8'));
 const allowed=/^site\/(?:x-faces\/\d{2}\/s?\d{1,22}|sale-photos\/(?:thumb\/)?[0-9a-f]{18})\.webp$/;
+// Older local checkouts can contain the full-resolution source for a
+// day-three web rendition. Accept only an exact, verified source/variant
+// pair. A clean checkout unpacks the smaller file at the same URL.
+const originals=JSON.parse(readFileSync(join(here,'d3-originals.json'),'utf8'));
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+function matchesMedia(name,existing,bytes){
+  if(existing.equals(bytes))return true;
+  const id=/^site\/sale-photos\/([0-9a-f]{18})\.webp$/.exec(name)?.[1];
+  const pair=id&&originals[id];
+  return !!pair&&pair[0].startsWith(id)&&digest(existing)===pair[0]&&digest(bytes)===pair[1];
+}
 const seen=new Set(),dirs=new Set([root]);
 let restored=0;
 function directory(path){
@@ -42,7 +53,7 @@ for(const {file,sha256,count} of bundles){
     const path=join(root,name);
     directory(dirname(path));
     if(existsSync(path)){
-      assert(lstatSync(path).isFile()&&readFileSync(path).equals(bytes),'Preserving changed file, inspect '+name);
+      assert(lstatSync(path).isFile()&&matchesMedia(name,readFileSync(path),bytes),'Preserving changed file, inspect '+name);
     }else{
       writeFileSync(path,bytes,{flag:'wx'});restored++;
     }

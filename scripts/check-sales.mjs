@@ -27,6 +27,10 @@ const dayItems=r=>r.enterprise?(r.items||[]):r.products.filter(p=>p.event==='C10
 // Public price lists and book covers from articles the sellers linked on X.
 // Match the full image URL to the exact article, author, booth and reviewed products.
 const reviewedArticles=new Map([
+  ["https://cdn-ak.f.st-hatena.com/images/fotolife/s/shouyutechou/20261230/20261230005029.jpg",
+    ["c09a","24030906","2026-12-30","menu","https://x.com/mu_mu_/status/2137958944471683487","https://shouyutechou.hatenablog.com/entry/2026/12/30/014500",[0,1,2,3,4,5,6]]],
+  ["https://embed.pixiv.net/decorate.php?illust_id=153894671",
+    ["ヒ49b","24021848","2026-12-30","event","https://x.com/t_19801127/status/2137934291296559405","https://www.pixiv.net/artworks/153894671",[0]]],
   ["https://assets.st-note.com/img/1798298588-wuJkK9lsGx0TcIitEp5jMBzV.png?width=1200",
     ["ハ23b","24008128","2026-12-27","event","https://x.com/borgenGZ/status/2136846687843037552","https://note.com/abemon/n/n5aafb15b28ec",[0]]],
   ["https://assets.st-note.com/img/1798298688-nVhJcrutjqC2dAS73RlyaLoP.jpg?width=1200",

@@ -305,9 +305,10 @@ function addOwnItem(event){
   if(title.length>120||raw!==''&&!priceOK(estimate))return;
   try{
     const list=readCart(),items=list.items[key]||{};
-    const product=opened.items.find(p=>p.name===title||venueSlot(opened,p)?.title===title);
+    const product=opened.items.find(p=>p.name===title||venueSlot(opened,p)?.title===title)||
+      opened.items.find(p=>venueSlot(opened,p)?.previous===title);
     let slot=product&&venueSlot(opened,product);
-    if(product&&!slot){albumCartStatus('该商品不能现场加购，请核对预约或库存说明。');return}
+    if(!slot&&(product||opened.unavailable?.includes(title))){albumCartStatus('该商品不能现场加购，请核对预约或库存说明。');return}
     if(!slot){
       let id=Object.keys(items).find(id=>manualID(id)&&items[id]?.title===title&&items[id]?.estimate===estimate);
       if(!id){
@@ -389,6 +390,7 @@ function stage(id){
   for(const t of el('detail-body').querySelectorAll('[data-select]'))t.setAttribute('aria-current',String(t.dataset.select===id));
 }
 function openDetails(r,id){
+  if(detail.open)unwatch(el('detail-body'));
   opened=r;
   const first=matching(r);
   el('where').textContent=r.hall+' · '+r.code;
@@ -417,7 +419,8 @@ function openDetails(r,id){
   panel.innerHTML=stageBlock+'<section class="list">'+venue+warn+announcements(posts.filter(before))+(!r.images.length&&!posts.length&&!r.venue?'<p class="meta">'+(r.adult?'本摊只收录文字和来源。':'暂未核到可展示的本届图片。')+'</p>':'')+local+albumExtras(r)+announcements(posts.filter(p=>!before(p)))+web+'</section>';
   if(r.images.length)stage(id||matchVariant(r)?.id||first?.pictures[0]?.id||r.images[0].id);
   albumCartStatus('');drawCart();
-  detail.showModal();panel.scrollTop=0;hydrate(panel);
+  if(!detail.open)detail.showModal();
+  panel.scrollTop=0;hydrate(panel);
   if(first)panel.querySelector('[data-product="'+r.all.indexOf(first)+'"]')?.scrollIntoView({block:'nearest'});
 }
 function resetZoom(){
@@ -450,7 +453,7 @@ async function start(){
   if(packed){
     data=JSON.parse(packed.textContent);
   }else{
-    const resp=await fetch('./data/sale-index.json?v=1228art47');
+    const resp=await fetch('./data/sale-index.json?v=1228art48');
     if(!resp.ok)throw Error('Unable to load album');
     const index=await resp.json();
     data=index.entries;
@@ -498,13 +501,28 @@ async function start(){
   for(const d of [detail,viewer])d.addEventListener('click',e=>{
     if(e.target===d||e.target.closest('[data-dismiss]'))d.close();
   });
-  detail.onclose=()=>{if(detail.open)return;unwatch(el('detail-body'));el('detail-body').replaceChildren();opened=null};
+  const linkedSeat=()=>new URLSearchParams(location.hash.slice(1)).get('booth');
+  detail.onclose=()=>{
+    if(detail.open)return;
+    unwatch(el('detail-body'));el('detail-body').replaceChildren();opened=null;
+    if(!packed&&linkedSeat())history.replaceState(history.state,'',location.pathname+location.search);
+  };
   el('view-details').onclick=()=>{viewer.close();openDetails(viewing,viewing.images[number].id)};
   el('enlarge').onclick=el('zoom').onclick=toggleZoom;
   for(const b of viewer.querySelectorAll('[data-step]'))b.onclick=()=>step(Number(b.dataset.step));
   viewer.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}};
   show();
-  const seat=new URLSearchParams(location.hash.slice(1)).get('booth');
-  if(seat){const r=data.find(v=>v.code===seat);if(r)openDetails(r)}
+  // Following another booth link in this tab changes only the fragment.
+  // Dismiss the prior photo and use the new booth's items and cart slots.
+  function followSeat(){
+    const seat=linkedSeat();
+    if(viewer.open)viewer.close();
+    if(seat&&detail.open&&opened?.code===seat)return;
+    const row=seat&&data.find(v=>v.code===seat);
+    if(row)openDetails(row);
+    else if(detail.open)detail.close();
+  }
+  window.addEventListener('hashchange',followSeat);
+  followSeat();
 }
 start().catch(e=>{el('count').textContent='图册载入失败，请刷新后重试。';console.error(e)});

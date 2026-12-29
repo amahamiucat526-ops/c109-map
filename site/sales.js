@@ -457,7 +457,7 @@ async function start(){
   if(packed){
     data=JSON.parse(packed.textContent);
   }else{
-    const resp=await fetch('./data/sale-index.json?v=1228art57');
+    const resp=await fetch('./data/sale-index.json?v=1228art58');
     if(!resp.ok)throw Error('Unable to load album');
     const index=await resp.json();
     data=index.entries;

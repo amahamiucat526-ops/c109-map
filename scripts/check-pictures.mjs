@@ -7,6 +7,36 @@ import {saleID,saleImage,salePictures,partial} from '../site/sale-pictures.js';
 import {shopName} from '../site/online.js';
 import {xAccounts,localPortrait} from '../site/x-avatars.js';
 
+const allAgesIds={
+  "E21a": [
+    "972af4d1e8efb304fb"
+  ],
+  "お01ab": [
+    "af557ecfd0a132b131",
+    "3a9d512e93f48e5392"
+  ],
+  "あ05a": [
+    "54b7140b7a9a4b5ac6"
+  ],
+  "あ33b": [
+    "f2082a01fde534b534"
+  ],
+  "t17a": [
+    "e8d6bf6d53be8c3f3a"
+  ],
+  "チ59a": [
+    "dd7803aaaab12fa79e"
+  ],
+  "か04b": [
+    "9c33fe779c4ccecbb3"
+  ],
+  "う34a": [
+    "e82fbd6e0506855848"
+  ],
+  "に06a": [
+    "962693b54839d324e9"
+  ]
+};
 const index=await projectAlbum();
 assert.ok(readFileSync('site/data/sale-index.json','utf8')===JSON.stringify(index)+'\n',
   'Sale data changed. Rebuild the gallery with npm run album.');
@@ -42,6 +72,14 @@ for(const r of records){
   if(r.adult&&r.label==='A21ab'&&!r.extra?.xNews?.absent){
     assert.equal(r.uid,'24012320');
     assert.deepEqual(shown.map(i=>[i.id,i.url]),[['a943e0b146951655b1','https://x.com/pedori3/status/2135667123032920493']]);
+  }else if(r.adult&&allAgesIds[r.label]&&!r.extra?.xNews?.absent){
+    assert.deepEqual(shown.map(i=>i.id),allAgesIds[r.label],r.label);
+    assert(!salePictures({...r,uid:'12345'}).length);
+    assert(!salePictures({...r,extra:{...r.extra,xNews:{absent:true}}}).length);
+    for(const item of listing.items){
+      const allowed=mapped.filter(p=>p.titles.includes(item.name)).map(p=>p.id);
+      assert.deepEqual(item.pictures.map(p=>p.id),allowed,item.name);
+    }
   }else if(r.adult||r.extra?.xNews?.absent)assert(!shown.length,r.label);
   for(const [i,pic] of mapped.entries()){
     assert.equal(shown[i].label.includes('局部预览'),partial(pic.image));

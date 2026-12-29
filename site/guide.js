@@ -160,7 +160,7 @@ export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / '+
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const versions={corp:'1228art56',extra:'1228art56','photo-zone':'1228art56','menu-facts':'1228art56',subjects:'1222g',owners:'1222g'};
+const versions={corp:'1228art57',extra:'1228art57','photo-zone':'1228art57','menu-facts':'1228art57',subjects:'1222g',owners:'1222g'};
 const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(versions[fn]?'?v='+versions[fn]:''));if(!res.ok)throw Error(fn);return res.json()};
 // The live feed can supply a new thumbnail URL for the same Pixiv work.
 const hiddenWorks=new Set(['148333958','139215084','148339741','148315518','148452536','139215628','148370574','148332057','148168677']);
@@ -328,6 +328,22 @@ export async function loadCatalog(fetchPart=read) {
         records.push(r);byKey.set(key,r);byLabel.set(label,r);byHall[hall].push(r);
       }
     }
+  }
+  // Joint menus have one stock list and one set of saved cart positions.
+  // Share only when both halves still cite the same verified announcement.
+  for(const [side,main,post] of [
+    ['C109-D3-E2-ハ24b','C109-D3-E2-ハ24a','2136822811285164157'],
+    ['C109-D3-E3-ア64b','C109-D3-E3-ア64a','2133770156405076088']
+  ]){
+    const r=byKey.get(side),owner=byKey.get(main);
+    if(!r?.hasMarket||!owner?.hasMarket||r.venueCheck?.mode||owner.venueCheck?.mode)continue;
+    const source=r.salesPosts.find(p=>p.url?.endsWith('/status/'+post))?.url;
+    const current=o=>o.event==='C109'&&!storeReference(o);
+    const offers=owner.products.filter(current);
+    if(!source||r.products.some(current)||!offers.length||
+        offers.some(o=>o.url!==source||o.venueChange||o.reservationOnly||o.soldOut))continue;
+    r.menuAt=owner.label;
+    r.search+=' '+fold(offers.map(o=>o.title).join(' '));
   }
   guide.tags=[...new Set(records.flatMap(r=>r.tags))];
   Object.entries(originTotals).sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>originCounts.set(k,n));

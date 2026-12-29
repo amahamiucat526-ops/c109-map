@@ -70,7 +70,7 @@ export function makeAlbum(records,cart){
     const check=r.venueCheck;
     const venue=check?{mode:check.mode,checked:check.checked,conditions:check.conditions,sources:check.sources.map(source).filter(Boolean)}:undefined;
     const accounts=xAccounts(r).map(handle=>({handle,portrait:localPortrait(handle)||undefined}));
-    data.push({code:r.label,hall,name:r.name,author:r.author||'',brand:!!r.enterprise,adult:r.adult||undefined,accounts,
+    data.push({code:r.label,hall,menuAt:r.menuAt,name:r.name,author:r.author||'',brand:!!r.enterprise,adult:r.adult||undefined,accounts,
       venue,unavailable:unavailable.length?unavailable:undefined,checked:r.marketChecked,warning:warning?{text:warning.text,url:source(warning.url)}:undefined,items,web,images,posts,date:r.marketDate||undefined});
   }
   const rank=r=>featured.indexOf(r.code)<0?Infinity:featured.indexOf(r.code);

@@ -7,7 +7,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0e1f34">
   <title>C109 三日目 · 场贩图册</title>
-  <link rel="stylesheet" href="./sales.css?v=1227d3a">
+  <link rel="stylesheet" href="./sales.css?v=d3bag1">
 </head>
 <body>
 <header>
@@ -36,9 +36,10 @@
   <footer>场贩信息来自摊主及展商在 X、Pixiv、官网和网店发布的公告与品书。标为预定价的商品尚待确认。头像取自摊位对应的公开 X 账号，点账号可查看主页。价格单位为日元，库存及最终售价以现场和网店为准。</footer>
 </main>
 <dialog id="detail" aria-labelledby="detail-title">
-  <div class="bar"><button class="back" data-dismiss><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>返回图册</button><a id="map" target="_blank" rel="noopener noreferrer">地图定位 ↗</a><button class="close" data-dismiss aria-label="关闭详情">×</button></div>
+  <div class="bar"><button class="back" data-dismiss><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>返回图册</button><a id="map" target="_blank" rel="noopener noreferrer">地图定位 ↗</a><a id="album-bag" hidden href="./#shopping" target="_blank" rel="noopener noreferrer" aria-label="查看购物车"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10"/></svg>购物车</a><button class="close" data-dismiss aria-label="关闭详情">×</button></div>
   <div class="detail-title"><span id="where" class="seat"></span><div id="faces"></div><div><h2 id="detail-title"></h2><div id="creator"></div></div></div>
   <div id="detail-body"></div>
+  <div id="cart-status" hidden role="status" aria-live="polite"></div>
 </dialog>
 <dialog id="viewer" aria-label="查看贩卖图">
   <div class="bar"><button data-dismiss class="back"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>返回</button><span id="counter"></span><button id="view-details">看价格</button><button id="zoom">放大</button><button class="close" data-dismiss aria-label="关闭大图">×</button></div>
@@ -46,6 +47,6 @@
   <div class="viewer-info"><button data-step="-1" aria-label="上一张">‹</button><div><strong id="name"></strong><div id="caption"></div></div><button data-step="1" aria-label="下一张">›</button></div>
 </dialog>
 <!--offline-->
-<script type="module" src="./sales.js?v=1228art44"></script>
+<script type="module" src="./sales.js?v=1228art45"></script>
 </body>
 </html>

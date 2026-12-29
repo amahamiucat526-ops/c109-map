@@ -206,3 +206,24 @@ h3{font-size:16px}
 .more-refs[open] summary{margin-bottom:4px}
 .more-refs a{margin:2px 10px 2px 0}
 .venue-sales p.market-checked{font-size:12px;color:#53667b;margin:0 0 8px}
+/* Public day-three album */
+#album-bag{display:inline-flex;align-items:center;gap:4px;color:#1245a8;background:#edf3ff;padding:8px 11px;font-size:13px;font-weight:650;border-radius:9px;white-space:nowrap}
+#album-bag svg{width:16px;height:16px}
+.venue-count{display:inline-flex;align-items:stretch;white-space:nowrap;border-radius:9px;overflow:hidden;margin-left:auto;background:#dcf7ee;color:#00664f;line-height:1}
+.venue-count button,.venue-count output{display:inline-grid;place-content:center;min-width:40px;min-height:40px;font-size:18px;touch-action:manipulation}
+.venue-count button:only-child{min-width:103px;color:white;background:#215bd9;font-size:13px;font-weight:700;padding:0 12px}
+.venue-count output{min-width:23px;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
+.venue-count button:disabled{opacity:.48}
+.venue-count button:focus-visible{outline:2px solid #122f7d;outline-offset:-3px}
+.venue-count a{padding:10px 6px;background:#f4f6fb}
+.product.in-cart h4{color:#006650}
+#cart-status{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:92%;background:#0f2b4e;color:#fff;box-shadow:0 3px 12px #102f5333;font-size:13px;border-radius:10px;padding:10px 14px;overflow-wrap:anywhere;pointer-events:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media(max-width:470px){
+  #detail .bar{gap:9px;padding-inline:12px}
+  #detail .back,#map,#album-bag{font-size:12px}
+  #album-bag{padding:9px 8px}
+  .venue-count{margin-left:0}
+  .venue-count button,.venue-count output{min-height:40px}
+  .venue-count button{min-width:40px}
+}
+@media(max-width:350px){#album-bag svg{display:none}#detail .bar{gap:6px;padding-inline:8px}}

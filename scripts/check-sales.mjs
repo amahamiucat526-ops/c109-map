@@ -24,6 +24,27 @@ assert.equal(user.items[bagKey][66].price,null);
 delete user.items[bagKey];
 const seat=label=>byLabel.get(label);
 const dayItems=r=>r.enterprise?(r.items||[]):r.products.filter(p=>p.event==='C109');
+// Public price lists and book covers from articles the sellers linked on X.
+// Match the full image URL to the exact article, author, booth and reviewed products.
+const reviewedArticles=new Map([
+  ["https://assets.st-note.com/img/1798298588-wuJkK9lsGx0TcIitEp5jMBzV.png?width=1200",
+    ["ハ23b","24008128","2026-12-27","event","https://x.com/borgenGZ/status/2136846687843037552","https://note.com/abemon/n/n5aafb15b28ec",[0]]],
+  ["https://assets.st-note.com/img/1798298688-nVhJcrutjqC2dAS73RlyaLoP.jpg?width=1200",
+    ["ハ23b","24008128","2026-12-27","event","https://x.com/borgenGZ/status/2136846687843037552","https://note.com/abemon/n/n5aafb15b28ec",[1]]],
+  ["https://assets.st-note.com/img/1798298737-9OotZTMsm2inbqICNBvE5hja.jpg?width=1200",
+    ["ハ23b","24008128","2026-12-27","event","https://x.com/borgenGZ/status/2136846687843037552","https://note.com/abemon/n/n5aafb15b28ec",[2]]],
+  ["https://assets.st-note.com/img/1798417196-gfwXnoT0aW5lYG3LmIJivbus.jpg?width=1200",
+    ["r11a","24003140","2026-12-28","menu","https://x.com/Den_meiji/status/2137359119296479658","https://note.com/tbz46/n/ne1a7ba89d451",[0,1,2,3,4,5,6,7]]],
+  ["https://3zyolno.work/uploads/view/c1289c1a660c64ca58f9469238ca3a56.jpg",
+    ["お48a","24018247","2026-12-29","menu","https://x.com/ryotohmi/status/2137902046447833539","https://3zyolno.work/article/8",[0,1,2,3]]],
+  ["https://cdn-ak.f.st-hatena.com/images/fotolife/H/HOSHIIMO/20261225/20261225110659.png",
+    ["マ16ab","24016557","2026-12-25","menu","https://x.com/_39ML_/status/2136287003750904291","https://39ml.hatenablog.jp/entry/C109",[0,1,2,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]]],
+  ["https://cdn-ak.f.st-hatena.com/images/fotolife/k/kgotolibrary/20261222/20261222231036.png",
+    ["m27a","24028878","2026-12-22","menu","https://x.com/kazugoto/status/2135380011385557366","https://kazugoto.hatenablog.com/entry/2026/12/22/231942",[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]]],
+  ["https://assets.st-note.com/img/1798528853-hsWTX2qLMS531urdBHQOKE0b.jpg?width=1200",
+    ["j01b","24024616","2026-12-29","menu","https://x.com/AchiFujimura/status/2137819179864727762","https://note.com/achifujimura/n/na579446e8b58",[0,1,2,5,6,7]]],
+]);
+const usedArticles=new Set();
 const seen=new Set();
 let pages=0,images=0,menus=0,available=0,sellers=0;
 for(const r of records){
@@ -44,7 +65,13 @@ for(const r of records){
     seen.add(r.key+' '+p.image);
     assert.match(p.date,/^2026-\d\d-\d\d$/);
     assert.ok(['menu','event'].includes(p.kind));
-    if(p.image.startsWith('https://assets.st-note.com/')){
+    if(reviewedArticles.has(p.image)){
+      const [label,uid,date,kind,post,article,indices]=reviewedArticles.get(p.image);
+      assert.deepEqual([r.label,r.uid,p.date,p.kind,p.url],[label,uid,date,kind,article],where);
+      assert(r.salesPosts.some(a=>a.url===post&&a.date===date),where);
+      for(const i of indices)assert(items[i]?.image===p.image&&items[i].imageSource===article,where+' #'+i);
+      usedArticles.add(p.image);
+    }else if(p.image.startsWith('https://assets.st-note.com/')){
       // The artist posted separate menus for the two days. Only the Dec 31 cat sheet belongs here.
       assert.equal(r.label,'ほ24b');
       assert.equal(r.uid,'24001972');
@@ -176,3 +203,4 @@ assert.ok(!csv.includes('comicmarket-labo.com'));
 assert.ok(csv===withContacts(csv,records),'Rebuild catalogue contacts with npm run album.');
 console.log('Verified',images,'D3 public images including',menus,'menu pages and',pages,'product links. Venue budgets and web prices are separate.');
 console.log('Currently orderable:',available,'products at',sellers,'booths.');
+assert.deepEqual(usedArticles,new Set(reviewedArticles.keys()));

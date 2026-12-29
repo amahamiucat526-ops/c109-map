@@ -18,9 +18,17 @@ export let lastMedia=null;
 export let guide,cosZones={},ready=false;
 export let photoZone,photoCrossDay={};
 export const localKey='C109.atlas.v3';
-function fromStorage(){
+let unsavedList=false;
+function fromStorage(sync=false){
   if(typeof window==='undefined')return {saved:{},items:{},notes:{},visited:{}};
-  try{const obj=JSON.parse(localStorage.getItem(localKey));if(obj?.saved&&obj.items&&obj.notes)return obj}catch{}
+  try{
+    const raw=localStorage.getItem(localKey);
+    if(raw!==null){
+      const obj=JSON.parse(raw);
+      if([obj?.saved,obj?.items,obj?.notes].every(v=>v&&typeof v==='object'&&!Array.isArray(v)))return obj;
+      if(sync)return null;
+    }
+  }catch{if(sync)return null}
   return {saved:{},items:{},notes:{},visited:{}};
 }
 export const user=fromStorage();
@@ -106,11 +114,31 @@ function saveList(){
     user.order=orderedStops(selected(),user.order).map(r=>r.key);
   }
   refreshSavedPrices();
-  try{localStorage.setItem(localKey,JSON.stringify(user))}catch{document.getElementById('storage-note').textContent='浏览器不允许保存，请在关闭前导出。'}
+  try{localStorage.setItem(localKey,JSON.stringify(user));unsavedList=false}catch{unsavedList=true;document.getElementById('storage-note').textContent='浏览器不允许保存，请在关闭前导出。'}
 }
 export function persist(){
   saveList();
   window.dispatchEvent(new CustomEvent('atlas-change'));
+}
+// The public album opens in its own tab. Re-read the latest revision so that
+// returning to the map cannot overwrite an album selection with an older cart.
+if(typeof window!=='undefined'){
+  const syncList=()=>{
+    // A failed save may be the user's only copy until they can export.
+    if(unsavedList)return;
+    const incoming=fromStorage(true);
+    if(!incoming)return;
+    incoming.visited??={};
+    if(!Array.isArray(incoming.order))incoming.order=[];
+    if(JSON.stringify(user)===JSON.stringify(incoming))return;
+    Object.assign(user,incoming);
+    if(ready)refreshSavedPrices();
+    window.dispatchEvent(new CustomEvent('atlas-change'));
+  };
+  window.addEventListener('storage',e=>{
+    if((e.key===localKey||e.key===null)&&e.storageArea===localStorage)syncList();
+  });
+  window.addEventListener('pageshow',e=>{if(e.persisted)syncList()});
 }
 export function toggleSaved(id){
   if(!byKey.has(id))return;
@@ -132,7 +160,7 @@ export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / '+
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const versions={corp:'1228art44',extra:'1228art44','photo-zone':'1228art44','menu-facts':'1228art44',subjects:'1222g',owners:'1222g'};
+const versions={corp:'1228art45',extra:'1228art45','photo-zone':'1228art45','menu-facts':'1228art45',subjects:'1222g',owners:'1222g'};
 const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(versions[fn]?'?v='+versions[fn]:''));if(!res.ok)throw Error(fn);return res.json()};
 // The live feed can supply a new thumbnail URL for the same Pixiv work.
 const hiddenWorks=new Set(['148333958','139215084','148339741','148315518','148452536','139215628','148370574','148332057','148168677']);

@@ -194,14 +194,91 @@ function shop(v){
   const info=[v.name,v.digital?'电子版':'',v.variant,v.status==='preorder'?'预订':v.notice,when,Number.isFinite(v.shopPrice)?yen(v.shopPrice):''].filter(Boolean).join(' · ');
   return '<a class="shop'+(v.available?' live':'')+'" target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'"><b>'+esc(states[v.status])+(v.adult?' 18+':'')+' ↗</b><span>'+esc(info)+'</span></a>';
 }
+// Public day-three album and the map use the same browser-local purchase list.
+// The standalone file has a different origin. It never reads or writes the list.
+const cartStorage='C109.atlas.v3';
+let cartIndex=null;
+function readCart(){
+  const raw=localStorage.getItem(cartStorage);
+  if(raw===null)return {saved:{},items:{},notes:{},visited:{},order:[]};
+  const list=JSON.parse(raw);
+  if(![list?.saved,list?.items,list?.notes].every(v=>v&&typeof v==='object'&&!Array.isArray(v)))
+    throw Error('Unreadable list');
+  return list;
+}
+function venueSlot(row,item){
+  const info=cartIndex?.[row.code];
+  if(!info||!item||item.reservationOnly)return;
+  const place=row.items.indexOf(item);
+  if(place<0)return;
+  const slot=info[place+1];
+  if(slot==null)return;
+  const [index,title,previous,withdrawn]=Array.isArray(slot)?slot:[slot,item.name];
+  if(!Number.isInteger(index)||index<0||!title||!info[0].startsWith('C109-D3-'))return;
+  return {key:info[0],index,title,previous,withdrawn};
+}
+function slotQuantity(saved,slot){
+  if(!saved)return 0;
+  if(!saved.title||(saved.title!==slot.title&&saved.title!==slot.previous))return -1;
+  return Number.isInteger(saved.qty)&&saved.qty>0&&saved.qty<=99?saved.qty:1;
+}
+function albumCartStatus(text){
+  const status=el('cart-status');
+  status.textContent=text;
+  status.hidden=!text;
+  clearTimeout(albumCartStatus.timer);
+  if(text)albumCartStatus.timer=setTimeout(()=>{status.hidden=true},3400);
+}
+function drawCart(){
+  if(!cartIndex||!opened)return;
+  const panel=el('detail-body');
+  const controls=panel.querySelectorAll('[data-counter]');
+  if(!controls.length)return;
+  let list;
+  try{list=readCart()}catch{}
+  for(const control of controls){
+    const item=opened.items[Number(control.dataset.counter)],slot=venueSlot(opened,item);
+    if(!slot)continue;
+    const qty=list?slotQuantity(list.items[slot.key]?.[slot.index],slot):-1;
+    const name=esc(item.name);
+    const was=control.contains(document.activeElement)?document.activeElement.dataset.stepCart:null;
+    control.closest('.product').classList.toggle('in-cart',qty>0);
+    control.innerHTML=qty<0?'<a href="'+esc(el('map').href)+'" target="_blank" rel="noopener noreferrer">到地图核对清单 ↗</a>':
+      qty?'<button type="button" data-step-cart="-1" aria-label="'+(qty>1?'减少 ':'移除 ')+name+'">−</button>'+
+        '<output aria-label="数量">'+qty+'</output><button type="button" data-step-cart="1" aria-label="增加 '+name+'"'+(qty>=99?' disabled':'')+'>+</button>':
+      '<button type="button" data-step-cart="1" aria-label="加入购物车 '+name+'">＋ 加购</button>';
+    if(was)(control.querySelector('[data-step-cart="'+was+'"]:enabled')||control.querySelector('button:enabled'))?.focus({preventScroll:true});
+  }
+  if(!list)albumCartStatus('无法读取本机购物车，请在会场地图核对。');
+}
+function updateCart(button){
+  const item=opened.items[Number(button.closest('[data-counter]').dataset.counter)];
+  const slot=venueSlot(opened,item);
+  if(!slot)return;
+  try{
+    const list=readCart(),{key,index,title,withdrawn}=slot;
+    const items=list.items[key]??={},saved=items[index];
+    const old=slotQuantity(saved,slot),step=Number(button.dataset.stepCart);
+    if(old<0||![1,-1].includes(step)||old+step<0||old+step>99){drawCart();return}
+    const qty=old+step;
+    if(qty){
+      list.saved[key]??=1;
+      items[index]={...saved,title,price:Number.isFinite(item.price)?item.price:withdrawn?null:saved?.price??null,qty};
+    }else delete items[index];
+    localStorage.setItem(cartStorage,JSON.stringify(list));
+    drawCart();
+    albumCartStatus(qty?(old?'已更新数量 · ':'已加购 · ')+title+' × '+qty:'已移除 '+title);
+  }catch{albumCartStatus('未能保存，请检查浏览器的本地存储权限。')}
+}
 function product(p,web){
+  const counter=!web&&venueSlot(opened,p)?'<span class="venue-count" data-counter="'+opened.items.indexOf(p)+'"></span>':'';
   const cover=p.pictures[0];
   const price=p.reservationOnly?summary(opened,p):Number.isFinite(p.price)?'会场 '+yen(p.price):Number.isFinite(p.proposed)?'预定 '+yen(p.proposed):'会场价待核';
   const refs=p.shops.some(v=>p.source===v.url)?'':(!web&&p.date?'<small>'+esc(shortDate(p.date))+'</small>':'')+origin(p.source);
   const thumb=cover?'<button class="thumb" data-photo="'+cover.id+'" data-idx="'+opened.all.indexOf(p)+'" aria-label="放大 '+esc(p.name)+'">'+thumbnail(cover.id,p.name)+esc(cover.label)+'</button>':'';
   const priceInfo=web?'<span class="subtle">网店商品</span>':'<b class="cash">'+esc(price)+'</b>';
   return '<article class="product" data-product="'+opened.all.indexOf(p)+'">'+thumb+
-    '<div><h4>'+esc(p.name)+'</h4><div class="costline">'+priceInfo+refs+'</div>'+
+    '<div><h4>'+esc(p.name)+'</h4><div class="costline">'+priceInfo+refs+counter+'</div>'+
     (p.detail?'<p class="blurb">'+esc(p.detail)+'</p>':'')+
     (p.shops.length?'<div class="stores">'+p.shops.map(shop).join('')+'</div>':Number.isFinite(p.webPrice)?'<p class="subtle">网购参考价 '+yen(p.webPrice)+'</p>':'')+
     (p.pictures.length>1?p.pictures.slice(1).map(v=>'<button class="also" data-photo="'+v.id+'" data-idx="'+opened.all.indexOf(p)+'">'+esc(v.label)+'</button>').join(''):'')+
@@ -234,13 +311,16 @@ function openDetails(r,id){
     (refs.length<=3?refs.join(' '):refs.slice(0,2).join(' ')+'<details class="more-refs"><summary>另有 '+(refs.length-2)+' 条来源</summary>'+refs.slice(2).join(' ')+'</details>')+'</div>':
     r.checked?'<p class="meta">场贩资料核对 · '+esc(r.checked)+'</p>':'';
   const warn=r.warning?'<p class="blurb">'+esc(r.warning.text)+' '+origin(r.warning.url)+'</p>':'';
-  const posts=r.venue?.mode?'':r.posts.filter(p=>r.brand||!r.venue?.sources.includes(p.url)||p.kind==='notice').map(p=>'<article class="announcement '+(p.kind==='notice'?'alert':'')+'"><div><b>'+esc(p.type)+' · '+esc(shortDate(p.date))+'</b>'+
+  const posts=r.venue?.mode?[]:r.posts.filter(p=>r.brand||!r.venue?.sources.includes(p.url)||p.kind==='notice');
+  const before=p=>!r.walkIn.length||p.kind==='notice'||/限购|限量|售罄|完售|变更|撤摊|取消|预约|更正|清点|缺席|库存|停售|延期|取货|撤回|支付|排队|仅收|调整/.test(p.type);
+  const announcements=list=>list.map(p=>'<article class="announcement '+(p.kind==='notice'?'alert':'')+'"><div><b>'+esc(p.type)+' · '+esc(shortDate(p.date))+'</b>'+
     origin(p.url)+'</div>'+(p.note?'<p>'+esc(p.note)+'</p>':'')+'</article>').join('');
   const group=(label,list)=>list.length?title(label,list.length)+list.map(p=>product(p,false)).join(''):'';
   const local=r.venue?.mode?'':r.items.length?group('本届场贩',r.walkIn)+group('仅限预约',r.reserved):'<p class="meta">暂未核到逐件会场价。'+(r.images.some(i=>i.kind==='menu')?'可点开品书查看。':'')+'</p>';
   const web=r.web.length?title('网店商品',r.web.length)+'<p class="meta">以下商品仅网售或尚未确认会场供应。</p>'+r.web.map(p=>product(p,true)).join(''):'';
-  panel.innerHTML=stageBlock+'<section class="list">'+venue+warn+posts+(!r.images.length&&!posts&&!r.venue?'<p class="meta">'+(r.adult?'本摊只收录文字和来源。':'暂未核到可展示的本届图片。')+'</p>':'')+local+web+'</section>';
+  panel.innerHTML=stageBlock+'<section class="list">'+venue+warn+announcements(posts.filter(before))+(!r.images.length&&!posts.length&&!r.venue?'<p class="meta">'+(r.adult?'本摊只收录文字和来源。':'暂未核到可展示的本届图片。')+'</p>':'')+local+announcements(posts.filter(p=>!before(p)))+web+'</section>';
   if(r.images.length)stage(id||matchVariant(r)?.id||first?.pictures[0]?.id||r.images[0].id);
+  albumCartStatus('');drawCart();
   detail.showModal();panel.scrollTop=0;hydrate(panel);
   if(first)panel.querySelector('[data-product="'+r.all.indexOf(first)+'"]')?.scrollIntoView({block:'nearest'});
 }
@@ -274,10 +354,18 @@ async function start(){
   if(packed){
     data=JSON.parse(packed.textContent);
   }else{
-    const resp=await fetch('./data/sale-index.json?v=1228art44');
+    const resp=await fetch('./data/sale-index.json?v=1228art45');
     if(!resp.ok)throw Error('Unable to load album');
     const index=await resp.json();
     data=index.entries;
+    if(index.cart){
+      cartIndex=index.cart;
+      el('album-bag').hidden=false;
+      window.addEventListener('storage',e=>{
+        if(detail.open&&(e.key===cartStorage||e.key===null))drawCart();
+      });
+      window.addEventListener('pageshow',e=>{if(e.persisted&&detail.open)drawCart()});
+    }
     for(const id of index.thumbs)thumbs.add(id);
   }
   el('home').href=mapRoot;
@@ -302,6 +390,7 @@ async function start(){
   };
   el('detail-body').onclick=e=>{
     const btn=e.target.closest('button');if(!btn)return;
+    if(btn.dataset.stepCart)return updateCart(btn);
     if(btn.dataset.select)stage(btn.dataset.select);
     if(btn.dataset.photo)view(opened,btn.dataset.photo,opened.all[btn.dataset.idx]);
   };

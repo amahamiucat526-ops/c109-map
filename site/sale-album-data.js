@@ -11,7 +11,7 @@ function offer(o){
   return shops(o,NaN).map(s=>({url:s.url,name:s.name,status:s.status,shopPrice:s.shopPrice,variant:s.variant,adult:s.adult||undefined,
     digital:s.digital,start:s.start,end:s.end,notice:s.notice}));
 }
-export function makeAlbum(records){
+export function makeAlbum(records,cart){
   const data=[];
   for(const r of records){
     if(r.extra?.xNews?.absent)continue;
@@ -34,8 +34,28 @@ export function makeAlbum(records){
         webPrice:p.shopPrice,detail:web&&!p.venueSource&&!p.detail?.includes('仅网购记录')?undefined:p.detail,
         source:source(p.venueSource||p.url),date:p.date,shops:offer(p),no:p.venueNo};
     };
-    const items=current.filter(p=>!storeReference(p)).map(p=>project(p,false));
+    const original=new Map();
+    const items=current.filter(p=>!storeReference(p)).map(p=>{
+      const item=project(p,false);
+      original.set(item,p);
+      return item;
+    });
     if(items.some(p=>p.no))items.sort((a,b)=>(a.no??Infinity)-(b.no??Infinity));
+    // A menu is sorted for reading. The map stores selections at the original
+    // catalogue positions, including gaps for withdrawn or earlier editions.
+    if(cart&&items.length&&!r.venueCheck?.mode){
+      const slots=items.map(item=>{
+        const p=original.get(item);
+        if(!p||p.sameAs||p.soldOut||p.venueChange||p.reservationOnly||p.kind==='menu')return null;
+        const i=(r.enterprise?r.items:r.products).indexOf(p);
+        if(i<0)throw Error('No matching venue item at '+r.label);
+        const title=r.enterprise?p.name:p.title;
+        if(!title)throw Error('Missing venue title at '+r.label);
+        return title===item.name&&!p.previousTitle&&!p.priceWithdrawn?i:
+          [i,title,p.previousTitle||null,!!p.priceWithdrawn];
+      });
+      if(slots.some(slot=>slot!==null))cart[r.label]=[r.key,...slots];
+    }
     const web=[...(r.shopOnly||[]),...current.filter(storeReference)].map(p=>project(p,true));
     const posts=r.salesPosts.map(p=>({kind:p.kind,type:p.type,note:p.note||undefined,date:p.date,url:source(p.url)}));
     if(!r.venueCheck&&!items.length&&!web.length&&!images.length&&!posts.length)continue;

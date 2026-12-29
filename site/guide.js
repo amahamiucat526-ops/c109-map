@@ -132,7 +132,7 @@ export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / '+
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const versions={corp:'1228art28',extra:'1228art28','photo-zone':'1228art28','menu-facts':'1228art28',subjects:'1222g',owners:'1222g'};
+const versions={corp:'1228art29',extra:'1228art29','photo-zone':'1228art29','menu-facts':'1228art29',subjects:'1222g',owners:'1222g'};
 const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(versions[fn]?'?v='+versions[fn]:''));if(!res.ok)throw Error(fn);return res.json()};
 // The live feed can supply a new thumbnail URL for the same Pixiv work.
 const hiddenWorks=new Set(['148333958','139215084','148339741','148315518','148452536','139215628','148370574','148332057','148168677']);
@@ -278,9 +278,12 @@ export async function loadCatalog(fetchPart=read) {
         classify(r,genreName(r),[...productNames,...(r.offerings||[])],subjects[label]);
         r.portfolio=portfolioFor(r,portfolios[label]);
         if(r.sheets?.length){
+          // Saved cart keys use product indices. Keep prior editions ahead of later additions.
+          const more=Number.isInteger(extra.archiveStart)?r.products.splice(extra.archiveStart):[];
           for(const s of r.sheets)for(const item of s.items){
             r.products.push({...item,event:s.event,fromSheet:true,url:item.url||s.url});
           }
+          r.products.push(...more);
         }
         if(!enterprise)for(const ip of r.ips)originTotals[ip]=(originTotals[ip]||0)+1;
         r.handle=raw?.x||r.audience?.handle||xHandle(extra.links?.find(l=>l.label==='X')?.url);

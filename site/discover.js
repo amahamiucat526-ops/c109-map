@@ -421,7 +421,13 @@ export function initDiscover(openRecord,showPath){
     if(d.bag){
       if(b.closest('#stall-info')&&dlg.open)dlg.close();
       openCatalog('plan',{bag:d.bag});
-      if(d.shopKey)results.querySelector('[data-shop="'+CSS.escape(d.shopKey)+'"]')?.scrollIntoView({block:'start'});
+      if(d.shopKey){
+        const group=results.querySelector('[data-shop="'+CSS.escape(d.shopKey)+'"]');
+        // Keep the budget visible when the selected booth already fits below it.
+        if(group&&(!b.closest('#stall-info .venue-sales')||group.getBoundingClientRect().bottom>results.getBoundingClientRect().bottom)){
+          group.scrollIntoView({block:'start'});
+        }
+      }
       else filters.querySelector('[data-bag="'+d.bag+'"]')?.focus({preventScroll:true});
       return;
     }

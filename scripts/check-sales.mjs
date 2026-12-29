@@ -44,7 +44,17 @@ for(const r of records){
     seen.add(r.key+' '+p.image);
     assert.match(p.date,/^2026-\d\d-\d\d$/);
     assert.ok(['menu','event'].includes(p.kind));
-    if(p.image.startsWith('https://pbs.twimg.com/media/')){
+    if(p.image.startsWith('https://assets.st-note.com/')){
+      // The artist posted separate menus for the two days. Only the Dec 31 cat sheet belongs here.
+      assert.equal(r.label,'ほ24b');
+      assert.equal(r.uid,'24001972');
+      assert.equal(p.kind,'menu');
+      assert.equal(p.url,'https://note.com/bajiru_sauce/n/naedd5c6a8e4b');
+      assert.equal(p.image,'https://assets.st-note.com/img/1798507909-mgw6xLzH8E5aINb309U2yQKJ.png?width=1200');
+      assert(r.salesPosts.some(a=>a.url==='https://x.com/bajiru_sauce/status/2137724382923604148'&&a.date===p.date),where);
+      assert.deepEqual(items.map(o=>o.price),[500,200,2800,3000]);
+      assert(items.every(o=>o.image===p.image&&o.imageSource===p.url));
+    }else if(p.image.startsWith('https://pbs.twimg.com/media/')){
       assert.match(p.url,/^https:\/\/x\.com\/\w+\/status\/\d+$/,where);
     }else if(r.enterprise&&r.venueCheck?.sources.includes(p.url)){
       assert.ok(r.sources.includes(p.url),where);

@@ -134,6 +134,20 @@ assert.equal(sweets.price,500);
 assert.notEqual(sweets.pictures[0].id,listings.get('a14ab').items.find(o=>o.name.includes('花海佑芽からの挑戦状')).pictures[0].id);
 const xPost=/^https:\/\/x\.com\/(\w{1,15})\/status\/(\d+)$/;
 const pixiv=/^https:\/\/www\.pixiv\.net\/(?:artworks\/|novel\/show\.php\?id=)\d+$/;
+// The following announcements explicitly name a host booth. Keep the visitor's
+// source separate from the host's public profile, followers and ranking.
+const guestAnnouncements=new Map([
+  ['https://x.com/sabo666/status/2137833232175661196',['C109-D3-E1-サ23a','24001173']],
+  ['https://x.com/ppn_2nd/status/2133510515565437207',['C109-D3-E2-ト34b','24006971']],
+  ['https://x.com/LockMaho/status/2137533317998362662',['C109-D3-E7-K06b','24031903']],
+  ['https://x.com/junorx125732/status/2137747648786366665',['C109-D3-E7-M43ab','24015192']],
+  ['https://x.com/tugu_fan/status/2134986572084957213',['C109-D3-E7-V20a','24007384']],
+  ['https://x.com/puyotaroh/status/2136634941496811841',['C109-D3-S2-e24b','24024946']],
+  ['https://x.com/hortense667/status/2137885375330951474',['C109-D3-S2-j05a','24032496']],
+  ['https://x.com/Egg_B_Eiji/status/2137580066578317321',['C109-D3-S2-j05a','24032496']],
+  ['https://x.com/Egg_B_Eiji/status/2137577347905929422',['C109-D3-S2-j05a','24032496']],
+]);
+const seenGuests=new Set();
 let checked=0,onlyText=0,absent=0;
 function checkPost(p,code,handles){
   const m=xPost.exec(p.url);
@@ -152,7 +166,15 @@ for(const r of records){
   const handles=new Set(xAccounts(r).map(h=>h.toLowerCase()));
   const urls=new Set();
   for(const p of r.salesPosts){
-    checkPost(p,r.label,handles);
+    const guest=guestAnnouncements.get(p.url);
+    if(guest){
+      assert.deepEqual([r.key,r.uid],guest,r.label+' guest at wrong booth');
+      assert(!r.enterprise&&p.note?.trim()&&!seenGuests.has(p.url),r.label+' invalid guest announcement');
+      const author=xPost.exec(p.url)[1].toLowerCase();
+      assert(!handles.has(author),r.label+' guest credited as host');
+      checkPost(p,r.label,new Set([author]));
+      seenGuests.add(p.url);
+    }else checkPost(p,r.label,handles);
     assert(!urls.has(p.url),r.label+' duplicate announcement');
     urls.add(p.url);
   }
@@ -178,6 +200,7 @@ for(const r of records){
     if(Number.isFinite(item.proposed))assert.equal(item.price,null,r.label+' unconfirmed price');
   }
 }
+assert.deepEqual(seenGuests,new Set(guestAnnouncements.keys()));
 const day2=read('d2-cos');
 const secondary=dayTwoPhotoIndex(day2).seats;
 let secondDayMarket=0;

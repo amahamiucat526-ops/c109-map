@@ -17,9 +17,10 @@ export async function projectAlbum(){
   const parts=Object.fromEntries(['circles','corp','flagships','previews','portfolios'].map(k=>[k,source(k)]));
   mergeImages(source('updates'),parts.circles,parts.corp,parts.flagships,parts.previews,parts.portfolios);
   await loadCatalog(k=>parts[k]||source(k));
-  const entries=makeAlbum(records);
+  const cart=Object.create(null);
+  const entries=makeAlbum(records,cart);
   const thumbs=[...new Set([...saleFiles.values()].filter(x=>x.endsWith('+')).map(x=>x.slice(0,18)))];
-  return {entries,thumbs};
+  return {entries,thumbs,cart};
 }
 function offline(entries,path,pictures){
   const html=read('sales.html').replace('./icon.svg',()=> 'data:image/svg+xml;base64,'+Buffer.from(read('icon.svg')).toString('base64'))

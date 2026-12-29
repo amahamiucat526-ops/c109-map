@@ -132,7 +132,7 @@ export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / '+
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const versions={corp:'1228art41',extra:'1228art41','photo-zone':'1228art41','menu-facts':'1228art41',subjects:'1222g',owners:'1222g'};
+const versions={corp:'1228art42',extra:'1228art42','photo-zone':'1228art42','menu-facts':'1228art42',subjects:'1222g',owners:'1222g'};
 const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(versions[fn]?'?v='+versions[fn]:''));if(!res.ok)throw Error(fn);return res.json()};
 // The live feed can supply a new thumbnail URL for the same Pixiv work.
 const hiddenWorks=new Set(['148333958','139215084','148339741','148315518','148452536','139215628','148370574','148332057','148168677']);

@@ -198,8 +198,8 @@ function salesNav(r){
 function onlineToggle(n){
   return '<button type="button" class="shop-toggle" data-only-online aria-pressed="false">只看可网购 · '+n+'</button>';
 }
-function priceCorrection(post){
-  return post.kind==='notice'&&/(?:价格|售价|会场价)(?:更正|调整|变更|修正)/.test(post.type);
+function saleAlert(post){
+  return post.kind==='notice'&&/(?:价格|售价|会场价)(?:更正|调整|变更|修正)|^(?:库存变更|售罄提醒|代售提醒|摊号更正|海报时间变更|卡套到货变更)$/.test(post.type);
 }
 function salesPost(r,posts=r.salesPosts){
   return posts.filter(p=>!r.venueCheck?.sources.includes(p.url)||p.image||p.kind==='notice'||r.enterprise).map(p=>{
@@ -324,7 +324,7 @@ function sales(r,withGallery=false,afterSale=''){
   return '<section class="profile-section venue-sales"><div class="venue-heading"><h4>C109 · 本届贩卖'+(current.length?' <small>'+current.length+' 项</small>':'')+'</h4>'+
     (canBuy?cartHead(r):'')+'</div><span data-cart-status role="status" aria-live="polite"></span>'+
     (withGallery?'<div class="sale-hero sales-photos"><div id="gallery"></div></div>':'')+images+
-    salesPost(r,r.salesPosts.filter(priceCorrection))+
+    salesPost(r,r.salesPosts.filter(saleAlert))+
     (r.venueCheck?venueNote(r):'')+
     (r.enterprise?(r.offerings||[]).map(s=>'<p>'+html(s)+'</p>').join(''):'')+
     (gallery?'<div class="photos">'+gallery+'</div>':'')+
@@ -332,7 +332,7 @@ function sales(r,withGallery=false,afterSale=''){
     (current.length>30?'<label class="venue-filter"><input type="search" data-venue-filter aria-label="在本摊商品中查找" placeholder="本摊内搜商品、作品或价格"><output data-venue-total aria-live="polite"></output></label>':'')+
     rows(walkIn)+(reserved.length?'<h4>仅限预约 · 请先核对预订</h4>'+rows(reserved):'')+
     (canBuy?addFromSheet(r,current.length):'')+
-    salesPost(r,r.salesPosts.filter(p=>!priceCorrection(p)))+(!r.venueCheck?venueNote(r):'')+
+    salesPost(r,r.salesPosts.filter(p=>!saleAlert(p)))+(!r.venueCheck?venueNote(r):'')+
     (tags?note('商品分类来自品名或宣传图识别，请对照品书确认。'):'')+
     (!current.length&&!canBuy?note('暂未核到逐件会场售价。'):'')+
     '</section>'+afterSale+onlineOnly+history;

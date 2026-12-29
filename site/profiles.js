@@ -49,7 +49,7 @@ function productList(r){
 }
 const customKey=k=>/^manual-[1-9]\d{0,5}$/.test(k);
 function selectable(r,o){
-  return o&&o.event==='C109'&&!o.venueChange&&!o.sameAs&&!o.soldOut&&o.kind!=='menu'&&!storeReference(o)&&!r.extra.xNews?.absent;
+  return o&&o.event==='C109'&&!o.venueChange&&!o.sameAs&&!o.soldOut&&!o.reservationOnly&&o.kind!=='menu'&&!storeReference(o)&&!r.extra.xNews?.absent;
 }
 function countButtons(r,i,title){
   const saved=user.items[r.key]?.[i],n=saved?quantity(saved):0;
@@ -83,7 +83,7 @@ function addFromSheet(r,listed){
     '<details class="manual-entry"'+(listed?'':' open')+'><summary>'+icon('plus')+(listed?'补充品书上的其他商品':'手填本届商品')+'</summary>'+
     '<form data-cart-custom><label>品名<input name="title" maxlength="120" autocomplete="off" required placeholder="按品书填写"></label>'+
     '<label>自估单价<input type="number" inputmode="numeric" min="0" max="99999999" step="1" name="estimate" placeholder="¥ 选填"></label>'+
-    '<button type="submit">加购</button></form></details>';
+    '<button type="submit">加购</button></form><p class="sale-warning" data-entry-error role="alert" hidden></p></details>';
 }
 function refreshCart(r){
   const box=$('stall-info'),manual=box.querySelector('[data-manual-rows]');
@@ -100,7 +100,7 @@ function reportCart(r,title,delta){
   const t=totals(plannedItems(r)),info=$('stall-info').querySelector('[data-cart-status]');
   if(info)info.textContent=(delta>0?'已加购 ':delta<0?'已减少 ':'已移除 ')+title+'。本摊 '+t.n+' 件。';
 }
-function adjustCart(r,i,step){
+function adjustCart(r,i,step,estimate){
   const manual=customKey(i);
   const o=manual?null:productList(r)[Number(i)];
   if(!manual&&!selectable(r,o))return;
@@ -112,6 +112,7 @@ function adjustCart(r,i,step){
   else{
     user.saved[r.key]??=1;
     items[i]={...(saved||{title:o.title,price:o.price??null}),qty:n};
+    if(!saved&&items[i].price==null&&validYen(estimate))items[i].estimate=estimate;
   }
   persist();reportCart(r,(saved||o).title,n?step:0);
 }
@@ -121,13 +122,23 @@ document.addEventListener('submit',e=>{
   const form=e.target;
   if(!form.matches('form[data-cart-custom]'))return;
   e.preventDefault();
-  if(!active?.hasMarket||!$('stall-info').contains(form)||active.extra.xNews?.absent)return;
+  if(!active?.hasMarket||!$('stall-info').contains(form)||active.extra.xNews?.absent||['display','pickup'].includes(active.venueCheck?.mode))return;
   const data=new FormData(form),title=String(data.get('title')||'').trim(),raw=data.get('estimate');
   if(!title){form.elements.title.focus();return}
   if(raw!==''&&!validYen(Number(raw)))return;
-  const found=productList(active).find(o=>selectable(active,o)&&o.title===title);
+  const products=productList(active);
+  const named=o=>o.title===title||o.venueNo&&'No.'+o.venueNo+' · '+o.title===title;
+  const found=products.find(o=>selectable(active,o)&&named(o));
+  const warning=form.parentNode.querySelector('[data-entry-error]');
+  warning.hidden=true;
+  if(!found&&products.some(o=>o.event==='C109'&&named(o)&&(o.reservationOnly||o.soldOut||o.venueChange))){
+    warning.textContent='该商品不能现场加购，请核对预约或库存说明。';
+    warning.hidden=false;
+    form.elements.title.focus({preventScroll:true});
+    return;
+  }
   if(found){
-    adjustCart(active,String(found.index),1);
+    adjustCart(active,String(found.index),1,raw===''?undefined:Number(raw));
   }else{
     const items=user.items[active.key]??={};
     const same=Object.keys(items).find(k=>customKey(k)&&items[k].title===title&&items[k].estimate===(raw===''?undefined:Number(raw)));

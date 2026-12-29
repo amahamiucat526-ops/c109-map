@@ -211,9 +211,13 @@ function salesNav(r){
 function onlineToggle(n){
   return '<button type="button" class="shop-toggle" data-only-online aria-pressed="false">只看可网购 · '+n+'</button>';
 }
+function priceNotice(post){
+  return post.kind==='notice'&&/(?:价格|售价|会场价)(?:更正|调整|变更|修正)/.test(post.type);
+}
 function saleAlert(post){
+  if(priceNotice(post))return true;
   if(post.kind==='menu'&&/^(?:品书与延期提醒|品书更新提醒)$/.test(post.type))return true;
-  return post.kind==='notice'&&/(?:价格|售价|会场价)(?:更正|调整|变更|修正)|^(?:库存变更|售罄提醒|代售提醒|撤摊提醒|出席更新提醒|新刊限购|新刊调整|部分新刊延期|色纸抽选提醒|色纸竞拍提醒|摊号更正|海报时间变更|卡套到货变更)$/.test(post.type);
+  return post.kind==='notice'&&/^(?:库存变更|售罄提醒|代售提醒|撤摊提醒|出席更新提醒|新刊限购|新刊调整|部分新刊延期|色纸抽选提醒|色纸竞拍提醒|摊号更正|海报时间变更|卡套到货变更)$/.test(post.type);
 }
 function salesPost(r,posts=r.salesPosts){
   return posts.filter(p=>!r.venueCheck?.sources.includes(p.url)||p.image||p.kind==='notice'||r.enterprise).map(p=>{
@@ -337,8 +341,9 @@ function sales(r,withGallery=false,afterSale=''){
   const tags=r.tags.length;
   return '<section class="profile-section venue-sales"><div class="venue-heading"><h4>C109 · 本届贩卖'+(current.length?' <small>'+current.length+' 项</small>':'')+'</h4>'+
     (canBuy?cartHead(r):'')+'</div><span data-cart-status role="status" aria-live="polite"></span>'+
+    salesPost(r,r.salesPosts.filter(priceNotice))+
     (withGallery?'<div class="sale-hero sales-photos"><div id="gallery"></div></div>':'')+images+
-    salesPost(r,r.salesPosts.filter(saleAlert))+
+    salesPost(r,r.salesPosts.filter(p=>saleAlert(p)&&!priceNotice(p)))+
     (r.venueCheck?venueNote(r):'')+
     (r.enterprise?(r.offerings||[]).map(s=>'<p>'+html(s)+'</p>').join(''):'')+
     (gallery?'<div class="photos">'+gallery+'</div>':'')+

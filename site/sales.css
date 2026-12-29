@@ -250,3 +250,8 @@ h3{font-size:16px}
   .own-entry label:first-child{grid-column:1/-1}
   .own-entry input::placeholder{font-size:14px}
 }
+
+#detail-body:has(>.price-updates){grid-template-rows:auto minmax(0,1fr)}
+.price-updates{grid-column:1/-1;max-height:32dvh;overflow:auto}
+.price-updates>.announcement{margin:0;border-radius:0;padding:8px 16px;border-bottom:1px solid #f3dbaf}
+@media(max-width:800px){.price-updates{max-height:none;overflow:visible}}

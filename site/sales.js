@@ -410,13 +410,16 @@ function openDetails(r,id){
     r.checked?'<p class="meta">场贩资料核对 · '+esc(r.checked)+'</p>':'';
   const warn=r.warning?'<p class="blurb">'+esc(r.warning.text)+' '+origin(r.warning.url)+'</p>':'';
   const posts=r.venue?.mode?[]:r.posts.filter(p=>r.brand||!r.venue?.sources.includes(p.url)||p.kind==='notice');
+  const priceUpdates=r.images.length?posts.filter(p=>p.kind==='notice'&&/(?:价格|售价|会场价)(?:更正|调整|变更|修正)/.test(p.type)):[];
+  const remaining=posts.filter(p=>!priceUpdates.includes(p));
   const before=p=>!r.walkIn.length||p.kind==='notice'||/限购|限量|售罄|完售|变更|撤摊|取消|预约|更正|清点|缺席|库存|停售|延期|取货|撤回|支付|排队|仅收|调整/.test(p.type);
   const announcements=list=>list.map(p=>'<article class="announcement '+(p.kind==='notice'?'alert':'')+'"><div><b>'+esc(p.type)+' · '+esc(shortDate(p.date))+'</b>'+
     origin(p.url)+'</div>'+(p.note?'<p>'+esc(p.note)+'</p>':'')+'</article>').join('');
   const group=(label,list)=>list.length?title(label,list.length)+list.map(p=>product(p,false)).join(''):'';
   const local=r.venue?.mode?'':r.items.length?group('本届场贩',r.walkIn)+group('仅限预约',r.reserved):'<p class="meta">暂未核到逐件会场价。'+(r.images.some(i=>i.kind==='menu')?'可点开品书查看。':'')+'</p>';
   const web=r.web.length?title('网店商品',r.web.length)+'<p class="meta">以下商品仅网售或尚未确认会场供应。</p>'+r.web.map(p=>product(p,true)).join(''):'';
-  panel.innerHTML=stageBlock+'<section class="list">'+venue+warn+announcements(posts.filter(before))+(!r.images.length&&!posts.length&&!r.venue?'<p class="meta">'+(r.adult?'本摊只收录文字和来源。':'暂未核到可展示的本届图片。')+'</p>':'')+local+albumExtras(r)+announcements(posts.filter(p=>!before(p)))+web+'</section>';
+  const corrections=priceUpdates.length?'<section class="price-updates" aria-label="会场价格更正">'+announcements(priceUpdates)+'</section>':'';
+  panel.innerHTML=corrections+stageBlock+'<section class="list">'+venue+warn+announcements(remaining.filter(before))+(!r.images.length&&!posts.length&&!r.venue?'<p class="meta">'+(r.adult?'本摊只收录文字和来源。':'暂未核到可展示的本届图片。')+'</p>':'')+local+albumExtras(r)+announcements(remaining.filter(p=>!before(p)))+web+'</section>';
   if(r.images.length)stage(id||matchVariant(r)?.id||first?.pictures[0]?.id||r.images[0].id);
   albumCartStatus('');drawCart();
   if(!detail.open)detail.showModal();
@@ -453,7 +456,7 @@ async function start(){
   if(packed){
     data=JSON.parse(packed.textContent);
   }else{
-    const resp=await fetch('./data/sale-index.json?v=1228art52');
+    const resp=await fetch('./data/sale-index.json?v=1228art53');
     if(!resp.ok)throw Error('Unable to load album');
     const index=await resp.json();
     data=index.entries;

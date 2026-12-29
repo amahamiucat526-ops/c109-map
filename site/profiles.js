@@ -128,10 +128,12 @@ document.addEventListener('submit',e=>{
   if(raw!==''&&!validYen(Number(raw)))return;
   const products=productList(active);
   const named=o=>o.title===title||o.venueNo&&'No.'+o.venueNo+' · '+o.title===title;
-  const found=products.find(o=>selectable(active,o)&&named(o));
+  const found=products.find(o=>selectable(active,o)&&named(o))||
+    products.find(o=>selectable(active,o)&&o.previousTitle===title);
   const warning=form.parentNode.querySelector('[data-entry-error]');
   warning.hidden=true;
-  if(!found&&products.some(o=>o.event==='C109'&&named(o)&&(o.reservationOnly||o.soldOut||o.venueChange))){
+  if(!found&&products.some(o=>(named(o)||o.previousTitle===title)&&
+    (o.venueChange||o.event==='C109'&&(o.reservationOnly||o.soldOut)))){
     warning.textContent='该商品不能现场加购，请核对预约或库存说明。';
     warning.hidden=false;
     form.elements.title.focus({preventScroll:true});

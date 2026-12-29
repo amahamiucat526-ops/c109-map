@@ -63,11 +63,15 @@ export function makeAlbum(records,cart){
     if(cart&&r.hasMarket&&!items.length&&!r.venueCheck?.mode)cart[r.label]=[r.key];
     const hall=({e:'东',w:'西',s:'南'})[r.hall[0]]+r.hall.slice(1)+'馆';
     const warning=r.extra?.seatWarning;
+    // A withdrawn listing has no public sale row. Keep its names to catch
+    // requests copied from a superseded menu without changing any saved entry.
+    const unavailable=[...new Set((r.enterprise?r.items:r.products).filter(p=>p.venueChange||
+      p.soldOut&&(r.enterprise||p.event==='C109')).flatMap(p=>[p.name||p.title,p.previousTitle]).filter(Boolean))];
     const check=r.venueCheck;
     const venue=check?{mode:check.mode,checked:check.checked,conditions:check.conditions,sources:check.sources.map(source).filter(Boolean)}:undefined;
     const accounts=xAccounts(r).map(handle=>({handle,portrait:localPortrait(handle)||undefined}));
     data.push({code:r.label,hall,name:r.name,author:r.author||'',brand:!!r.enterprise,adult:r.adult||undefined,accounts,
-      venue,checked:r.marketChecked,warning:warning?{text:warning.text,url:source(warning.url)}:undefined,items,web,images,posts,date:r.marketDate||undefined});
+      venue,unavailable:unavailable.length?unavailable:undefined,checked:r.marketChecked,warning:warning?{text:warning.text,url:source(warning.url)}:undefined,items,web,images,posts,date:r.marketDate||undefined});
   }
   const rank=r=>featured.indexOf(r.code)<0?Infinity:featured.indexOf(r.code);
   const recent=r=>Date.parse(r.date)||0;

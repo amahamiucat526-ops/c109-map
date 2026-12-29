@@ -146,6 +146,23 @@ const guestAnnouncements=new Map([
   ['https://x.com/hortense667/status/2137885375330951474',['C109-D3-S2-j05a','24032496']],
   ['https://x.com/Egg_B_Eiji/status/2137580066578317321',['C109-D3-S2-j05a','24032496']],
   ['https://x.com/Egg_B_Eiji/status/2137577347905929422',['C109-D3-S2-j05a','24032496']],
+  ['https://x.com/FRP_info/status/2131735663410364732',['C109-D3-E3-モ30a','24029090']],
+  ['https://x.com/NakamuraYa_Y/status/2136792360982110515',['C109-D3-S1-q39b','24032523']],
+  ['https://x.com/rin_kotou/status/2137725603155718355',['C109-D3-W1-つ27b','24034751']],
+  ['https://x.com/shisho_fox/status/2137545854336860497',['C109-D3-W2-こ34ab','24027678']],
+  ['https://x.com/tinamisango/status/2135353296793833759',['C109-D3-W1-に05a','24036453']],
+  ['https://x.com/cureall10181/status/2133449697390109128',['C109-D3-W1-ま31ab','24031980']],
+  ['https://x.com/tkore61/status/2136385958455202289',['C109-D3-W1-に05a','24036453']],
+  ['https://x.com/LinXUAN100m/status/2136294688516952368',['C109-D3-W2-さ33b','24024221']],
+  ['https://x.com/gruppeos/status/2135303335620260288',['C109-D3-W1-へ47a','24010429']],
+  ['https://x.com/wtb_sun2236000/status/2136416804130169181',['C109-D3-E3-マ30b','24009227']],
+  ['https://x.com/Britishrail_K/status/2137197546049355932',['C109-D3-E3-ム35a','24010938']],
+  ['https://x.com/MICLO0065947470/status/2132767423451607422',['C109-D3-E3-フ46a','24034773']],
+  ['https://x.com/_aoiryuya_/status/2137512133307027480',['C109-D3-E1-シ05b','24014878']],
+  ['https://x.com/Nama_Eda_4/status/2135689672286466497',['C109-D3-E7-K12b','24025520']],
+  ['https://x.com/yasrinjr/status/2137851751894340089',['C109-D3-E7-D13a','24027124']],
+  ['https://x.com/suzu_kiri_nn/status/2134190890596090348',['C109-D3-E2-ト38a','24009264']],
+  ['https://x.com/sandosurebaoisi/status/2136105443839934771',['C109-D3-E2-チ04a','24027668']],
 ]);
 const seenGuests=new Set();
 let checked=0,onlyText=0,absent=0;

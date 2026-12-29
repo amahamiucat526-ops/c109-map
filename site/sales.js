@@ -207,7 +207,7 @@ function readCart(){
   return list;
 }
 function venueSlot(row,item){
-  const info=cartIndex?.[row.code];
+  const info=cartIndex?.[row.menuAt||row.code];
   if(!info||!item||item.reservationOnly)return;
   const place=row.items.indexOf(item);
   if(place<0)return;
@@ -416,10 +416,11 @@ function openDetails(r,id){
   const announcements=list=>list.map(p=>'<article class="announcement '+(p.kind==='notice'?'alert':'')+'"><div><b>'+esc(p.type)+' · '+esc(shortDate(p.date))+'</b>'+
     origin(p.url)+'</div>'+(p.note?'<p>'+esc(p.note)+'</p>':'')+'</article>').join('');
   const group=(label,list)=>list.length?title(label,list.length)+list.map(p=>product(p,false)).join(''):'';
+  const shared=r.menuAt?'<p class="meta">合摊商品和 '+esc(r.menuAt)+' 共用购物车，数量计在 '+esc(r.menuAt)+'。</p>':'';
   const local=r.venue?.mode?'':r.items.length?group('本届场贩',r.walkIn)+group('仅限预约',r.reserved):'<p class="meta">暂未核到逐件会场价。'+(r.images.some(i=>i.kind==='menu')?'可点开品书查看。':'')+'</p>';
   const web=r.web.length?title('网店商品',r.web.length)+'<p class="meta">以下商品仅网售或尚未确认会场供应。</p>'+r.web.map(p=>product(p,true)).join(''):'';
   const corrections=priceUpdates.length?'<section class="price-updates" aria-label="会场价格更正">'+announcements(priceUpdates)+'</section>':'';
-  panel.innerHTML=corrections+stageBlock+'<section class="list">'+venue+warn+announcements(remaining.filter(before))+(!r.images.length&&!posts.length&&!r.venue?'<p class="meta">'+(r.adult?'本摊只收录文字和来源。':'暂未核到可展示的本届图片。')+'</p>':'')+local+albumExtras(r)+announcements(remaining.filter(p=>!before(p)))+web+'</section>';
+  panel.innerHTML=corrections+stageBlock+'<section class="list">'+venue+warn+announcements(remaining.filter(before))+(!r.images.length&&!posts.length&&!r.venue?'<p class="meta">'+(r.adult?'本摊只收录文字和来源。':'暂未核到可展示的本届图片。')+'</p>':'')+shared+local+albumExtras(r)+announcements(remaining.filter(p=>!before(p)))+web+'</section>';
   if(r.images.length)stage(id||matchVariant(r)?.id||first?.pictures[0]?.id||r.images[0].id);
   albumCartStatus('');drawCart();
   if(!detail.open)detail.showModal();
@@ -456,7 +457,7 @@ async function start(){
   if(packed){
     data=JSON.parse(packed.textContent);
   }else{
-    const resp=await fetch('./data/sale-index.json?v=1228art56');
+    const resp=await fetch('./data/sale-index.json?v=1228art57');
     if(!resp.ok)throw Error('Unable to load album');
     const index=await resp.json();
     data=index.entries;
@@ -474,6 +475,16 @@ async function start(){
   const latest=data.reduce((date,r)=>r.date>date?r.date:date,'');
   el('info').textContent=(packed?'离线 · ':'')+'公告至 '+shortDate(latest)+' · 点摊位看价格';
   for(const h of '东1馆 东2馆 东3馆 东7馆 西1馆 西2馆 西3馆 西4馆 南1馆 南2馆 南3馆 南4馆'.split(' '))el('hall').add(new Option(h,h));
+  // Mirror verified joint menus only for display. Do not create new cart slots.
+  for(const r of data){
+    if(!r.menuAt)continue;
+    const owner=data.find(x=>x.code===r.menuAt);
+    if(!owner?.items.length||r.items.length||r.venue?.mode||owner.venue?.mode){
+      delete r.menuAt;
+      continue;
+    }
+    r.items=owner.items.map(p=>({...p,pictures:p.pictures.filter(pic=>r.images.some(img=>img.id===pic.id))}));
+  }
   data.forEach(classify);
   el('q').oninput=el('hall').onchange=change;
   el('more').onclick=more;

@@ -8,7 +8,7 @@ import {heatLabel} from './heat.js';
 import {quantity,totals,validYen} from './itinerary.js';
 import {mountGallery} from './gallery.js';
 import {$,html,icon,pressed} from './ui.js';
-import {guide,byKey,byHall,ready,fmt,user,persist,plannedItems,ipName,genreName,accent,price,profileURL,cosZones} from './guide.js';
+import {guide,byKey,byLabel,byHall,ready,fmt,user,persist,plannedItems,ipName,genreName,accent,price,profileURL,cosZones} from './guide.js';
 import {workPanel} from './book-search.js';
 import {heart,meter,fromBatch} from './discover.js';
 import {canOrder,onlineLinks,orderableProducts,shops,storeReference} from './online.js';
@@ -64,8 +64,18 @@ function counter(r,i,title){
 function selectButton(r,o){
   return selectable(r,o)?counter(r,o.index,o.title):'';
 }
+// Joint items use the selling half's keys. Custom notes and manual items stay local.
+const menuOwner=r=>r?.menuAt?byLabel.get(r.menuAt)||r:r;
+function menuTotal(r){
+  const items=plannedItems(r),owner=menuOwner(r);
+  if(owner!==r){
+    const listed=Object.entries(user.items[owner.key]||{}).filter(([index])=>!customKey(index));
+    items.push(...plannedItems(owner,Object.fromEntries(listed)));
+  }
+  return totals(items);
+}
 function cartLabel(r){
-  const t=totals(plannedItems(r));
+  const t=menuTotal(r);
   const subtotal=t.n===t.unknown?'待核价':('¥'+fmt(t.total)+(t.unknown?' + ?':'')+(t.estimated?' 含自估':''));
   return icon('box')+'购物车'+(t.n?'<b>'+t.n+' 件 · '+subtotal+'</b>':'')+icon('arrow');
 }
@@ -75,7 +85,7 @@ function customRows(r){
     counter(r,i,o.title)+'</div>').join('');
 }
 function cartHead(r){
-  return '<button type="button" class="cart-link" data-bag="shop" data-shop-key="'+html(r.key)+'" aria-label="查看购物车">'+cartLabel(r)+'</button>';
+  return '<button type="button" class="cart-link" data-bag="shop" data-shop-key="'+html(menuOwner(r).key)+'" aria-label="查看购物车">'+cartLabel(r)+'</button>';
 }
 function addFromSheet(r,listed){
   if(!r.hasMarket||r.extra.xNews?.absent||['display','pickup'].includes(r.venueCheck?.mode))return '';
@@ -90,14 +100,14 @@ function refreshCart(r){
   if(manual)manual.innerHTML=customRows(r);
   for(const el of document.querySelectorAll('.cart-counter[data-cart-index]')){
     const i=el.dataset.cartIndex,was=el.contains(document.activeElement),plus=was&&document.activeElement.hasAttribute('data-cart-plus');
-    const next=countButtons(r,i,el.dataset.cartTitle);
+    const next=countButtons(customKey(i)?r:menuOwner(r),i,el.dataset.cartTitle);
     if(el.innerHTML!==next)el.innerHTML=next;
     if(was)(el.querySelector(plus?'[data-cart-plus]:enabled':'[data-pick]')||el.querySelector('button'))?.focus({preventScroll:true});
   }
   for(const button of box.querySelectorAll('.cart-link'))button.innerHTML=cartLabel(r);
 }
 function reportCart(r,title,delta){
-  const t=totals(plannedItems(r)),info=$('stall-info').querySelector('[data-cart-status]');
+  const t=menuTotal(active||r),info=$('stall-info').querySelector('[data-cart-status]');
   if(info)info.textContent=(delta>0?'已加购 ':delta<0?'已减少 ':'已移除 ')+title+'。本摊 '+t.n+' 件。';
 }
 function adjustCart(r,i,step,estimate){
@@ -126,10 +136,10 @@ document.addEventListener('submit',e=>{
   const data=new FormData(form),title=String(data.get('title')||'').trim(),raw=data.get('estimate');
   if(!title){form.elements.title.focus();return}
   if(raw!==''&&!validYen(Number(raw)))return;
-  const products=productList(active);
+  const owner=menuOwner(active),products=productList(owner);
   const named=o=>o.title===title||o.venueNo&&'No.'+o.venueNo+' · '+o.title===title;
-  const found=products.find(o=>selectable(active,o)&&named(o))||
-    products.find(o=>selectable(active,o)&&o.previousTitle===title);
+  const found=products.find(o=>selectable(owner,o)&&named(o))||
+    products.find(o=>selectable(owner,o)&&o.previousTitle===title);
   const warning=form.parentNode.querySelector('[data-entry-error]');
   warning.hidden=true;
   if(!found&&products.some(o=>(named(o)||o.previousTitle===title)&&
@@ -140,7 +150,7 @@ document.addEventListener('submit',e=>{
     return;
   }
   if(found){
-    adjustCart(active,String(found.index),1,raw===''?undefined:Number(raw));
+    adjustCart(owner,String(found.index),1,raw===''?undefined:Number(raw));
   }else{
     const items=user.items[active.key]??={};
     const same=Object.keys(items).find(k=>customKey(k)&&items[k].title===title&&items[k].estimate===(raw===''?undefined:Number(raw)));
@@ -311,11 +321,12 @@ function bindVenueFilter(box){
 }
 function sales(r,withGallery=false,afterSale=''){
   const list=productList(r),all=list.filter(o=>o.event==='C109');
-  const current=all.filter(o=>!storeReference(o));
+  const owner=menuOwner(r);
+  const current=owner===r?all.filter(o=>!storeReference(o)):productList(owner).filter(o=>selectable(owner,o));
   const walkIn=current.filter(o=>!o.reservationOnly),reserved=current.filter(o=>o.reservationOnly);
   // Display the exhibitor's printed numbers without moving saved item IDs.
   if(walkIn.some(o=>o.venueNo))walkIn.sort((a,b)=>(a.venueNo??Infinity)-(b.venueNo??Infinity));
-  const rows=items=>items.length?'<div class="item-list">'+items.map(o=>itemRow(r,o)).join('')+'</div>':'';
+  const rows=items=>items.length?'<div class="item-list">'+items.map(o=>itemRow(owner,o)).join('')+'</div>':'';
   const onlineOnly=webOffers([...all.filter(storeReference),...r.shopOnly]);
   const nOnline=current.filter(canOrder).length;
   const pages=[publicSheet(r),...r.salesMedia].filter(Boolean);
@@ -349,6 +360,7 @@ function sales(r,withGallery=false,afterSale=''){
     (gallery?'<div class="photos">'+gallery+'</div>':'')+
     (nOnline?'<div class="sales-toolbar"><small>库存和价格以网店为准</small>'+(nOnline<current.length?onlineToggle(nOnline):'')+'</div>':'')+
     (current.length>30?'<label class="venue-filter"><input type="search" data-venue-filter aria-label="在本摊商品中查找" placeholder="本摊内搜商品、作品或价格"><output data-venue-total aria-live="polite"></output></label>':'')+
+    (owner!==r?note('合摊商品和 '+owner.label+' 共用购物车，数量计在 '+owner.label+'。'):'')+
     rows(walkIn)+(reserved.length?'<h4>仅限预约 · 请先核对预订</h4>'+rows(reserved):'')+
     (canBuy?addFromSheet(r,current.length):'')+
     salesPost(r,r.salesPosts.filter(p=>!saleAlert(p)))+(!r.venueCheck?venueNote(r):'')+
@@ -427,8 +439,8 @@ function zoomCard(title,body){
   $('zoom-body').scrollTop=0;
 }
 function fullImage(src,title){return media(src)?'<button data-enlarge title="点按放大或缩小" class="large-media">'+thumbnail(src,title,null,true)+'</button>':''}
-function productMedia(o){
-  const choices=itemPictures(active,o);
+function productMedia(o,r){
+  const choices=itemPictures(r,o);
   if(!choices.length)return '';
   if(choices.length===1)return fullImage(choices[0][1],o.title)+
     '<small class="media-caption">'+html(choices[0][0])+' · 点图可放大</small>';
@@ -438,15 +450,15 @@ function productMedia(o){
     fullImage(src,o.title+' · '+label)+'</div>').join('');
   return '<div class="product-media"><div class="media-caption" role="group" aria-label="图片来源">'+tabs+'</div>'+panels+'</div>';
 }
-function openProduct(index){
-  const o=productList(active).find(p=>p.index===index);if(!o)return;
+function openProduct(index,r){
+  const o=productList(r).find(p=>p.index===index);if(!o)return;
   const links=onlineLinks(o,true),outlets=shops(o);
   const date=outlets[0]?.asOf;
-  zoomCard(o.title,productMedia(o)+
+  zoomCard(o.title,productMedia(o,r)+
     '<div class="detail-text"><b>'+html(o.event)+' · '+labelFor(o)+' · '+venuePrice(o)+'</b>'+
     (links?'<div class="shop-links">'+links+'</div><small class="sale-status">'+(date?html(date)+' 核对。':'')+'库存、运费和最终售价以网店为准。</small>':Number.isFinite(o.shopPrice)?'<p>网购参考价 ¥'+fmt(o.shopPrice)+'</p>':'')+
     (o.imageSource?link(o.imageSource,'图片出处'):'')+(o.venueSource?link(o.venueSource,o.venueNo?'官方品书 PDF':'分日品书'):'')+(o.detail?'<p>'+html(o.detail)+'</p>':'')+(o.proposedPrice?'<p>预定价暂不计入会场合计，可以在购买清单里填写自估单价。</p>':'')+
-    (outlets.some(s=>s.url===o.url)?'':link(o.url||active.url,'查看原始来源'))+selectButton(active,o)+'</div>');
+    (outlets.some(s=>s.url===o.url)?'':link(o.url||r.url,'查看原始来源'))+selectButton(r,o)+'</div>');
 }
 document.addEventListener('error',e=>{
   if(e.target instanceof HTMLImageElement && e.target.closest('.photo-button,.large-media,.guest,.item-main,.result-row,.x-brand,.sheet-picture,.x-thumb')){
@@ -491,10 +503,11 @@ document.addEventListener('click',e=>{
     else if(d.xFace)zoomCard(d.title,'<div class="x-preview">'+fullImage(d.picture,d.title)+portraitCheck(d.xFace)+link(d.ref,'打开 X 主页 @'+d.xFace)+'</div>');
     else{
       const src=active&&salePictures(active).find(p=>p.image===d.picture&&p.kind!=='store');
-      const available=src?productList(active).filter(o=>selectable(active,o)):[];
+      const owner=menuOwner(active);
+      const available=src?productList(owner).filter(o=>selectable(owner,o)):[];
       const direct=available.filter(o=>o.image===d.picture||o.url===src.url||o.venueSource===src.url);
       const list=direct.length?direct:src?.kind==='menu'&&active.salesMedia.filter(m=>m.kind==='menu').length===1?available:[];
-      const entries=list.length?'<div class="zoom-cart">'+list.map(o=>'<div><span><b>'+html(o.title)+'</b><small>'+html(venuePrice(o))+'</small></span>'+selectButton(active,o)+'</div>').join('')+'</div>':'';
+      const entries=list.length?'<div class="zoom-cart">'+list.map(o=>'<div><span><b>'+html(o.title)+'</b><small>'+html(venuePrice(o))+'</small></span>'+selectButton(owner,o)+'</div>').join('')+'</div>':'';
       zoomCard(d.title,fullImage(d.picture,d.title)+entries+link(d.ref,'查看原文'));
     }
   }
@@ -512,10 +525,11 @@ document.addEventListener('click',e=>{
     pressed(b,list.classList.toggle('only-online'));list.scrollTop=0;
   }
   if('backHall'in d){clearRecord();$('selected-booth').hidden=true;$('room-info').scrollTop=0;return}
-  if('product'in d)openProduct(+d.product);
+  if('product'in d)openProduct(+d.product,b.closest('.venue-sales')?menuOwner(active):active);
   if('pick'in d||'cartPlus'in d){
     const i=d.cartPlus??d.pick;
-    adjustCart(active,i,'cartPlus'in d||!user.items[active.key]?.[i]?1:-1);
+    const owner=customKey(i)?active:menuOwner(active);
+    adjustCart(owner,i,'cartPlus'in d||!user.items[owner.key]?.[i]?1:-1);
   }
   if('copy'in d)navigator.clipboard.writeText(active.key).then(()=>b.textContent='已复制').catch(()=>window.getSelection()?.selectAllChildren(b));
   if('note'in d){user.notes[active.key]={text:$('stall-note').value};persist();b.textContent='已保存'}

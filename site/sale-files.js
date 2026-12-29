@@ -5422,6 +5422,7 @@ export const saleFiles = new Map([
   ["https://pbs.twimg.com/media/HanXLrMa4AAXgLd.jpg?name=large","d16e2e7857c54b15a2+"],
   ["https://pbs.twimg.com/media/HanXlJSacAA80iD.jpg?name=large","f4098ecc8a75ec8301+"],
   ["https://pbs.twimg.com/media/HanXp0qa8AAmsa5.jpg?name=large","081a8e7f56e6ad4c11+"],
+  ["https://pbs.twimg.com/media/HanYL1gbIAACVrb.jpg?name=large","ddac5491686a4fb286+"],
   ["https://pbs.twimg.com/media/HanYpEeb0AAI-i9.jpg?name=large","5a2e506b427d64a36d+"],
   ["https://pbs.twimg.com/media/HanZNq7a0AEzlXV.jpg?name=large","a84ae79f16a85fd915+"],
   ["https://pbs.twimg.com/media/HanZQg2aMAAMvgv.jpg?name=large","a8cb4981e8c77fe9f7+"],

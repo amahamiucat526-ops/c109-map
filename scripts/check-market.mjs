@@ -174,6 +174,15 @@ const guestAnnouncements=new Map([
   ['https://x.com/yokohama_aobuta/status/2137096663449669961',['C109-D3-W1-め28a','24025026']],
   ['https://x.com/down_158/status/2137367154790105426',['C109-D3-E1-コ10b','24035348']],
   ['https://x.com/down_158/status/2137498022909202665',['C109-D3-E1-コ10b','24035348']],
+  ['https://x.com/tajakamitori/status/2137976998710706350',['C109-D3-S2-i36a','24030080']],
+  ['https://x.com/akaiyoshiyuki/status/2137558945778806869',['C109-D3-S2-h36a','24015637']],
+  ['https://x.com/teacake_es/status/2127385492824154462',['C109-D3-W1-に16ab','24010526']],
+  ['https://x.com/kaYu_dokoro/status/2137914688893817191',['C109-D3-W1-へ09a','24024530']],
+  ['https://x.com/agehamew/status/2133850002938315098',['C109-D3-W1-み22ab','24002974']],
+  ['https://x.com/MFzcHWGhVA7Mp4w/status/2137501863323095359',['C109-D3-E3-ヤ26b','24027391']],
+  ['https://x.com/yurusolo/status/2134290102373495233',['C109-D3-E3-メ45ab','24017571']],
+  ['https://x.com/yurusolo/status/2136385942177165654',['C109-D3-E3-メ45ab','24017571']],
+  ['https://x.com/yurusolo/status/2137866999661535252',['C109-D3-E3-メ45ab','24017571']],
 ]);
 const seenGuests=new Set();
 let checked=0,onlyText=0,absent=0;

@@ -40,7 +40,7 @@ function purchase([index,item],r){
   const change=venueChange(r,index,item);
   if(withdrawn(r)||change)return '<div class="purchase"'+attr+'><div><b>'+label+' × '+n+'</b><small>'+html(change)+'保留记录 · 未计入预算</small>'+link+'</div><span></span><span></span><button class="drop-item" data-remove-item aria-label="移除商品 '+label+'">'+icon('close')+'</button></div>';
   const estimate=known?'':'<form class="set-estimate"'+attr+'>'+input('estimate','自估单价',cost,'选填')+'<button>保存</button></form>';
-  const unit=(matched&&current.priceWithdrawn&&!known?'原报价已撤回 · ':'')+
+  const unit=(index.startsWith('manual-')?'手填 · ':'')+(matched&&current.priceWithdrawn&&!known?'原报价已撤回 · ':'')+
     (matched&&current.sameAs?'与「'+html(current.sameAs)+'」同款，请核对数量 · ':'')+
     (known?cost===0?'免费配布':'会场单价 '+yen(cost):validYen(cost)?'自估单价 '+yen(cost):'待核价');
   return '<div class="purchase"'+attr+'><div><b>'+label+'</b><small>'+(matched&&current.reservationOnly?'仅限预约 · ':'')+unit+'</small>'+link+'</div>'+
@@ -49,7 +49,7 @@ function purchase([index,item],r){
 }
 export function purchases(){
   const rows=groups(),b=budget();
-  if(!rows.length)return '<div class="empty-guide">'+icon('box')+'<h3>还没选购商品</h3><p>打开摊位详情，在「本届贩卖」里点商品旁的 ＋。</p><button class="primary" data-bag="saved">查看收藏</button></div>';
+  if(!rows.length)return '<div class="empty-guide">'+icon('box')+'<h3>还没选购商品</h3><p>打开摊位详情，在「本届贩卖」里点加购，也可以按品书手填商品。</p><button class="primary" data-bag="saved">查看收藏</button></div>';
   const active=rows.filter(g=>g.planned.length).length,absent=rows.filter(g=>withdrawn(g.r)).length;
   return '<div class="bag-heading"><div><strong>'+active+' 个摊位 · '+b.n+' 件商品</strong><small>'+['已标价 '+yen(b.sum),b.pending>b.unknown?'自估 '+yen(b.estimated):'',pending(b),absent?'另有 '+absent+' 摊缺席':''].filter(Boolean).join(' · ')+'</small></div><button data-bag="budget">预算 '+yen(b.total)+icon('arrow')+'</button></div>'+
     rows.map(({r,items,amount})=>'<section class="buy-group" data-shop="'+html(r.key)+'"><div><button data-record="'+html(r.key)+'"><b>'+html(r.area.name)+' '+html(r.label)+'</b><span>'+html(r.name)+'</span>'+icon('arrow')+'</button><strong>'+(withdrawn(r)?'已公告缺席':groupLabel(amount))+'</strong></div>'+

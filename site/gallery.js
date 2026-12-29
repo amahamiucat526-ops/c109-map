@@ -5,12 +5,15 @@ import {salePictures,saleImage} from './sale-pictures.js';
 
 export function galleryFor(r){
   const photos=[];
-  if(r.myPicture)photos.push({image:r.myPicture,title:'我的摊图 · 本机保存',kind:'personal'});
+  const local=r.myPicture&&{image:r.myPicture,title:'我的摊图 · 本机保存',kind:'personal'};
+  const current=salePictures(r);
+  if(local&&!current.some(p=>p.kind!=='store'))photos.push(local);
   function add(image,title,url,kind='',sheet=null){
     if(!image||!/^(\.\/(samples|corp|cos|x-faces)\/|https:\/\/)/.test(image)||photos.some(p=>p.image===image))return;
     photos.push({image,title,url,kind,sheet});
   }
-  for(const p of salePictures(r))add(p.image,p.title,p.url,'current');
+  for(const p of current)add(p.image,p.title,p.url,'current');
+  if(local&&!photos.includes(local))photos.push(local);
   for(const p of r.salesMedia||[])add(p.image,p.title,p.url,'current');
   for(const p of r.cuts||[])add(p.image,p.title,p.url,p.kind);
   if(r.flagship)add(r.avatar,(r.flagship.kind==='logo'?'':r.flagship.kind==='character'?'角色 · ':'代表商品 · ')+r.flagship.title+'（参考）',r.flagship.url,'brand');

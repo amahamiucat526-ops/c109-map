@@ -294,8 +294,8 @@ async function importList(e){
         if(data.visited?.[key])user.visited[key]=true;
         const items=data.items?.[key];
         if(items)for(const [k,v] of Object.entries(items)){
-          if(!/^\d{1,6}$/.test(k)||typeof v?.title!=='string'||(v.price!=null&&!validYen(v.price)))continue;
-          (user.items[key]??={})[k]={title:v.title.slice(0,300),price:v.price??null,qty:quantity(v),
+          if(!/^(?:\d{1,6}|manual-[1-9]\d{0,5})$/.test(k)||typeof v?.title!=='string'||(v.price!=null&&!validYen(v.price)))continue;
+          (user.items[key]??={})[k]={title:v.title.slice(0,300),price:k.startsWith('manual-')?null:v.price??null,qty:quantity(v),
             ...(validYen(v.estimate)?{estimate:v.estimate}:{})};
         }
       }
@@ -419,6 +419,7 @@ export function initDiscover(openRecord,showPath){
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
     if(d.bag){
+      if(b.closest('#stall-info')&&dlg.open)dlg.close();
       openCatalog('plan',{bag:d.bag});
       if(d.shopKey)results.querySelector('[data-shop="'+CSS.escape(d.shopKey)+'"]')?.scrollIntoView({block:'start'});
       else filters.querySelector('[data-bag="'+d.bag+'"]')?.focus({preventScroll:true});

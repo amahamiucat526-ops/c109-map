@@ -523,5 +523,10 @@
     "file": "images-105-artists.zip",
     "sha256": "741d8560c82d4919be1b3c113629c31cb3d44c05e2e349e3525946ad9c37a79d",
     "count": 82
+  },
+  {
+    "file": "images-106-artists.zip",
+    "sha256": "6fcd23a534bb0de371cb756c7f0be9440903c07b82cbd35f362b00a4dd451c7e",
+    "count": 48
   }
 ]

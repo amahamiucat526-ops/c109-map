@@ -128,7 +128,10 @@ delete user.saved[splitDays.key];
 delete user.items[splitDays.key];
 assert.deepEqual(budget(),unchanged);
 assert(listings.get('そ19ab').items.some(o=>o.price===1500&&o.source==='https://www.lunaticjoker.net/c109/'));
-assert(listings.get('て14a').items.some(o=>o.proposed===500&&o.price===null));
+assert(listings.get('t32a').items.some(o=>o.proposed===500&&o.price===null));
+// The new price sheet replaces an earlier tentative price.
+assert(listings.get('て14a').items.some(o=>o.name.includes('雨宿りする話')&&o.price===500&&o.proposed==null&&o.source==='https://x.com/fukorasiiyo/status/2137870594825937269'));
+assert(listings.get('b29b').items.some(o=>o.name==='どん兵衛味くらべ'&&o.price===400&&o.source==='https://x.com/suouyana/status/2138226614697943154'));
 const sweets=listings.get('a14ab').items.find(o=>o.name.includes('Vol.4 関西編'));
 assert.equal(sweets.price,500);
 assert.notEqual(sweets.pictures[0].id,listings.get('a14ab').items.find(o=>o.name.includes('花海佑芽からの挑戦状')).pictures[0].id);

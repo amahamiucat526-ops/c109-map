@@ -14,7 +14,7 @@ import {$,icon,html,pressed} from './ui.js';
 import {halls,objectId} from './atlas.js';
 import {records,byKey,ready,originCounts,user,guide,ipName,genreName,descriptor,accent,fmt,fold,selected,rankOrder,persist,toggleSaved,routePrefs,setRoutePrefs} from './guide.js';
 import {renderTrip,setupRouteEditor} from './route-editor.js';
-import {emptyFavorites,favorites,purchases,fundsView,setupShopping,readFunds} from './shopping.js';
+import {emptyFavorites,favorites,purchases,fundsView,setupShopping,readFunds,editPriority} from './shopping.js';
 import {quantity,validYen,orderedStops} from './itinerary.js';
 import {openings} from './routes.js';
 
@@ -291,6 +291,8 @@ async function importList(e){
       if(!byKey.has(key))continue;
       if(data.saved[key]){
         user.saved[key]=data.saved[key]===2?2:1;
+        if([1,2,3].includes(data.importance?.[key]))user.importance[key]=data.importance[key];
+        else if(data.importance)delete user.importance[key];
         if(data.visited?.[key])user.visited[key]=true;
         const items=data.items?.[key];
         if(items)for(const [k,v] of Object.entries(items)){
@@ -489,6 +491,15 @@ export function initDiscover(openRecord,showPath){
     if('resumeBrowse' in d){openCatalog(origin||'tags');shown=lastShown;render();results.scrollTop=lastScroll}
     if(d.hallFilter)openCatalog('tags',{browseHall:d.hallFilter});
     if('openFilters'in d)openCatalog('tags',{browseHall:''});
+    if(b.closest('.favorite-entry')&&(d.favLevel||'favMust'in d)){
+      const key=b.closest('[data-rank-key]').dataset.rankKey,top=results.scrollTop;
+      const target=d.favLevel?'[data-fav-level="'+d.favLevel+'"]':'[data-fav-must]';
+      if(editPriority(b)){
+        results.scrollTop=top;
+        results.querySelector('[data-rank-key="'+CSS.escape(key)+'"] '+target)?.focus({preventScroll:true});
+      }
+      return;
+    }
     if(d.favorite)toggleSaved(d.favorite);
     if(d.section)openCatalog(d.section);
     if(d.filterTag||d.filterTheme||d.filterIp){

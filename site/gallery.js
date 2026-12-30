@@ -50,12 +50,22 @@ function seatCard(r){
     '<circle cx="224" cy="74" r="5" fill="#ffb329" stroke="white" stroke-width="2"/></svg>'+
     '<div><small>'+html(r.area.code)+' / 摊位位置</small><strong>'+html(r.label)+'</strong></div><span>暂无公开摊图或商品图</span></div>';
 }
-export function mountGallery(host,r){
+export function mountGallery(host,r,onPhoto){
   // The X portrait already has a dedicated zoom control beside the author.
-  const photos=galleryFor(r).filter(p=>p.kind!=='profile'||p.image!==r.audience?.avatar);
+  const inSale=!!host.closest('.venue-sales');
+  const today=new Set(salePictures(r).filter(p=>p.kind!=='store').map(p=>saleImage(p.image)));
+  for(const u of r.menus||[])today.add(saleImage(u));
+  const seen=new Set();
+  const photos=galleryFor(r).filter(p=>inSale?today.has(saleImage(p.image)):
+    p.kind!=='profile'||p.image!==r.audience?.avatar).filter(p=>{
+    const id=saleImage(p.image);
+    if(seen.has(id))return false;
+    seen.add(id);return true;
+  });
   function draw(index){
-    if(!photos.length){host.ontouchstart=host.ontouchend=null;host.innerHTML=seatCard(r);return}
+    if(!photos.length){onPhoto?.(null);host.ontouchstart=host.ontouchend=null;host.innerHTML=inSale?'<p class="no-sale-photo">图片暂时无法载入，请查看下方价目表。</p>':host.hasAttribute('data-reference')?'':seatCard(r);return}
     const p=photos[index];
+    onPhoto?.(p.image);
     const set=p.sheet?.items.find(o=>o.kind==='set'&&Number.isFinite(o.price));
     const stamp=set?'<b class="price-stamp">'+p.sheet.event+' · 套装 ¥'+set.price.toLocaleString('zh-CN')+'</b>':'';
     const url=/^https:\/\//.test(p.url)?p.url:'';

@@ -215,7 +215,11 @@ function cluster(ctx,img,rect,entries,routes,mono){
   return true;
 }
 
-export async function drawHallMap(ctx,rect,entries,{mono=false}={}){
+export function legID(a,b){
+  if(!a||!b||a.done||b.done||a.n+1!==b.n||a.r.hall!==b.r.hall)return '';
+  return a.r.key+'|'+b.r.key;
+}
+export async function drawHallMap(ctx,rect,entries,{mono=false,hiddenLines=[]}={}){
   if(!entries.length)return;
   const {x,y,w,h}=rect,plan=LAYOUTS[entries[0].r.hall];
   const img=await baseImage(plan);
@@ -225,7 +229,8 @@ export async function drawHallMap(ctx,rect,entries,{mono=false}={}){
   const routes=[];
   for(let i=1;i<entries.length;i++){
     const a=entries[i-1],b=entries[i];
-    if(a.done||b.done||a.n+1!==b.n)continue;
+    const id=legID(a,b);
+    if(!id||hiddenLines.includes(id))continue;
     const path=aislePath(a.r,b.r);
     if(path.length>1)routes.push(path);
   }

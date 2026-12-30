@@ -1,6 +1,6 @@
 import {passage,stops} from './passages.js';
 import {openings} from './routes.js';
-import {drawHallMap} from './print-map.js';
+import {drawHallMap,legID} from './print-map.js';
 import {quantity,validYen,totals as itemTotals} from './itinerary.js';
 
 const W=595.28,H=841.89,L=36,R=W-L,bodyTop=136;
@@ -12,7 +12,7 @@ const names=new Map(stops.map(s=>[s.id,s.name]));
 export const startText=id=>openings.get(id)?.name||names.get(id)||'馆内起点';
 const method={balanced:'兼顾距离和热度',popular:'热门优先',walk:'少走路优先',heat:'按热度降序',manual:'手动排序'};
 const label=e=>e.r.area.name+'  '+e.r.label;
-const mark=e=>e.done?'已去':e.must?'必去':'';
+const mark=e=>(['','低','中','高'][e.level]||'中')+(e.must?'·必去':e.done?'·已去':'');
 const num=e=>pad(e.n);
 const yen=v=>v==null?'待核价':'¥'+fmt(v);
 const clean=s=>String(s||'').replace(/[\t\r\n ]+/g,' ').trim();
@@ -25,7 +25,7 @@ function itemTitle(v){
 function pageCode(section,i,opts){
   // The same hall map may be printed alone or as part of the full trip.
   const hall=['BUY','PLAN','LIST'].includes(section)?opts.hall?.toUpperCase():'';
-  return [section,hall,({must:'M',todo:'T'})[opts.scope],pad(i)].filter(Boolean).join('-');
+  return [section,hall,({must:'M',todo:'T',high:'H'})[opts.scope],pad(i)].filter(Boolean).join('-');
 }
 
 // Use the same route graph and floor transitions as the on-screen plan.
@@ -117,7 +117,7 @@ function listPages(entries,opts,prefs,measure,shop){
         (entries.length-done)+' 个待逛   ·   '+done+' 个已去',opts);
     result.push(p);
     const headings=shop?[[L,'已购'],[65,'序号'],[102,'场馆 / 摊号'],[205,'商品 × 数量 / 摊主'],[430,'小计'],[510,'实付']]:
-      [[L,'到访'],[65,'序号'],[102,'场馆 / 摊号'],[205,opts.author?'社团或企业 / 作者':'社团或企业'],[462,opts.heat?'热度':''],[517,'标记']];
+      [[L,'到访'],[65,'序号'],[102,'场馆 / 摊号'],[205,opts.author?'社团或企业 / 作者':'社团或企业'],[462,opts.heat?'热度':''],[509,'重要 / 必去']];
     for(const [x,t] of headings)p.text(t,x,121,9.5,p.dim,true);
     p.line(L,bodyTop-3,R,bodyTop-3,p.ink,.8);
     y=bodyTop;first=true;
@@ -130,7 +130,7 @@ function listPages(entries,opts,prefs,measure,shop){
       const wide=shop?218:opts.heat?247:302;
       const name=clean(r.name)||r.label;
       const title=shop?itemTitle(item):name;
-      const sub=shop?name:(opts.author&&r.author&&r.author!==name?clean(r.author):'');
+      const sub=shop?'['+mark(e)+'] '+name:(opts.author&&r.author&&r.author!==name?clean(r.author):'');
       const parts=[...wrap(measure,title,wide,11,true).map(s=>[s,11,true]),
         ...(sub?wrap(measure,sub,wide,9.4).map(s=>[s,9.4,false]):[])];
       const notes=!shop&&opts.notes&&e.note?wrap(measure,'笔记  '+e.note,R-103,10):[];
@@ -153,7 +153,7 @@ function listPages(entries,opts,prefs,measure,shop){
         p.line(504,base+7,R,base+7,p.dim);
       }else{
         if(opts.heat)p.text(r.score??'—',462,base,10.5,p.dim);
-        p.text(mark(e),517,base,10,e.done?p.dim:p.accent,true);
+        p.text(mark(e),509,base,9.5,e.done?p.dim:p.accent,true,'left',50);
       }
       let cursor=base;
       for(const [s,size,bold] of parts){
@@ -204,7 +204,17 @@ function mapPages(entries,opts){
       const p=page(code,a.name+'路线图',lead,part.length+' 个摊位',a.floor+'F   /   '+(first.r.enterprise?'企业展位':'社团摊位'),opts);
       const y=124;
       p.text('●  待逛      ■  必去      ○  已去',L,y,10,p.ink,true);
-      p.text('虚线连接本页连续站点，按全程编号前进',R,y,9.5,p.dim,false,'right');
+      p.legs=[];
+      for(let i=1;i<part.length;i++){
+        const u=part[i-1],v=part[i],id=legID(u,v);
+        if(!id)continue;
+        const label=a.code+' · '+num(u)+' '+u.r.label+' → '+num(v)+' '+v.r.label;
+        p.legs.push({id,label,hidden:opts.lines===false||!!opts.hiddenLinks?.has(id)});
+      }
+      p.hiddenLines=p.legs.filter(l=>l.hidden).map(l=>l.id);
+      const shown=p.legs.length-p.hiddenLines.length;
+      const hint=shown?(p.hiddenLines.length?'仅显示所选连线，按全程编号前进':'虚线连接本页连续站点，按全程编号前进'):'按全程编号前进';
+      p.text(hint,R,y,9.5,p.dim,false,'right');
       const space=Math.max(3,Math.ceil(part.length/2))*22;
       const top=opts.write?716:772;
       // One base map serves multiple visits. Each return keeps its real stop
@@ -222,9 +232,9 @@ function mapPages(entries,opts){
         const x=L+(i%2)*265,y=top-space+10+Math.floor(i/2)*22;
         p.check(x+2,y,e.done,10.5);
         p.text(num(e),x+20,y,10.5,p.accent,true);
-        p.text(e.r.label,x+55,y,10.5,p.ink,true,'left',59);
-        p.text(clean(e.r.name),x+118,y,9.5,p.ink,false,'left',111);
-        p.text(mark(e),x+233,y,9,p.accent,true);
+        p.text(e.r.label,x+55,y,10.5,p.ink,true,'left',54);
+        p.text(clean(e.r.name),x+112,y,9.5,p.ink,false,'left',99);
+        p.text(mark(e),x+257,y,9,p.accent,true,'right',43);
         p.line(x,y+10,x+257,y+10);
       });
       if(opts.write){
@@ -244,7 +254,7 @@ export function makePages(entries,opts,prefs){
   if(opts.buy&&!(opts.list&&opts.merge)&&entries.some(e=>e.items.length))pages.push(...listPages(entries,opts,prefs,measure,true));
   for(const p of pages){
     p.mono=opts.mono;
-    p.hash=fingerprint([2,p.mono,p.ops,p.checks,p.map,p.entries?.map(e=>[e.r.key,e.n,e.done,e.must])]);
+    p.hash=fingerprint([2,p.mono,p.ops,p.checks,p.map,p.hiddenLines,p.entries?.map(e=>[e.r.key,e.n,e.done,e.must,e.level])]);
   }
   return pages;
 }
@@ -275,7 +285,7 @@ export async function paintPage(canvas,p,stamp,preview=false){
   for(const op of p.ops)draw(...op);
   draw('text',stamp+'  JST',R,800,8.5,p.dim,false,'right',145);
   if(p.entries){
-    ctx.save();await drawHallMap(ctx,p.map,p.entries,{mono:p.mono});ctx.restore();
+    ctx.save();await drawHallMap(ctx,p.map,p.entries,{mono:p.mono,hiddenLines:p.hiddenLines});ctx.restore();
   }
   // PDF checkboxes have their own appearance streams. Draw them here only in preview.
   if(preview)for(const {x,y,size,checked} of p.checks){

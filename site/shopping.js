@@ -17,12 +17,35 @@ function groups(){
     return {r,items,planned,amount:totals(planned)};
   }).filter(g=>g.items.length);
 }
+// The route's must-visit flag is independent of the user's three-level rating.
+// Entries saved before ratings were added start at medium priority.
+export const importanceFor=id=>[1,2,3].includes(user.importance?.[id])?user.importance[id]:2;
+export function priorityTools(r){
+  const level=importanceFor(r.key),must=user.saved[r.key]===2;
+  const who=html(r.label),key=html(r.key);
+  return '<div class="fav-priority" data-rank-key="'+key+'" role="group" aria-label="'+who+' 重要程度与必去">'+
+    '<span>重要程度</span><div class="fav-levels">'+
+    ['低','中','高'].map((title,i)=>'<button type="button" data-fav-level="'+(i+1)+'" aria-label="'+who+' 重要程度 '+title+'" aria-pressed="'+(level===i+1)+'">'+title+'</button>').join('')+
+    '</div><button type="button" class="fav-must" data-fav-must aria-label="'+who+' 必去" aria-pressed="'+must+'">'+(must?'★':'☆')+' 必去</button></div>';
+}
+export function editPriority(button){
+  const key=button.closest('[data-rank-key]')?.dataset.rankKey;
+  if(!key||!Object.hasOwn(user.saved,key))return false;
+  if(button.hasAttribute('data-fav-must'))user.saved[key]=user.saved[key]===2?1:2;
+  else{
+    const level=Number(button.dataset.favLevel);
+    if(![1,2,3].includes(level))return false;
+    user.importance[key]=level;
+  }
+  persist();return true;
+}
+
 export function favorites(list,row){
   if(!list.length)return emptyFavorites();
-  return '<div class="bag-heading"><div><strong>收藏的摊位 · '+list.length+'</strong><small>按收藏顺序显示，包含已去摊位</small></div><button data-section="tags">'+icon('plus')+'找摊位</button></div>'+
+  return '<div class="bag-heading"><div><strong>收藏的摊位 · '+list.length+'</strong><small>可分别标记重要程度和必去，下载时同步</small></div><button data-section="tags">'+icon('plus')+'找摊位</button></div>'+
     list.map(r=>{
       const flags=[user.saved[r.key]===2?'★ 必去':'',user.visited[r.key]?'已去':'',r.author].filter(Boolean);
-      return row(r,0,'favorite','',flags.join(' · '));
+      return '<div class="favorite-entry">'+row(r,0,'favorite','',flags.join(' · '))+priorityTools(r)+'</div>';
     }).join('');
 }
 export const emptyFavorites=()=>'<div class="empty-guide">'+icon('heart')+'<h3>先收藏想逛的摊位</h3><p>点摊位旁的爱心，就能加入收藏和路线。</p><button class="primary" data-section="tags">按商品找摊位</button></div>';

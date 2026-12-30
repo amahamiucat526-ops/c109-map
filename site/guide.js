@@ -33,6 +33,10 @@ function fromStorage(sync=false){
 }
 export const user=fromStorage();
 user.visited??={};
+function ratings(data){
+  return data&&typeof data==='object'&&!Array.isArray(data)?data:{};
+}
+user.importance=ratings(user.importance);
 if(!Array.isArray(user.order))user.order=[];
 const prefsKey='C109.D3.route';
 const validStart=id=>openings.has(id)||id==='entrance'||id==='rooftop'||halls.some(a=>a.id===id);
@@ -129,6 +133,7 @@ if(typeof window!=='undefined'){
     const incoming=fromStorage(true);
     if(!incoming)return;
     incoming.visited??={};
+    incoming.importance=ratings(incoming.importance);
     if(!Array.isArray(incoming.order))incoming.order=[];
     if(JSON.stringify(user)===JSON.stringify(incoming))return;
     Object.assign(user,incoming);
@@ -142,7 +147,7 @@ if(typeof window!=='undefined'){
 }
 export function toggleSaved(id){
   if(!byKey.has(id))return;
-  if(user.saved[id]){delete user.saved[id];delete user.items[id];delete user.visited[id]}
+  if(user.saved[id]){delete user.saved[id];delete user.items[id];delete user.visited[id];delete user.importance[id]}
   else user.saved[id]=1;
   persist();
 }
@@ -160,7 +165,7 @@ export const popularityText=r=>r.score==null?'暂无可比数据':r.score+' / '+
 export const fold=v=>clean(v).toLowerCase();
 export const lookupName=(r,q)=>r.search.includes(q)||(user.notes[r.key]?.text&&fold(user.notes[r.key].text).includes(q));
 export const descriptor=r=>r.ips?.length?r.ips.map(ipName).join(' / '):genreName(r);
-const versions={corp:'1228art60',extra:'1228art60','photo-zone':'1228art60','menu-facts':'1228art60',subjects:'1222g',owners:'1222g'};
+const versions={corp:'1228art61',extra:'1228art61','photo-zone':'1228art61','menu-facts':'1228art61',subjects:'1222g',owners:'1222g'};
 const read=async fn=>{const res=await fetch('./data/'+fn+'.json'+(versions[fn]?'?v='+versions[fn]:''));if(!res.ok)throw Error(fn);return res.json()};
 // The live feed can supply a new thumbnail URL for the same Pixiv work.
 const hiddenWorks=new Set(['148333958','139215084','148339741','148315518','148452536','139215628','148370574','148332057','148168677']);

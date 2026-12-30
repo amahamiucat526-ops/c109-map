@@ -135,3 +135,83 @@
  #stall-info:has(.sale-hero) .seat-info small{display:none}
  #stall-info:has(.sale-hero) .venue-heading .cart-link{padding:6px 8px}
 }
+
+/* Day-three price lists are actionable in the hall panel, including when
+   a circle has prices but no suitable public preview. */
+#stall-info .venue-sales{margin-top:8px;padding-top:9px}
+.venue-sales .venue-heading{display:flex;align-items:center;justify-content:space-between}
+.venue-sales .venue-heading h4{font-size:15px;letter-spacing:0}
+.venue-sales .venue-heading h4 small{font-weight:500;color:#55677f}
+.venue-sales .venue-heading button{flex-shrink:0}
+.venue-sales .sale-brief{font-size:12px;line-height:1.55;margin:5px 0 9px;color:#536881}
+.venue-sales .sale-brief:empty{display:none}
+.venue-sales .price-band{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-radius:11px 11px 0 0;padding:9px 12px;color:#fff;background:#173a75}
+.venue-sales .price-band b{font-size:14px;font-weight:700}
+.venue-sales .price-band small{font-size:11px;letter-spacing:.025em;color:#e0f4ff;font-weight:500}
+.venue-sales .price-band + .item-list{border:1px solid #dce5f1;border-top:none;border-radius:0 0 11px 11px;padding:0 10px;margin-top:0}
+.venue-sales .item-list{max-height:none;overflow:visible}
+.venue-sales .item-list .item{min-width:0;gap:5px 8px;padding:10px 0}
+.venue-sales .item-list .item-main{flex:1 1 152px;overflow-wrap:anywhere;line-height:1.45}
+.venue-sales .item-list .item-main b{line-height:1.5}
+.venue-sales .venue-unit{display:block;font-weight:750;color:#075baa;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+.venue-sales .venue-unit.pending{font-size:12px;font-weight:550;color:#80571b}
+.venue-sales .item-main .venue-conditions{white-space:normal;line-height:1.45}
+.venue-sales .item-list .cart-counter{flex:0 0 auto}
+.venue-sales .cart-counter button[data-pick][aria-pressed=false]{min-height:39px;padding:6px 10px}
+.venue-sales .cart-counter button{touch-action:manipulation}
+.venue-sales .sale-hero+.all-sale-photos{margin:0 0 8px}
+.venue-sales .all-sale-photos{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(84px,100%),1fr));overflow:visible}
+.venue-sales .all-sale-photos .photo-button{width:100%;height:auto;min-width:0}
+.venue-sales .all-sale-photos .photo-button img{height:110px;width:100%;object-fit:contain}
+.venue-sales .all-sale-photos .photo-button span{display:block;overflow-wrap:anywhere;white-space:normal;line-height:1.35}
+.venue-sales .all-sale-photos .photo-button:only-child{max-width:52%}
+.venue-sales .many-sale-photos{display:flex;overflow:auto;scrollbar-width:thin;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.venue-sales .many-sale-photos .photo-button{width:102px;scroll-snap-align:start}
+.venue-sales .photo-count{display:block;padding:1px 0 7px;font-size:12px;color:#475f7b}
+#stall-info .no-sale-photo{padding:8px 11px;margin:7px 0;border:1px solid #e1e9f3;border-radius:9px;line-height:1.55;color:#536881;font-size:12px;background:#f5f8fc}
+#stall-info #gallery:empty{display:none}
+@container(max-width:290px){
+  .venue-sales .price-band + .item-list{padding:0 7px}
+  .venue-sales .item-list .item .item-main{flex:1 1 125px}
+  .venue-sales .item-list .cart-counter button{padding-inline:7px}
+  .venue-sales .all-sale-photos{grid-template-columns:repeat(auto-fit,minmax(min(76px,100%),1fr))}
+  .venue-sales .price-band small{font-size:10px}
+}
+
+/* Saved booths and the PDF setup share the same controls. */
+.favorite-entry{min-width:0;border-block-end:1px solid #dce5ef;padding-bottom:9px}
+.favorite-entry .result-row{border-bottom:0}
+.fav-priority{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;font-size:12px;color:#485d78;font-weight:550}
+.favorite-entry .fav-priority{padding:2px 12px 1px}
+.fav-levels{display:inline-flex;align-items:center;gap:2px;background:#eff3f9;border-radius:9px;padding:3px}
+.fav-priority button,.pdf-leg-list button,#print-panel #pdf-lines-button{display:inline-flex;align-items:center;justify-content:center;color:#405675;min-height:32px;border:0;border-radius:7px;font:600 13px/1.3 system-ui;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.fav-levels button{width:39px;background:transparent}
+.fav-levels button[aria-pressed=true]{background:#235acf;color:white;box-shadow:0 1px 3px #2a4c8326}
+.fav-levels button[data-fav-level="3"][aria-pressed=true]{background:#a54223}
+.fav-levels button[data-fav-level="1"][aria-pressed=true]{background:#44677a}
+.fav-priority .fav-must{padding:0 12px;background:#eff3f9;min-height:37px}
+.fav-priority .fav-must[aria-pressed=true]{color:#733900;background:#fff0cb;box-shadow:inset 0 0 0 1px #efc269}
+.fav-priority button:focus-visible,.pdf-leg-list button:focus-visible,#pdf-lines-button:focus-visible{outline:2px solid #1262d6;outline-offset:2px}
+#print-panel .pdf-edit summary{cursor:pointer;color:#114d9e;font-size:13px;font-weight:650;line-height:1.5;padding:7px 0}
+#print-panel .pdf-editor-list{max-height:min(335px,42vh);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#print-panel .pdf-priority-row{padding:9px 0;border-bottom:1px solid #dce5ef;display:grid;gap:7px;min-width:0}
+#print-panel .pdf-priority-row>b{font-size:12px;overflow-wrap:anywhere;line-height:1.5}
+#print-panel .fav-priority{gap:5px}
+#print-panel .fav-levels button{width:33px}
+#print-panel .fav-must{padding-inline:9px}
+#print-panel #pdf-priority-search{width:100%;min-height:36px;padding:6px 10px;border:1px solid #d4dfea;border-radius:8px;font-size:14px;background:white;color:#172f52}
+#print-panel .pdf-leg-list>div{display:flex;justify-content:space-between;align-items:center;gap:5px;border-bottom:1px solid #dce5ef;padding:4px 0;font-size:12px;font-variant-numeric:tabular-nums}
+#print-panel .pdf-leg-list button,#print-panel #pdf-lines-button{background:#e4edff;color:#144997;padding:6px 10px;min-height:35px;width:auto}
+#print-panel .pdf-nav{flex-wrap:wrap;row-gap:4px}
+#print-panel #pdf-lines-button[hidden]{display:none}
+#print-panel .pdf-range select{min-width:0}
+@media(max-width:450px){
+  .favorite-entry .fav-priority{gap:5px;padding-inline:7px}
+  .fav-levels button{width:36px}
+  .fav-priority .fav-must{padding-inline:9px}
+  #print-panel .pdf-nav{padding:7px 10px;gap:5px}
+  #print-panel #pdf-lines-button{font-size:12px;min-height:31px}
+}
+
+#stall-info .seat-switch{display:flex;align-items:center;gap:8px;margin:6px 0 1px}
+#stall-info .seat-switch .pair button{min-height:34px;padding-inline:12px}

@@ -183,6 +183,12 @@ const guestAnnouncements=new Map([
   ['https://x.com/yurusolo/status/2134290102373495233',['C109-D3-E3-メ45ab','24017571']],
   ['https://x.com/yurusolo/status/2136385942177165654',['C109-D3-E3-メ45ab','24017571']],
   ['https://x.com/yurusolo/status/2137866999661535252',['C109-D3-E3-メ45ab','24017571']],
+  ['https://x.com/yamatyan911/status/2136081993310019745',['C109-D3-W1-の45a','24011261']],
+  ['https://x.com/Resort_MARTIS/status/2137939104176500783',['C109-D3-E2-ネ52ab','24014041']],
+  ['https://x.com/maidcameraman/status/2135200235265937627',['C109-D3-E3-ヤ18a','24025472']],
+  ['https://x.com/usokumadan/status/2137739350096187550',['C109-D3-E3-ヤ56a','24006476']],
+  ['https://x.com/petapopman/status/2137829559051727175',['C109-D3-S1-n05b','24018879']],
+  ['https://x.com/tenpen_chii/status/2137780451460956231',['C109-D3-W1-つ26b','24036758']],
 ]);
 const seenGuests=new Set();
 let checked=0,onlyText=0,absent=0;
